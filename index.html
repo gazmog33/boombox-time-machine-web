@@ -326,6 +326,8 @@
   .transport .tbtn[aria-pressed="true"]{background:linear-gradient(180deg,#ffb03a,#e8641c);color:#1c1206}
   .transport .tbtn:disabled{opacity:.38;cursor:default}
   .transport .tbtn.holding{background:linear-gradient(180deg,#ffb03a,#e8641c);color:#1c1206}
+  .load-status{margin:10px 2px 0;font-size:13.5px;line-height:1.55;color:var(--lcd);min-height:1.2em;overflow-wrap:anywhere}
+  .load-status.error{color:#ffb59d;font-weight:700}
   .outprofile{margin-top:18px;border-top:1px solid #34373b;padding-top:14px}
   .outlabel{font-size:11.5px;font-weight:800;letter-spacing:.16em;color:var(--label-dim)}
   .outbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:9px}
@@ -428,11 +430,10 @@
         <button class="tbtn" id="shuffleBtn" aria-pressed="false">&#128256; SHUFFLE</button>
         <button class="tbtn" id="repeatBtn" aria-pressed="false">&#128257; REPEAT OFF</button>
         <button class="tbtn" id="stopBtn">&#9632; STOP</button>
-        <!-- No accept attribute on purpose: a long accept list greys out real
-             MP3s in the iOS Files picker. Any file can be picked; the code
-             checks it can actually play. -->
-        <label class="tbtn filebtn" id="loadBtn"><span>+ LOAD SONGS</span><input type="file" id="fileInput" multiple aria-label="Load MP3 or other audio files" /></label>
+        <label class="tbtn filebtn" id="loadBtn"><span>+ LOAD SONGS</span><input type="file" id="fileInput" multiple accept="audio/*,.mp3,.m4a,.m4b,.aac,.wav,.flac,.ogg,.oga,.opus,.aif,.aiff,.caf,.mp4" aria-label="Load MP3 or other audio files" /></label>
+        <label class="tbtn filebtn" id="loadAnyBtn" title="Use this if your songs are greyed out in the picker"><span>SONGS GREYED OUT? PICK ANY FILE</span><input type="file" id="fileInputAny" multiple aria-label="Load songs with no file-type filter" /></label>
       </div>
+      <p class="load-status" id="loadStatus" role="status" aria-live="polite"></p>
       <div class="outprofile" role="group" aria-label="Listening through — output device profile">
         <span class="outlabel">LISTENING THROUGH</span>
         <div class="outbtns">
@@ -1157,7 +1158,25 @@ var startedAt=0, pausedAt=0, rafId=null, mode="buffer", isDemo=true;
 var audioEl=new Audio(), mediaSource=null, objectUrl=null, fileLabel="", currentFile=null, triedFallback=false;
 audioEl.preload="auto"; audioEl.setAttribute("playsinline",""); audioEl.loop=false;
 var playing=false;
-function resumeCtx(){ if(ctx&&ctx.state==="suspended"){ var rp=ctx.resume(); if(rp&&rp.catch)rp.catch(function(){}); } }
+function resumeCtx(){ if(ctx&&ctx.state!=="running"&&ctx.state!=="closed"){ try{ var rp=ctx.resume(); if(rp&&rp.catch)rp.catch(function(){}); }catch(e){} } }
+function setLoadStatus(msg,isError){
+  var el=$("loadStatus"); if(!el) return;
+  el.textContent=msg||"";
+  el.className="load-status"+(isError?" error":"");
+}
+/* Older iOS only unlocks audio inside the tap itself: create/resume the
+   context and play a silent sample while the finger is still down, before
+   the file picker opens — after the picker returns it is too late. */
+function unlockAudio(){
+  try{ ensureCtx(); }catch(e){}
+  resumeCtx();
+  if(ctx&&ctx.state!=="running"){
+    try{
+      var b=ctx.createBuffer(1,1,22050), src=ctx.createBufferSource();
+      src.buffer=b; src.connect(ctx.destination); src.start(0);
+    }catch(e){}
+  }
+}
 function impulse(decay){
   var sr=ctx.sampleRate, len=Math.max(1,Math.floor(sr*decay));
   var buf=ctx.createBuffer(2,len,sr), seed=12345;
@@ -1172,7 +1191,8 @@ var impulseCache={};
 function ensureCtx(){
   if(ctx) return ctx;
   var AC=window.AudioContext||window.webkitAudioContext;
-  ctx=new AC();
+  if(!AC) return null;
+  try{ ctx=new AC(); }catch(e){ ctx=null; return null; }
   var input=ctx.createGain(); input.gain.value=0.9;
   /* mid/side spatial stage */
   var splitter=ctx.createChannelSplitter(2), merger=ctx.createChannelMerger(2);
@@ -1410,12 +1430,17 @@ function currentPos(){
   return Math.min(pausedAt,buffer.duration);
 }
 function stopSource(){ if(source){ try{source.onended=null;source.stop();}catch(e){} source.disconnect(); source=null; } }
+var mediaFailed=false;
 function connectMedia(){
-  if(!mediaSource){
+  if(mediaSource||mediaFailed||!ctx||!nodes) return;
+  try{
     audioEl.style.display="none";
-    document.body.appendChild(audioEl);
+    if(!audioEl.parentNode) document.body.appendChild(audioEl);
     mediaSource=ctx.createMediaElementSource(audioEl);
     mediaSource.connect(nodes.input);
+  }catch(e){
+    mediaFailed=true; mediaSource=null;
+    setLoadStatus("This browser would not route songs through the boombox sound, so they will play plain instead.",true);
   }
 }
 function setNowPlaying(){
@@ -1440,17 +1465,21 @@ function play(){
   if(mode==="file"){
     stopSource(); connectMedia();
     if(audioEl.ended) audioEl.currentTime=0;
-    var pr=audioEl.play(); playing=true;
+    var pr;
+    try{ pr=audioEl.play(); }catch(err){ pr=null; }
+    playing=true;
     if(pr&&pr.catch) pr.catch(function(err){
       if(audioEl.paused){
         playing=false;
-        $("npSub").textContent=(err&&err.name==="NotAllowedError")
-          ? "Press PLAY to start."
-          : "Could not play that file — try an MP3, M4A or WAV file.";
+        var msg=(err&&err.name==="NotAllowedError")
+          ? "\u201c"+(fileLabel||"That song")+"\u201d is loaded \u2014 tap PLAY to start it."
+          : "Could not play \u201c"+(fileLabel||"that file")+"\u201d"+(err&&err.name?" ("+err.name+")":"")+" \u2014 Safari may not support that format. MP3, M4A and WAV work best.";
+        $("npSub").textContent=msg; setLoadStatus(msg,true);
         updateTransport();
       }
     });
   } else {
+    if(!ctx){ setLoadStatus("This browser has no Web Audio, so the demo disc cannot play \u2014 but LOAD SONGS still works.",true); return; }
     if(!buffer){ buffer=makeDemo(); isDemo=true; }
     stopSource();
     source=ctx.createBufferSource(); source.buffer=buffer; source.loop=isDemo;
@@ -1535,41 +1564,83 @@ function onTrackEnded(){
   playQueueAt(nx,true);
 }
 function addFiles(fileList){
-  var files=Array.prototype.slice.call(fileList||[]).filter(function(f){
-    return /^audio\//.test(f.type||"")||/\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|aif|aiff|caf|wma)$/i.test(f.name||"");
-  });
-  if(!files.length){
-    $("npSub").textContent="No audio files in that pick — try MP3, M4A or WAV files from Files.";
+  var picked=Array.prototype.slice.call(fileList||[]);
+  if(!picked.length){
+    setLoadStatus("No files came back from the picker. Tap + LOAD SONGS and pick songs from Files \u2014 if they are greyed out, use PICK ANY FILE.",true);
     return;
   }
-  ensureCtx(); resumeCtx(); ensurePowerOn();
-  var newIds=[];
+  var skipped=[], files=picked.filter(function(f){
+    var ok=/^audio\//.test(f.type||"")||/\.(mp3|m4a|m4b|m4p|aac|wav|ogg|oga|opus|flac|aif|aiff|caf|mp4|3gp|amr|wma)$/i.test(f.name||"")
+      ||(!f.type&&!/\.[a-z0-9]{2,5}$/i.test(f.name||""));
+    if(!ok) skipped.push(f.name||"unnamed file");
+    return ok;
+  });
+  if(!files.length){
+    var msg="Could not read "+skipped.map(function(n){return "\u201c"+n+"\u201d";}).join(", ")
+      +" \u2014 that does not look like a song file. Try MP3, M4A or WAV from Files.";
+    $("npSub").textContent=msg; setLoadStatus(msg,true);
+    return;
+  }
+  unlockAudio(); ensurePowerOn();
+  setLoadStatus("Loading "+files.length+" song"+(files.length===1?"":"s")+"\u2026");
+  var newIds=[], empty=[];
   files.forEach(function(f){
+    if(!f.size){ empty.push(f.name||"unnamed file"); return; }
     var id=uid();
     tracksById[id]={id:id,title:cleanTitle(f.name),blob:f,duration:0,size:f.size};
     trackOrder.push(id); newIds.push(id);
-    probeDuration(id); idbPutTrack(tracksById[id]);
   });
+  if(!newIds.length){
+    setLoadStatus("Could not read "+empty.map(function(n){return "\u201c"+n+"\u201d";}).join(", ")
+      +" \u2014 the file came back empty. If it lives in iCloud, open it in Files first so it downloads, then load it again.",true);
+    return;
+  }
   var onlyDemo=queue.length===1&&queue[0]===DEMO_ID;
   var wasPlayingReal=playing&&currentTrackId!==DEMO_ID;
   if(onlyDemo){ queue=newIds.slice(); queueSource="Your songs"; }
   else { queue=queue.concat(newIds); if(!queueSource||queueSource==="Demo disc")queueSource="Your songs"; }
   renderPlayer(); persistSoon();
+  var note="Added "+newIds.length+" song"+(newIds.length===1?"":"s")+".";
+  if(skipped.length) note+=" Skipped "+skipped.join(", ")+" (not a song file).";
+  if(empty.length) note+=" Could not read "+empty.join(", ")+" (empty file \u2014 download it in Files first).";
+  setLoadStatus(note,!!(skipped.length||empty.length));
   if(!wasPlayingReal){
     playQueueAt(queue.indexOf(newIds[0]),true);
   } else {
     $("npSub").textContent="Added "+newIds.length+" song"+(newIds.length===1?"":"s")+" to the queue.";
   }
+  /* Saving and duration probing happen after playback starts, one track
+     at a time, so neither can block or choke the first song on old iOS. */
+  setTimeout(function(){
+    newIds.forEach(function(id){ queueSaveTrack(id); probeDuration(id); });
+  },600);
 }
+var probeQueue=[], probing=false;
 function probeDuration(id){
-  var tr=tracksById[id]; if(!tr||tr.demo||tr.duration) return;
-  var a=new Audio(); a.preload="metadata";
-  a.addEventListener("loadedmetadata",function(){
-    if(isFinite(a.duration)&&a.duration>0){ tr.duration=a.duration; renderPlayer(); persistSoon(); }
-    a.removeAttribute("src");
-  });
-  a.addEventListener("error",function(){ a.removeAttribute("src"); });
-  a.src=trackUrl(tr);
+  if(probeQueue.indexOf(id)<0) probeQueue.push(id);
+  if(probing) return;
+  probing=true;
+  (function next(){
+    var pid=probeQueue.shift();
+    if(!pid){ probing=false; return; }
+    var tr=tracksById[pid];
+    if(!tr||tr.demo||tr.duration||!tr.blob||pid===currentTrackId){ next(); return; }
+    var a=new Audio(), url=null, done=false;
+    a.preload="metadata";
+    function finish(){
+      if(done) return; done=true;
+      try{ a.removeAttribute("src"); a.load(); }catch(e){}
+      if(url) URL.revokeObjectURL(url);
+      setTimeout(next,60);
+    }
+    a.addEventListener("loadedmetadata",function(){
+      if(isFinite(a.duration)&&a.duration>0){ tr.duration=a.duration; renderPlayer(); persistSoon(); }
+      finish();
+    });
+    a.addEventListener("error",finish);
+    setTimeout(finish,8000);
+    try{ url=URL.createObjectURL(tr.blob); a.src=url; }catch(e){ finish(); }
+  })();
 }
 function removeTrack(id){
   var wasCurrent=currentTrackId===id;
@@ -1738,14 +1809,39 @@ function idbTx(store,mode,fn){
   if(!idb) return;
   try{
     var tx=idb.transaction(store,mode);
+    tx.onerror=function(){}; tx.onabort=function(){};
     fn(tx.objectStore(store));
   }catch(e){}
 }
-function idbPutTrack(tr){
-  if(!tr||tr.demo) return;
-  idbTx("tracks","readwrite",function(s){
-    s.put({id:tr.id,title:tr.title,blob:tr.blob,duration:tr.duration||0,size:tr.size||0});
-  });
+/* Saving is best-effort only (older iOS Safari is unreliable at storing
+   file blobs): one track at a time, failures swallowed, playback never
+   waits on it. */
+var saveQueue=[], saving=false;
+function queueSaveTrack(id){
+  if(saveQueue.indexOf(id)<0) saveQueue.push(id);
+  if(saving) return;
+  saving=true;
+  (function next(){
+    var sid=saveQueue.shift();
+    if(!sid){ saving=false; return; }
+    var tr=tracksById[sid];
+    if(tr&&!tr.demo&&!tr._saved&&(!idb||!idbReady)){
+      tr._saveTries=(tr._saveTries||0)+1;
+      if(tr._saveTries<=5) setTimeout(function(){ queueSaveTrack(sid); },1200);
+      next(); return;
+    }
+    if(!tr||tr.demo||tr._saved){ next(); return; }
+    var done=false;
+    function finish(){ if(!done){ done=true; setTimeout(next,60); } }
+    try{
+      var tx=idb.transaction("tracks","readwrite");
+      var req=tx.objectStore("tracks").put({id:tr.id,title:tr.title,blob:tr.blob,duration:tr.duration||0,size:tr.size||0});
+      req.onsuccess=function(){ tr._saved=true; };
+      req.onerror=function(){};
+      tx.oncomplete=finish; tx.onerror=finish; tx.onabort=finish;
+      setTimeout(finish,10000);
+    }catch(e){ finish(); }
+  })();
 }
 function idbDeleteTrack(id){ idbTx("tracks","readwrite",function(s){ s.delete(id); }); }
 function persistSoon(){
@@ -1757,7 +1853,7 @@ function persistSoon(){
         trackOrder:trackOrder,playlists:playlists,shuffleOn:shuffleOn,repeatMode:repeatMode,
         currentTrackId:currentTrackId,outputProfile:outputProfile});
     });
-    trackOrder.forEach(function(id){ idbPutTrack(tracksById[id]); });
+    trackOrder.forEach(function(id){ queueSaveTrack(id); });
   },250);
 }
 function restorePlayer(){
@@ -1790,7 +1886,9 @@ function restorePlayer(){
     });
     Promise.all([gotTracks,gotMeta]).then(function(res){
       var saved=res[0], meta=res[1];
+      var droppedSaved=0;
       saved.forEach(function(rec){
+        if(rec&&rec.id&&(!rec.blob||!rec.blob.size)){ droppedSaved++; return; }
         if(rec&&rec.id&&rec.blob&&!tracksById[rec.id]){
           tracksById[rec.id]={id:rec.id,title:rec.title||"Untitled",blob:rec.blob,
             duration:rec.duration||0,size:rec.size||0};
@@ -1819,7 +1917,9 @@ function restorePlayer(){
       } else {
         trackOrder=Object.keys(tracksById).filter(function(id){return id!==DEMO_ID;});
       }
-      $("storageNote").textContent="Songs and playlists are kept on this device in this browser, so they are still here when you come back. Clearing site data removes them; nothing is uploaded anywhere.";
+      $("storageNote").textContent="Songs and playlists are kept on this device in this browser, so they are still here when you come back. Clearing site data removes them; nothing is uploaded anywhere."
+        +(droppedSaved?" "+droppedSaved+" saved song"+(droppedSaved===1?"":"s")+" could not be read back on this browser \u2014 load "+(droppedSaved===1?"it":"them")+" again with + LOAD SONGS.":"");
+      if(droppedSaved) setLoadStatus(droppedSaved+" saved song"+(droppedSaved===1?"":"s")+" could not be read back \u2014 tap + LOAD SONGS to add "+(droppedSaved===1?"it":"them")+" again.",true);
       applyOutputProfile(); if(outputProfileTouched) persistSoon();
       setNowPlaying(); renderPlayer(); updateSeekUI();
       trackOrder.forEach(probeDuration);
@@ -1837,9 +1937,22 @@ audioEl.addEventListener("loadedmetadata",function(){
 audioEl.addEventListener("playing",function(){ if(mode==="file"){playing=true;updateTransport();renderPlayer();} });
 audioEl.addEventListener("pause",function(){ if(mode==="file"&&!audioEl.ended){playing=false;updateTransport();} });
 audioEl.addEventListener("ended",function(){ if(mode==="file") onTrackEnded(); });
+audioEl.addEventListener("waiting",function(){
+  if(mode==="file"&&playing) setLoadStatus("Loading \u201c"+fileLabel+"\u201d\u2026");
+});
+audioEl.addEventListener("canplay",function(){
+  if(mode==="file") setLoadStatus("");
+});
 audioEl.addEventListener("error",function(){
-  if(mode==="file"&&currentFile){ playing=false;
-    $("npSub").textContent="Could not play “"+fileLabel+"” — try an MP3, M4A or WAV file."; updateTransport(); }
+  if(mode!=="file"||!currentFile||!audioEl.src) return;
+  playing=false;
+  var code=audioEl.error&&audioEl.error.code;
+  var why=code===3?"the file is damaged or in a format Safari cannot decode"
+    :code===4?"Safari does not support that format (Apple Music downloads are copy-protected and cannot play here)"
+    :code===2?"the file could not be read \u2014 if it is in iCloud, download it in Files first"
+    :"Safari could not read it";
+  var msg="Could not play \u201c"+fileLabel+"\u201d \u2014 "+why+". MP3, M4A and WAV work best.";
+  $("npSub").textContent=msg; setLoadStatus(msg,true); updateTransport();
 },true);
 function updateTransport(){
   $("playBtn").innerHTML=playing?"&#10073;&#10073; PAUSE":"&#9654; PLAY";
@@ -2865,13 +2978,22 @@ $("seekBar").addEventListener("change",function(){
   if(d) seekTo(this.value/1000*d);
   scrubbing=false; updateSeekUI();
 });
-$("loadBtn").addEventListener("pointerdown",function(){ ensureCtx(); resumeCtx(); });
-document.addEventListener("pointerdown",function(){ resumeCtx(); });
-$("fileInput").addEventListener("change",function(){
-  var files=this.files;
-  this.value="";
-  addFiles(files);
+["loadBtn","loadAnyBtn"].forEach(function(id){
+  var el=$(id); if(!el) return;
+  el.addEventListener("pointerdown",unlockAudio);
+  el.addEventListener("click",unlockAudio);
 });
+document.addEventListener("pointerdown",function(){ resumeCtx(); });
+/* Copy the pick BEFORE clearing the input: input.files is a live list,
+   and clearing the value first empties it on Safari, so the songs
+   silently never arrived. */
+function onFilesPicked(input){
+  var files=Array.prototype.slice.call(input.files||[]);
+  try{ input.value=""; }catch(e){}
+  addFiles(files);
+}
+$("fileInput").addEventListener("change",function(){ onFilesPicked(this); });
+$("fileInputAny").addEventListener("change",function(){ onFilesPicked(this); });
 (function(){
   var cab=$("cabinet");
   ["dragenter","dragover"].forEach(function(ev){
