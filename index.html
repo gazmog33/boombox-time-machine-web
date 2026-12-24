@@ -725,21 +725,94 @@
     .tbtn,.push,.envbtn,.spkchip,.fbtn,.chip,.card,.dsp-card{transition:none}
     .dsp-card.on{transform:none}
   }
+
+  /* ---------- categories: everything tucked into dropdowns ---------- */
+  .cats{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+  .cat{border:1px solid #263a63;border-radius:18px;background:linear-gradient(180deg,rgba(22,35,63,.72),rgba(7,12,24,.88));
+    box-shadow:inset 0 1px 0 rgba(160,210,255,.14),0 12px 28px rgba(0,0,0,.35);
+    transition:border-color .35s ease,box-shadow .35s ease}
+  .cat.open{border-color:#1e8cff;box-shadow:inset 0 1px 0 rgba(160,210,255,.2),0 0 26px rgba(30,140,255,.22),0 14px 30px rgba(0,0,0,.4)}
+  .cat-head{appearance:none;width:100%;display:flex;align-items:center;gap:12px;cursor:pointer;
+    background:transparent;border:0;color:#eaf4ff;font-family:inherit;text-align:left;
+    padding:15px 16px;min-height:62px;border-radius:18px;-webkit-tap-highlight-color:transparent}
+  .cat-head:active{filter:brightness(1.3)}
+  .cat-head:focus-visible{outline:3px solid #22d3ee;outline-offset:-3px}
+  .cat-dot{flex:none;width:9px;height:9px;border-radius:50%;background:#2b4470;
+    box-shadow:inset 0 0 0 1px rgba(140,200,255,.35);transition:background .3s ease,box-shadow .3s ease}
+  .cat.open .cat-dot{background:#22d3ee;box-shadow:0 0 12px rgba(34,211,238,.95)}
+  .cat-title{font-size:16.5px;font-weight:800;letter-spacing:.05em;line-height:1.25}
+  .cat-sum{margin-left:auto;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12px;
+    color:#7fe7ff;text-align:right;line-height:1.45;max-width:52%}
+  .cat-chev{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid #2b4470;position:relative;
+    background:radial-gradient(circle at 36% 30%,#2c3d63,#0d1628 78%);
+    box-shadow:0 0 14px rgba(30,140,255,.25),inset 0 1px 2px rgba(180,220,255,.3);
+    transition:transform .45s cubic-bezier(.34,1.45,.64,1),border-color .3s ease}
+  .cat-chev::before{content:"";position:absolute;left:50%;top:50%;width:9px;height:9px;
+    border-right:2.5px solid #7fe7ff;border-bottom:2.5px solid #7fe7ff;
+    transform:translate(-50%,-68%) rotate(45deg);border-radius:1px}
+  .cat.open .cat-chev{transform:rotate(180deg);border-color:#22d3ee}
+  .cat-body{display:grid;grid-template-rows:0fr;opacity:0;
+    transition:grid-template-rows .5s cubic-bezier(.32,.72,.24,1),opacity .35s ease}
+  .cat.open .cat-body{grid-template-rows:1fr;opacity:1}
+  .cat.no-anim .cat-body,.cat.no-anim .cat-chev{transition:none}
+  .cat-inner{overflow:hidden;min-height:0}
+  .cat-pad{padding:2px 14px 16px}
+  .cat.sub{background:linear-gradient(180deg,rgba(16,26,48,.66),rgba(5,10,20,.72))}
+  .cat.sub .cat-head{min-height:56px;padding:12px 14px}
+  .cat.sub .cat-title{font-size:14.5px;letter-spacing:.1em;text-transform:uppercase}
+  .room-cats{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+  .cat-inner .selector{margin-top:4px}
+  .cat-inner .player-sec,.cat-inner .detail{margin-top:0}
+  .cat-inner .eeldsp{margin-top:0}
+  .cat-inner .viz-bar{margin-top:0}
+  .cat-inner .room-envs{margin-top:2px}
+  .cat-inner .room-layouts{margin-top:2px}
+  .pe-badge2{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.1em;
+    border:1px solid #24507d;color:#8fd8ff;border-radius:999px;padding:5px 10px}
+  .settings-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
+    padding:4px 2px 14px;border-bottom:1px solid #223354;margin-bottom:6px}
+  .settings-row .set-label{font-size:14px;font-weight:700;color:#eaf4ff}
+  .settings-row .set-note{font-size:12.5px;color:#9db1cc;line-height:1.55;margin-top:3px;max-width:560px}
+  .settings-row .tbtn{padding:13px 18px}
+  .settings-row .tbtn[aria-pressed="true"]{background:linear-gradient(90deg,#0b6cff,#12c8f5);color:#03101f;
+    box-shadow:0 0 20px rgba(34,190,255,.5)}
+  /* visualizer takes over the room */
+  .room-stage.viz-on{border-color:rgba(87,220,255,.75);
+    box-shadow:inset 0 1px 0 rgba(160,210,255,.25),0 18px 44px rgba(0,0,0,.55),0 0 46px rgba(34,190,255,.4)}
+  .viz-mini{position:absolute;left:50%;bottom:12px;transform:translate(-50%,10px);z-index:6;
+    display:none;align-items:center;gap:6px;max-width:calc(100% - 20px);
+    background:rgba(5,12,26,.78);border:1px solid rgba(110,190,255,.45);border-radius:999px;
+    padding:6px 8px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    opacity:0;transition:opacity .5s ease,transform .5s cubic-bezier(.32,.72,.24,1)}
+  .room-stage.viz-on .viz-mini{display:flex;opacity:1;transform:translate(-50%,0)}
+  .room-stage.viz-on .room-hint{bottom:68px}
+  .viz-mini button{appearance:none;cursor:pointer;border:1px solid #2b4470;border-radius:999px;
+    background:rgba(16,26,48,.9);color:#dff2ff;font-family:inherit;font-weight:800;
+    font-size:12px;letter-spacing:.08em;padding:9px 13px;min-height:40px}
+  .viz-mini button:active{filter:brightness(1.5)}
+  .viz-mini .viz-mini-name{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12px;
+    color:#7fe7ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+  @media(max-width:640px){
+    .cat-head{padding:14px 13px;gap:10px}
+    .cat-title{font-size:15.5px}
+    .cat-sum{font-size:11.5px}
+    .cat-pad{padding:2px 10px 14px}
+    .viz-mini .viz-mini-name{max-width:110px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .cat-body,.cat-chev,.viz-mini{transition:none}
+  }
 </style>
 </head>
 <body>
 <main>
   <h1>Pick a boombox. Put it in the room.</h1>
-  <p class="lede"><b>125 vintage boomboxes</b>, each recreated with its own design and sound, your songs playing through whichever you pick — inside a <b>3D listening room</b> where you can add <b>unlimited speakers</b>, drag them anywhere around you, and change the room around the music.</p>
+  <p class="lede"><b>125 vintage boomboxes</b>, each recreated with its own design and sound, your songs playing through whichever you pick — inside a <b>3D listening room</b> where you can add <b>unlimited speakers</b>, drag them anywhere around you, and change the room around the music. Everything else — the other boomboxes, your DSPs, playlists, settings — is tucked into the categories below.</p>
   <div class="hero-actions">
     <button type="button" class="hero-play" id="heroPlay">&#9654; PLAY THE DEMO</button>
     <button type="button" class="hero-add" id="heroAdd">+ ADD A SPEAKER</button>
     <button type="button" id="heroRoom">ENTER THE 3D ROOM</button>
-    <button type="button" id="hapticsBtn" aria-pressed="true" title="Tactile ticks on knobs and switches where this browser supports vibration; a visual tick-flash everywhere else">HAPTICS ON</button>
   </div>
-  <div class="stats" id="stats" aria-label="Collection counts"></div>
-  <div class="featured" id="featured"><span class="flabel">START HERE</span></div>
-
   <section class="cabinet" id="cabinet" aria-label="Selected boombox front panel">
     <div class="brandrow">
       <div class="brand" id="cabBrand">PHILIPS</div>
@@ -765,68 +838,7 @@
       <div><div class="sublabel" id="subLabel"></div><div class="subnote" id="subNote"></div></div>
     </div>
     <div class="controls" id="controls" aria-label="Sound controls"></div>
-    <section class="room3d" id="room3d" aria-label="3D listening room — add and move speakers">
-      <div class="room-head">
-        <div class="room-title">3D LISTENING ROOM<span class="room-badge">UNLIMITED SPEAKERS</span></div>
-      </div>
-      <p class="room-sub">Your boombox, in a room you can walk around. <b>Add as many speakers as you like</b> — every one is a real spatial sound source fed by the boombox and whichever of your DSPs are on. <b>Drag a speaker</b> to move it, <b>drag the room</b> to orbit, <b>pinch or scroll</b> to zoom, two fingers to pan. Move one behind you and you will hear it behind you.</p>
-      <div class="room-stage" id="roomStage">
-        <canvas id="vizCanvas" aria-hidden="true"></canvas>
-        <canvas id="roomCanvas" aria-label="3D room. Drag speakers to move them, drag empty space to orbit the camera."></canvas>
-        <div class="room-labels" id="roomLabels"></div>
-        <div class="room-envname" id="roomEnvName">LIVING ROOM</div>
-        <div class="room-count" id="roomCount">2 SPEAKERS</div>
-        <div class="room-fade" id="roomFade"></div>
-        <button class="tbtn" type="button" id="vizCloseBtn">EXIT FULLSCREEN</button>
-        <div class="room-hint" id="roomHint">
-          <p><b>Try it:</b> press play, tap <b>+ ADD SPEAKER</b>, then drag it around you. Pick a different room below and hear the walls change.</p>
-          <button class="tbtn" type="button" id="roomHintBtn">GOT IT</button>
-        </div>
-      </div>
-      <div class="room-bar">
-        <button class="tbtn addspk" type="button" id="addSpeakerBtn">+ ADD SPEAKER</button>
-        <button class="tbtn" type="button" id="roomOnBtn" aria-pressed="true">3D ROOM ON</button>
-        <button class="tbtn" type="button" id="plainBtn" aria-pressed="false">PLAIN LISTENING</button>
-        <button class="tbtn" type="button" id="roomViewBtn">RESET VIEW</button>
-      </div>
-      <div class="viz-bar" role="group" aria-label="MilkDrop visualizer">
-        <span class="flabel">MILKDROP</span>
-        <button class="tbtn" type="button" id="vizOnBtn" aria-pressed="false">MILKDROP OFF</button>
-        <button class="tbtn" type="button" id="vizPrevBtn" aria-label="Previous preset">&#9664;</button>
-        <span class="viz-preset" id="vizPresetName">Deep Navy Drift</span>
-        <button class="tbtn" type="button" id="vizNextBtn" aria-label="Next preset">&#9654;</button>
-        <button class="tbtn" type="button" id="vizRandBtn">RANDOM</button>
-        <button class="tbtn" type="button" id="vizAutoBtn" aria-pressed="false">AUTO-CYCLE</button>
-        <select id="vizQuality" aria-label="Visualizer quality">
-          <option value="0.35">Low quality</option>
-          <option value="0.55" selected>Medium quality</option>
-          <option value="0.85">High quality</option>
-        </select>
-        <button class="tbtn" type="button" id="vizFullBtn">FULLSCREEN</button>
-      </div>
-      <div class="room-envs" id="roomEnvs" role="group" aria-label="Choose an environment"></div>
-      <p class="room-desc" id="roomDesc" aria-live="polite"></p>
-      <div class="room-layouts">
-        <span class="flabel">LAYOUTS</span>
-        <button class="tbtn" type="button" data-layout="pair">STEREO PAIR</button>
-        <button class="tbtn" type="button" data-layout="surround">SURROUND</button>
-        <button class="tbtn" type="button" data-layout="circle">CIRCLE OF 8</button>
-        <button class="tbtn" type="button" data-layout="wall">WALL OF SOUND</button>
-        <button class="tbtn" type="button" data-layout="single">ONE SPEAKER</button>
-      </div>
-      <div class="spk-panel" id="spkPanel"></div>
-      <div class="spk-list" id="spkList" aria-label="All speakers"></div>
-      <p class="room-status" id="roomStatus" role="status" aria-live="polite"></p>
-      <p class="room-note">Environments are <b>modelled</b> — each one changes the room you see and its acoustics: reverb length and brightness, early reflections, absorption and bass build-up. Speaker position is real spatial audio relative to where you sit, so distance, direction and height all matter. There is <b>no cap on adding speakers</b>; every speaker you add really sounds, and the mix is gain-staged as they pile up. On a slower phone, dozens of speakers at once can eventually make the browser work hard — if it ever stutters, mute or remove a few. Your layout and room are remembered on this device. <b>Plain listening</b> bypasses the room completely and returns the boombox exactly as before. The <b>MilkDrop visualizer</b> is a preset-driven feedback renderer reacting to the actual playing audio — as a backdrop in the room or fullscreen — with quality settings for older phones.</p>
-    </section>
-    <section class="eeldsp" id="eelDsp" aria-label="Your .eel DSPs — six separate effects">
-      <div class="pe-head">
-        <div class="pe-title">YOUR .EEL DSPs<span class="pe-badge">6 SEPARATE DSPs &mdash; NEVER MERGED</span></div>
-      </div>
-      <p class="pe-note">Each of your .eel / .eel2 files is <b>its own separate DSP</b> below, running <b>only its own file&rsquo;s settings</b> &mdash; nothing is merged into one preset. Every DSP has <b>its own ON/OFF switch</b>: it only affects the sound when you turn it on, layered on whichever boombox is selected. <b>All six start OFF</b> — nothing runs until you turn a DSP on yourself, so nothing stacks unless you choose it. <b>Every value is editable</b> &mdash; sliders and switches change that DSP live while a song plays, whether it is on or off, edits are remembered on this device <b>per DSP</b>, and each DSP resets to its own file values. <b>All six OFF = the boombox exactly as before.</b> The files held settings only, no DSP code, so each value is mapped to real Web Audio processing (mid/side widening, allpass phase shift, ambiophonic inverse crossfeed, bass/low enhancement, gentle noise-reduction dynamics, volume-maximization limiting), gain-staged so width&nbsp;3.0 does not clip or hollow out mono.</p>
-      <div class="dsp-cards" id="dspCards"></div>
-    </section>
-    <div class="nowplaying">
+        <div class="nowplaying">
       <div class="np-title" id="trackName" aria-live="polite">Demo disc</div>
       <div class="np-sub" id="npSub">Press play, or load your own songs — they play through this boombox&rsquo;s sound. You can also drop audio files onto the boombox.</div>
       <div class="seekrow">
@@ -853,21 +865,140 @@
         <label class="tbtn filebtn" id="loadAnyBtn" title="Use this if your songs are greyed out in the picker"><span>SONGS GREYED OUT? PICK ANY FILE</span><input type="file" id="fileInputAny" multiple aria-label="Load songs with no file-type filter" /></label>
       </div>
       <p class="load-status" id="loadStatus" role="status" aria-live="polite"></p>
-      <div class="outprofile" role="group" aria-label="Listening through — output device profile">
-        <span class="outlabel">LISTENING THROUGH</span>
-        <div class="outbtns">
-          <button class="tbtn" type="button" data-out="headphones" aria-pressed="true">HEADPHONES &middot; REFERENCE</button>
-          <button class="tbtn" type="button" data-out="phone" aria-pressed="false">PHONE SPEAKER</button>
-          <button class="tbtn" type="button" data-out="bose" aria-pressed="false">BOSE SOUNDLINK COLOR</button>
-        </div>
-        <p class="outnote" id="outNote" aria-live="polite"></p>
-      </div>
       <p id="bootMsg" role="status" style="margin:12px 4px 2px;font-size:14px;line-height:1.5;color:var(--label-dim)">Loading the boomboxes&hellip;</p>
     </div>
+<section class="room3d" id="room3d" aria-label="3D listening room — add and move speakers">
+      <div class="room-head">
+        <div class="room-title">3D LISTENING ROOM<span class="room-badge">UNLIMITED SPEAKERS</span></div>
+      </div>
+      <p class="room-sub">Your boombox, in a room you can move around. <b>Drag a speaker</b> to move it, <b>drag the room</b> to orbit, <b>pinch or scroll</b> to zoom. Add as many speakers as you like — every one really sounds, from wherever you put it. The rest is in the categories under the room.</p>
+      <div class="room-stage" id="roomStage">
+        <canvas id="vizCanvas" aria-hidden="true"></canvas>
+        <canvas id="roomCanvas" aria-label="3D room. Drag speakers to move them, drag empty space to orbit the camera."></canvas>
+        <div class="room-labels" id="roomLabels"></div>
+        <div class="room-envname" id="roomEnvName">LIVING ROOM</div>
+        <div class="room-count" id="roomCount">2 SPEAKERS</div>
+        <div class="room-fade" id="roomFade"></div>
+        <button class="tbtn" type="button" id="vizCloseBtn">EXIT FULLSCREEN</button>
+        <div class="viz-mini" role="group" aria-label="MilkDrop controls">
+          <button type="button" id="vizMiniPrev" aria-label="Previous MilkDrop preset">&#9664;</button>
+          <span class="viz-mini-name" id="vizMiniName">MilkDrop</span>
+          <button type="button" id="vizMiniNext" aria-label="Next MilkDrop preset">&#9654;</button>
+          <button type="button" id="vizMiniOff">OFF</button>
+        </div>
+        <div class="room-hint" id="roomHint">
+          <p><b>Try it:</b> press play, tap <b>+ ADD SPEAKER</b>, then drag it around you. Pick a different room below and hear the walls change.</p>
+          <button class="tbtn" type="button" id="roomHintBtn">GOT IT</button>
+        </div>
+      </div>
+      <div class="room-bar">
+        <button class="tbtn addspk" type="button" id="addSpeakerBtn">+ ADD SPEAKER</button>
+        <button class="tbtn" type="button" id="roomOnBtn" aria-pressed="true">3D ROOM ON</button>
+        <button class="tbtn" type="button" id="plainBtn" aria-pressed="false">PLAIN LISTENING</button>
+        <button class="tbtn" type="button" id="roomViewBtn">RESET VIEW</button>
+      </div>
+            <div class="room-cats">
+<div class="cat sub" data-cat="milkdrop">
+      <button class="cat-head" type="button" id="cat-milkdrop-head" aria-expanded="false" aria-controls="cat-milkdrop-body">
+        <span class="cat-dot" aria-hidden="true"></span><span class="cat-title">MilkDrop</span>
+        <span class="cat-sum" id="sumMilkdrop">off &middot; 12 presets</span><span class="cat-chev" aria-hidden="true"></span>
+      </button>
+      <div class="cat-body" id="cat-milkdrop-body" role="region" aria-labelledby="cat-milkdrop-head" hidden><div class="cat-inner"><div class="cat-pad">
+<div class="viz-bar" role="group" aria-label="MilkDrop visualizer">
+        <span class="flabel">MILKDROP</span>
+        <button class="tbtn" type="button" id="vizOnBtn" aria-pressed="false">MILKDROP OFF</button>
+        <button class="tbtn" type="button" id="vizPrevBtn" aria-label="Previous preset">&#9664;</button>
+        <span class="viz-preset" id="vizPresetName">Deep Navy Drift</span>
+        <button class="tbtn" type="button" id="vizNextBtn" aria-label="Next preset">&#9654;</button>
+        <button class="tbtn" type="button" id="vizRandBtn">RANDOM</button>
+        <button class="tbtn" type="button" id="vizAutoBtn" aria-pressed="false">AUTO-CYCLE</button>
+        <select id="vizQuality" aria-label="Visualizer quality">
+          <option value="0.35">Low quality</option>
+          <option value="0.55" selected>Medium quality</option>
+          <option value="0.85">High quality</option>
+        </select>
+        <button class="tbtn" type="button" id="vizFullBtn">FULLSCREEN</button>
+      </div>
+      </div></div></div>
+    </div>
+<div class="cat sub" data-cat="environments">
+      <button class="cat-head" type="button" id="cat-environments-head" aria-expanded="false" aria-controls="cat-environments-body">
+        <span class="cat-dot" aria-hidden="true"></span><span class="cat-title">Environments</span>
+        <span class="cat-sum" id="sumEnv">Living Room</span><span class="cat-chev" aria-hidden="true"></span>
+      </button>
+      <div class="cat-body" id="cat-environments-body" role="region" aria-labelledby="cat-environments-head" hidden><div class="cat-inner"><div class="cat-pad">
+<div class="room-envs" id="roomEnvs" role="group" aria-label="Choose an environment"></div>
+      <p class="room-desc" id="roomDesc" aria-live="polite"></p>
+      </div></div></div>
+    </div>
+<div class="cat sub" data-cat="speakers">
+      <button class="cat-head" type="button" id="cat-speakers-head" aria-expanded="false" aria-controls="cat-speakers-body">
+        <span class="cat-dot" aria-hidden="true"></span><span class="cat-title">Speakers &amp; layouts</span>
+        <span class="cat-sum" id="sumSpeakers">2 speakers</span><span class="cat-chev" aria-hidden="true"></span>
+      </button>
+      <div class="cat-body" id="cat-speakers-body" role="region" aria-labelledby="cat-speakers-head" hidden><div class="cat-inner"><div class="cat-pad">
+<div class="room-layouts">
+        <span class="flabel">LAYOUTS</span>
+        <button class="tbtn" type="button" data-layout="pair">STEREO PAIR</button>
+        <button class="tbtn" type="button" data-layout="surround">SURROUND</button>
+        <button class="tbtn" type="button" data-layout="circle">CIRCLE OF 8</button>
+        <button class="tbtn" type="button" data-layout="wall">WALL OF SOUND</button>
+        <button class="tbtn" type="button" data-layout="single">ONE SPEAKER</button>
+      </div>
+      <div class="spk-panel" id="spkPanel"></div>
+      <div class="spk-list" id="spkList" aria-label="All speakers"></div>
+      <p class="room-status" id="roomStatus" role="status" aria-live="polite"></p>
+      <p class="room-note">Environments are <b>modelled</b> — each one changes the room you see and its acoustics: reverb length and brightness, early reflections, absorption and bass build-up. Speaker position is real spatial audio relative to where you sit, so distance, direction and height all matter. There is <b>no cap on adding speakers</b>; every speaker you add really sounds, and the mix is gain-staged as they pile up. On a slower phone, dozens of speakers at once can eventually make the browser work hard — if it ever stutters, mute or remove a few. Your layout and room are remembered on this device. <b>Plain listening</b> bypasses the room completely and returns the boombox exactly as before. The <b>MilkDrop visualizer</b> is a preset-driven feedback renderer reacting to the actual playing audio: turn it on and the room's walls, floor and ceiling become the visualization around you while you, the boombox and your speakers stay in it — or take it fullscreen — with quality settings for older phones.</p>
+      </div></div></div>
+    </div>
+      </div>
+    </section>
   </section>
-
-
-  <section class="panel player-sec" aria-label="Queue, songs and playlists">
+  <div class="cats">
+<div class="cat" data-cat="boomboxes">
+      <button class="cat-head" type="button" id="cat-boomboxes-head" aria-expanded="false" aria-controls="cat-boomboxes-body">
+        <span class="cat-dot" aria-hidden="true"></span><span class="cat-title">Boomboxes</span>
+        <span class="cat-sum" id="sumBoomboxes">125 sets</span><span class="cat-chev" aria-hidden="true"></span>
+      </button>
+      <div class="cat-body" id="cat-boomboxes-body" role="region" aria-labelledby="cat-boomboxes-head" hidden><div class="cat-inner"><div class="cat-pad">
+<div class="stats" id="stats" aria-label="Collection counts"></div>
+  <div class="featured" id="featured"><span class="flabel">START HERE</span></div>
+<section class="selector" aria-label="Choose a boombox">
+    <h2>All the sets</h2>
+    <p class="sub">Browse by decade and by sound type, or search by model or enhancement. The badge on each set says plainly whether its sound comes from a found service manual, is modelled from a documented feature, or rests on thin data because no manual was found.</p>
+    <div class="searchrow">
+      <label class="search"><span aria-hidden="true">&#128269;</span><input type="search" id="search" placeholder="Search model, brand or enhancement — e.g. BiPhonic, GF-777, XBS" aria-label="Search boomboxes" /></label>
+    </div>
+    <div class="filters" id="decadeFilters"><span class="flabel">DECADE</span></div>
+    <div class="filters" id="typeFilters"><span class="flabel">SOUND</span></div>
+    <div class="filters" id="manualFilters"><span class="flabel">MANUAL</span></div>
+    <p class="count" id="count" aria-live="polite"></p>
+    <div class="grid" id="grid"></div>
+    <p class="empty" id="empty" hidden>No sets match that combination. Clear the search or pick another decade / sound type.</p>
+  </section>
+      </div></div></div>
+    </div>
+<div class="cat" data-cat="dsp">
+      <button class="cat-head" type="button" id="cat-dsp-head" aria-expanded="false" aria-controls="cat-dsp-body">
+        <span class="cat-dot" aria-hidden="true"></span><span class="cat-title">Your .eel DSPs</span>
+        <span class="cat-sum" id="sumDsp">all off</span><span class="cat-chev" aria-hidden="true"></span>
+      </button>
+      <div class="cat-body" id="cat-dsp-body" role="region" aria-labelledby="cat-dsp-head" hidden><div class="cat-inner"><div class="cat-pad">
+<section class="eeldsp" id="eelDsp" aria-label="Your .eel DSPs — six separate effects">
+      <div class="pe-head"><span class="pe-badge2">6 SEPARATE DSPs &mdash; NEVER MERGED &middot; ALL START OFF</span></div>
+      </div>
+      <p class="pe-note">Each of your .eel / .eel2 files is <b>its own separate DSP</b> below, running <b>only its own file&rsquo;s settings</b> &mdash; nothing is merged into one preset. Every DSP has <b>its own ON/OFF switch</b>: it only affects the sound when you turn it on, layered on whichever boombox is selected. <b>All six start OFF</b> — nothing runs until you turn a DSP on yourself, so nothing stacks unless you choose it. <b>Every value is editable</b> &mdash; sliders and switches change that DSP live while a song plays, whether it is on or off, edits are remembered on this device <b>per DSP</b>, and each DSP resets to its own file values. <b>All six OFF = the boombox exactly as before.</b> The files held settings only, no DSP code, so each value is mapped to real Web Audio processing (mid/side widening, allpass phase shift, ambiophonic inverse crossfeed, bass/low enhancement, gentle noise-reduction dynamics, volume-maximization limiting), gain-staged so width&nbsp;3.0 does not clip or hollow out mono.</p>
+      <div class="dsp-cards" id="dspCards"></div>
+    </section>
+      </div></div></div>
+    </div>
+<div class="cat" data-cat="queue">
+      <button class="cat-head" type="button" id="cat-queue-head" aria-expanded="false" aria-controls="cat-queue-body">
+        <span class="cat-dot" aria-hidden="true"></span><span class="cat-title">Queue, songs &amp; playlists</span>
+        <span class="cat-sum" id="sumQueue">demo disc</span><span class="cat-chev" aria-hidden="true"></span>
+      </button>
+      <div class="cat-body" id="cat-queue-body" role="region" aria-labelledby="cat-queue-head" hidden><div class="cat-inner"><div class="cat-pad">
+<section class="panel player-sec" aria-label="Queue, songs and playlists">
     <div class="queue-head"><h2>Queue</h2><span class="queue-src" id="queueSrc"></span></div>
     <ol class="plist" id="queueList" style="margin-top:10px"></ol>
     <p class="lib-empty" id="queueEmpty">Nothing queued yet — load songs above and they line up here.</p>
@@ -894,8 +1025,15 @@
     </div>
     <p class="storage-note" id="storageNote">Checking whether this browser can keep your songs and playlists on this device&hellip;</p>
   </section>
-
-  <section class="detail" aria-label="About this boombox">
+      </div></div></div>
+    </div>
+<div class="cat" data-cat="about">
+      <button class="cat-head" type="button" id="cat-about-head" aria-expanded="false" aria-controls="cat-about-body">
+        <span class="cat-dot" aria-hidden="true"></span><span class="cat-title">About this boombox</span>
+        <span class="cat-sum" id="sumAbout"></span><span class="cat-chev" aria-hidden="true"></span>
+      </button>
+      <div class="cat-body" id="cat-about-body" role="region" aria-labelledby="cat-about-head" hidden><div class="cat-inner"><div class="cat-pad">
+<section class="detail" aria-label="About this boombox">
     <div class="panel">
       <h2 id="detailTitle">Sound enhancement</h2>
       <p><span class="badge" id="detailBadge"></span></p>
@@ -913,22 +1051,36 @@
       <p id="detailNotes"></p>
     </div>
   </section>
-
-  <section class="selector" aria-label="Choose a boombox">
-    <h2>All the sets</h2>
-    <p class="sub">Browse by decade and by sound type, or search by model or enhancement. The badge on each set says plainly whether its sound comes from a found service manual, is modelled from a documented feature, or rests on thin data because no manual was found.</p>
-    <div class="searchrow">
-      <label class="search"><span aria-hidden="true">&#128269;</span><input type="search" id="search" placeholder="Search model, brand or enhancement — e.g. BiPhonic, GF-777, XBS" aria-label="Search boomboxes" /></label>
+      </div></div></div>
     </div>
-    <div class="filters" id="decadeFilters"><span class="flabel">DECADE</span></div>
-    <div class="filters" id="typeFilters"><span class="flabel">SOUND</span></div>
-    <div class="filters" id="manualFilters"><span class="flabel">MANUAL</span></div>
-    <p class="count" id="count" aria-live="polite"></p>
-    <div class="grid" id="grid"></div>
-    <p class="empty" id="empty" hidden>No sets match that combination. Clear the search or pick another decade / sound type.</p>
-  </section>
-
-  <footer id="footer"></footer>
+<div class="cat" data-cat="settings">
+      <button class="cat-head" type="button" id="cat-settings-head" aria-expanded="false" aria-controls="cat-settings-body">
+        <span class="cat-dot" aria-hidden="true"></span><span class="cat-title">Settings</span>
+        <span class="cat-sum" id="sumSettings">headphones &middot; haptics on</span><span class="cat-chev" aria-hidden="true"></span>
+      </button>
+      <div class="cat-body" id="cat-settings-body" role="region" aria-labelledby="cat-settings-head" hidden><div class="cat-inner"><div class="cat-pad">
+<div class="settings-row"><div><div class="set-label">Knob haptics</div><div class="set-note">Ticks as knobs pass detents and switches latch. Android browsers can vibrate; iPhone Safari cannot, so there the tick is a visual flash instead.</div></div><button type="button" id="hapticsBtn" aria-pressed="true" title="Tactile ticks on knobs and switches where this browser supports vibration; a visual tick-flash everywhere else">HAPTICS ON</button></div>
+      <div class="outprofile" role="group" aria-label="Listening through — output device profile">
+        <span class="outlabel">LISTENING THROUGH</span>
+        <div class="outbtns">
+          <button class="tbtn" type="button" data-out="headphones" aria-pressed="true">HEADPHONES &middot; REFERENCE</button>
+          <button class="tbtn" type="button" data-out="phone" aria-pressed="false">PHONE SPEAKER</button>
+          <button class="tbtn" type="button" data-out="bose" aria-pressed="false">BOSE SOUNDLINK COLOR</button>
+        </div>
+        <p class="outnote" id="outNote" aria-live="polite"></p>
+      </div>
+      </div></div></div>
+    </div>
+    <div class="cat" data-cat="limits">
+      <button class="cat-head" type="button" id="cat-limits-head" aria-expanded="false" aria-controls="cat-limits-body">
+        <span class="cat-dot" aria-hidden="true"></span><span class="cat-title">Honest limits &amp; research notes</span>
+        <span class="cat-sum" id="sumLimits">what is modelled, what is not</span><span class="cat-chev" aria-hidden="true"></span>
+      </button>
+      <div class="cat-body" id="cat-limits-body" role="region" aria-labelledby="cat-limits-head" hidden><div class="cat-inner"><div class="cat-pad">
+      <footer id="footer" style="margin-top:4px"></footer>
+      </div></div></div>
+    </div>
+  </div>
 </main>
 <script>
   window.__boomboxWatchdog=setTimeout(function(){
@@ -944,6 +1096,88 @@ var DESIGN_AUDIO = {"A&D TA-W57W":{"design":{"confidence":"verified photo","colo
 var $ = function(id){ return document.getElementById(id); };
 function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 function hostOf(url){ try{ return new URL(url).hostname.replace(/^www\./,""); }catch(e){ return "source"; } }
+/* ================= categories (dropdowns) =================
+   Everything beyond the hero, the boombox, the player and the 3D
+   room lives in a collapsible category with a live state summary,
+   so the page is calm at first glance. Open/closed state is
+   remembered on this device with the rest of the player state. */
+var catState={}, catTouched=false;
+function catEl(id){ return document.querySelector('[data-cat="'+id+'"]'); }
+function setCat(id,open,instant){
+  var el=catEl(id); if(!el) return;
+  catState[id]=!!open;
+  var head=el.querySelector(".cat-head"), body=el.querySelector(".cat-body");
+  if(head) head.setAttribute("aria-expanded",open?"true":"false");
+  if(instant) el.classList.add("no-anim");
+  if(open){
+    if(body) body.removeAttribute("hidden");
+    if(instant){ el.classList.add("open"); }
+    else{
+      /* let the body paint collapsed first so the expansion animates */
+      requestAnimationFrame(function(){ requestAnimationFrame(function(){
+        if(catState[id]) el.classList.add("open");
+      }); });
+    }
+  }else{
+    el.classList.remove("open");
+    if(body){
+      if(instant) body.setAttribute("hidden","");
+      else setTimeout(function(){ if(!catState[id]) body.setAttribute("hidden",""); },520);
+    }
+  }
+  if(instant) setTimeout(function(){ el.classList.remove("no-anim"); },60);
+}
+function openCat(id,scroll){
+  setCat(id,true);
+  if(scroll){ var el=catEl(id);
+    if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); }
+}
+function setCatSum(id,text){ var el=$(id); if(el&&el.textContent!==text) el.textContent=text; }
+function updateCatSummaries(){
+  try{
+    if(typeof MODELS!=="undefined")
+      setCatSum("sumBoomboxes",MODELS.length+" sets"+
+        (typeof current!=="undefined"&&current?" \u00b7 "+current.model:""));
+    if(typeof current!=="undefined"&&current) setCatSum("sumAbout",current.model);
+    if(typeof DSP_DEFS!=="undefined"&&typeof dspOn!=="undefined"){
+      var on=0; DSP_DEFS.forEach(function(d){ if(dspOn[d.id]) on++; });
+      setCatSum("sumDsp",on===0?"all off":on+" of "+DSP_DEFS.length+" on");
+    }
+    if(typeof roomState!=="undefined"&&roomState){
+      var n=roomState.speakers.filter(function(x){return !x.dying;}).length;
+      setCatSum("sumSpeakers",n+" speaker"+(n===1?"":"s")+(roomState.on?"":" \u00b7 plain"));
+      setCatSum("sumEnv",roomEnv(roomState.env).name);
+    }
+    if(typeof viz!=="undefined"&&viz&&typeof VIZ_PRESETS!=="undefined")
+      setCatSum("sumMilkdrop",viz.on?VIZ_PRESETS[viz.preset].name:"off \u00b7 "+VIZ_PRESETS.length+" presets");
+    if(typeof trackOrder!=="undefined"&&typeof playlists!=="undefined"){
+      var songs=trackOrder.length;
+      setCatSum("sumQueue",songs===0?"demo disc":
+        songs+" song"+(songs===1?"":"s")+
+        (playlists.length?" \u00b7 "+playlists.length+" playlist"+(playlists.length===1?"":"s"):""));
+    }
+    if(typeof outputProfile!=="undefined"){
+      var outName={headphones:"headphones",phone:"phone speaker",bose:"Bose SoundLink"}[outputProfile]||outputProfile;
+      setCatSum("sumSettings",outName+" \u00b7 haptics "+
+        ((typeof hapticsOn!=="undefined"&&hapticsOn)?"on":"off"));
+    }
+  }catch(e){}
+}
+(function initCats(){
+  document.querySelectorAll("[data-cat]").forEach(function(el){
+    var id=el.getAttribute("data-cat"), head=el.querySelector(".cat-head");
+    if(!head) return;
+    head.addEventListener("click",function(){
+      var open=!catState[id];
+      catTouched=true;
+      setCat(id,open);
+      if(typeof haptic==="function") haptic("toggle",head);
+      if(typeof persistSoon==="function") persistSoon();
+    });
+  });
+  updateCatSummaries();
+})();
+
 function decadeOf(m){
   var d = String(m.decade||"");
   if(/70/.test(d)) return "1970s"; if(/80/.test(d)) return "1980s";
@@ -1907,6 +2141,7 @@ function applyOutputProfile(){
   for(var i=0;i<btns.length;i++)
     btns[i].setAttribute("aria-pressed",btns[i].getAttribute("data-out")===outputProfile?"true":"false");
   var note=$("outNote"); if(note) note.innerHTML=p.note;
+  updateCatSummaries();
   if(!nodes) return;
   ramp(nodes.outMid.gain,p.mid);
   ramp(nodes.outSide.gain,p.side);
@@ -2194,6 +2429,7 @@ function syncDSPCard(def){
   if(st) st.textContent=(on?"ON — running on the selected boombox"
       :"OFF — not affecting the sound; edits below are still saved")
     +" · "+dspSummary(def);
+  updateCatSummaries();
   if(typeof updateLCD==="function") updateLCD();
 }
 function syncAllDSPCards(){ DSP_DEFS.forEach(syncDSPCard); }
@@ -2335,6 +2571,7 @@ function syncHapticsBtn(){
   var b=$("hapticsBtn"); if(!b) return;
   b.setAttribute("aria-pressed",hapticsOn?"true":"false");
   b.textContent=hapticsOn?"HAPTICS ON":"HAPTICS OFF";
+  updateCatSummaries();
 }
 
 /* ================= 3D listening room =================
@@ -2583,6 +2820,7 @@ function applyRoomAudio(instant){
 
 /* ---- tiny WebGL renderer (WebGL1, ES5) ---- */
 var roomGL=null,roomProg=null,roomBufStatic=null,roomBufDyn=null,roomBufTrans=null;
+var roomVizProg=null,roomBufViz=null,roomTexViz=null;
 var roomStatic={env:null,op:null,tr:null};
 var roomCam={yaw:0,pitch:0.44,dist:11.5,tx:0,ty:1.05,tz:-0.4,
   gyaw:0,gpitch:0.44,gdist:11.5,gtx:0,gty:1.05,gtz:-0.4,vyaw:0,vpitch:0};
@@ -2730,6 +2968,52 @@ function rsphere(cx,cy,cz,r,color,o){
     pushV(arr,e.p,e.n,c,o.emissive,o.alpha);
   }
 }
+
+function rellipsoid(cx,cy,cz,rx,ry,rz,color,o){
+  o=o||{}; var m=rotMat(o.yaw,o.pitch,o.roll),arr=shapeTarget(o.alpha,cx,cy,cz);
+  var c=hexRGB(color),lat=o.lat||10,lon=o.lon||14;
+  function pt(la,lo){
+    var x=Math.cos(lo)*Math.sin(la),y=Math.cos(la),z=Math.sin(lo)*Math.sin(la);
+    var nx=x/Math.max(rx,0.001),ny=y/Math.max(ry,0.001),nz=z/Math.max(rz,0.001);
+    return {p:xform(m,cx,cy,cz,x*rx,y*ry,z*rz),n:xnorm(m,nx,ny,nz)};
+  }
+  for(var i=0;i<lat;i++)for(var j=0;j<lon;j++){
+    var a=pt(i/lat*Math.PI,j/lon*Math.PI*2),b=pt((i+1)/lat*Math.PI,j/lon*Math.PI*2),
+        d=pt((i+1)/lat*Math.PI,(j+1)/lon*Math.PI*2),e=pt(i/lat*Math.PI,(j+1)/lon*Math.PI*2);
+    pushV(arr,a.p,a.n,c,o.emissive,o.alpha);pushV(arr,b.p,b.n,c,o.emissive,o.alpha);
+    pushV(arr,d.p,d.n,c,o.emissive,o.alpha);
+    pushV(arr,a.p,a.n,c,o.emissive,o.alpha);pushV(arr,d.p,d.n,c,o.emissive,o.alpha);
+    pushV(arr,e.p,e.n,c,o.emissive,o.alpha);
+  }
+}
+function rlimb(a,b,r1,r2,color,o){
+  o=o||{}; var arr=shapeTarget(o.alpha,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);
+  var c=hexRGB(color),seg=o.seg||12;
+  var dir=[b[0]-a[0],b[1]-a[1],b[2]-a[2]];
+  var len=Math.sqrt(dir[0]*dir[0]+dir[1]*dir[1]+dir[2]*dir[2])||1;
+  dir=[dir[0]/len,dir[1]/len,dir[2]/len];
+  var ref=Math.abs(dir[1])>0.92?[1,0,0]:[0,1,0];
+  var u=[dir[1]*ref[2]-dir[2]*ref[1],dir[2]*ref[0]-dir[0]*ref[2],dir[0]*ref[1]-dir[1]*ref[0]];
+  var ul=Math.sqrt(u[0]*u[0]+u[1]*u[1]+u[2]*u[2])||1; u=[u[0]/ul,u[1]/ul,u[2]/ul];
+  var v=[dir[1]*u[2]-dir[2]*u[1],dir[2]*u[0]-dir[0]*u[2],dir[0]*u[1]-dir[1]*u[0]];
+  for(var i=0;i<seg;i++){
+    var a1=i/seg*Math.PI*2,a2=(i+1)/seg*Math.PI*2;
+    var n1=[u[0]*Math.cos(a1)+v[0]*Math.sin(a1),u[1]*Math.cos(a1)+v[1]*Math.sin(a1),u[2]*Math.cos(a1)+v[2]*Math.sin(a1)];
+    var n2=[u[0]*Math.cos(a2)+v[0]*Math.sin(a2),u[1]*Math.cos(a2)+v[1]*Math.sin(a2),u[2]*Math.cos(a2)+v[2]*Math.sin(a2)];
+    var p1=[a[0]+n1[0]*r1,a[1]+n1[1]*r1,a[2]+n1[2]*r1];
+    var p2=[a[0]+n2[0]*r1,a[1]+n2[1]*r1,a[2]+n2[2]*r1];
+    var p3=[b[0]+n2[0]*r2,b[1]+n2[1]*r2,b[2]+n2[2]*r2];
+    var p4=[b[0]+n1[0]*r2,b[1]+n1[1]*r2,b[2]+n1[2]*r2];
+    pushV(arr,p1,n1,c,o.emissive,o.alpha);pushV(arr,p2,n2,c,o.emissive,o.alpha);
+    pushV(arr,p3,n2,c,o.emissive,o.alpha);
+    pushV(arr,p1,n1,c,o.emissive,o.alpha);pushV(arr,p3,n2,c,o.emissive,o.alpha);
+    pushV(arr,p4,n1,c,o.emissive,o.alpha);
+  }
+  if(o.joints!==false){
+    rsphere(a[0],a[1],a[2],r1,color,{lat:8,lon:12,alpha:o.alpha,emissive:o.emissive});
+    rsphere(b[0],b[1],b[2],r2,color,{lat:8,lon:12,alpha:o.alpha,emissive:o.emissive});
+  }
+}
 function shadowBlob(x,z,r,alpha){
   rdisc(x,0.015,z,r,0x000000,{pitch:-Math.PI/2,alpha:alpha===undefined?0.32:alpha,seg:20});
 }
@@ -2838,7 +3122,7 @@ function buildScenery(e){
     table(0,1.15,1.9,0.95,0.4,0x5a4230);
     rbox(-0.4,0.5,1.1,0.55,0.07,0.4,0xb3402e,{yaw:0.3});
     rcyl(0.45,0.5,1.25,0.09,0.14,0xe8e2d4);
-    sofa(0,e.listenerZ+0.55,Math.PI,0x1d2c4e,0x2a3f6b);
+    sofa(0,e.listenerZ+0.55,0,0x1d2c4e,0x2a3f6b,0.92);
     armchair(-3.6,1.9,Math.PI-0.55,0x24365c);
     armchair(3.6,1.9,Math.PI+0.55,0x24365c);
     lamp(4.7,-3.6,1.55,0xbfe6ff,true);
@@ -2861,7 +3145,7 @@ function buildScenery(e){
     table(0,e.boomZ,2.7,0.9,0.6,0x54402e);
     rbox(3.55,0.75,-1.4,1.1,1.5,2.2,0x7a6248);
     for(var dr=0;dr<3;dr++) rbox(3.0,0.4+dr*0.48,-1.4,0.04,0.36,1.95,0x8a7052);
-    armchair(0,e.listenerZ+0.5,Math.PI,0x6b5d7a);
+    armchair(0,e.listenerZ+0.5,0,0x6b5d7a);
     lamp(3.5,2.9,1.45,0xf2d8a8,true);
     plant(3.7,-3.3,0.9);
     bookshelf(e.w/2-0.35,0.9,-Math.PI/2,2.0,2.1);
@@ -2895,7 +3179,7 @@ function buildScenery(e){
     for(var tl=0;tl<8;tl++)
       rbox(-e.w/2+0.16,1.35+(tl%3)*0.5,-2.9+Math.floor(tl/3)*1.15,0.07,0.42,0.12,
         [0xc8102e,0xe8641c,0xd9a441][tl%3]);
-    armchair(0,e.listenerZ+0.5,Math.PI,0x5c4a38);
+    armchair(0,e.listenerZ+0.5,0,0x5c4a38);
     lamp(5.1,3.4,1.7,0xf2e4c0,true);
     rbox(3.9,0.45,3.2,1.1,0.9,0.8,0x2e5f8a);
     shadowBlob(0.6,e.boomZ,2.2,0.3);
@@ -2934,7 +3218,7 @@ function buildScenery(e){
       rsphere(tx,ty-0.18,pz,0.17,0x6b4f30);
       shadowBlob(px+dir*0.8,pz+0.5,1.5,0.2);
     });
-    armchair(0,e.listenerZ+0.55,Math.PI,0xe0d4b8);
+    armchair(0,e.listenerZ+0.55,0,0xe0d4b8);
     rbox(-2.6,0.35,0.4,0.9,0.7,0.6,0x2e8a7a,{yaw:0.4});
     rsphere(3.1,0.34,0.9,0.34,0xe84a6a);
     rsphere(3.1,0.34,0.9,0.345,0xf2e4c0,{lat:4,lon:8});
@@ -2968,7 +3252,7 @@ function buildScenery(e){
       rbox(seatX,0.92,seatZ+0.42,0.92,0.85,0.16,0x8f2c42);
       rbox(seatX,0.22,seatZ,0.8,0.4,0.7,0x3a2c34);
     }
-    armchair(0,e.listenerZ+0.55,Math.PI,0x8f2c42);
+    armchair(0,e.listenerZ+0.55,0,0x8f2c42);
     /* chandelier */
     rcyl(0,6.9,-0.6,0.035,1.6,0xd9b86a);
     for(var ch2=0;ch2<10;ch2++){
@@ -3004,8 +3288,8 @@ function buildScenery(e){
     /* seats */
     [[-0.82,0.15],[0.82,0.15]].forEach(function(st3){
       rbox(st3[0],0.42,st3[1],1.05,0.28,1.0,0x4a3a34);
-      rbox(st3[0],0.95,st3[1]+0.52,1.05,1.05,0.24,0x54423a,{pitch:0.14});
-      rbox(st3[0],1.58,st3[1]+0.62,0.55,0.3,0.18,0x4a3a34);
+      rbox(st3[0],0.82,st3[1]+0.52,1.05,0.85,0.24,0x54423a,{pitch:0.14});
+      rbox(st3[0],1.32,st3[1]+0.62,0.55,0.26,0.18,0x4a3a34);
     });
     rbox(0,0.45,1.95,2.7,0.3,0.95,0x4a3a34);
     rbox(0,1.0,2.42,2.7,1.0,0.24,0x54423a,{pitch:0.12});
@@ -3057,7 +3341,7 @@ function buildScenery(e){
       sofa(-5.3,-1.8+bs*2.5,Math.PI/2,0x3a2440,0x52325c,0.85);
       table(-4.1,-1.8+bs*2.5,0.85,0.85,0.52,0x241c30);
     }
-    armchair(0,e.listenerZ+0.55,Math.PI,0x3a2440);
+    armchair(0,e.listenerZ+0.55,0,0x3a2440);
     /* disco ball */
     rcyl(0,4.75,-0.4,0.03,0.9,0x8f9397);
     rsphere(0,4.05,-0.4,0.52,0xc8d4de,{emissive:0.55,lat:12,lon:18});
@@ -3076,7 +3360,7 @@ function buildScenery(e){
     table(0,e.boomZ,3.6,1.05,0.72,0x33363a);
     rplane(0,1.45,e.boomZ-0.42,1.5,0.9,0x2e4a5e,{emissive:0.65,pitch:-0.06});
     rbox(0,1.45,e.boomZ-0.47,1.6,1.0,0.06,0x17181a);
-    armchair(0,e.listenerZ+0.55,Math.PI,0x2e3238);
+    armchair(0,e.listenerZ+0.55,0,0x2e3238);
     lamp(4.4,3.2,1.55,0xf2d8a8,true);
     plant(-4.4,-3.6,1.0);
     bookshelf(-e.w/2+0.35,2.2,Math.PI/2,2.2,2.2);
@@ -3147,19 +3431,100 @@ function drawBoombox(e,time,level){
     {emissive:playing?1.6:0.2,lat:6,lon:8});
   return [x,y+0.62*s,z];
 }
-function drawListener(e,time){
-  var z=e.listenerZ;
-  if(e.id!=="car"){
-    /* head + shoulders above the chair/sofa back */
-    var bob=roomReducedMotion?0:Math.sin(time*0.0011)*0.012;
-    rsphere(0,1.32+bob,z+0.42,0.21,0xd9a887,{lat:11,lon:16});
-    rsphere(0,1.44+bob,z+0.46,0.205,0x3a2c22,{lat:7,lon:16});
-    rbox(0,1.02+bob,z+0.44,0.62,0.34,0.3,0x0b6cff);
-    /* ears hint */
-    rsphere(-0.21,1.32+bob,z+0.42,0.055,0xd9a887,{lat:6,lon:8});
-    rsphere(0.21,1.32+bob,z+0.42,0.055,0xd9a887,{lat:6,lon:8});
+/* A proper seated person — head, torso, arms, legs, headphones —
+   sitting in the room's chair/sofa (driver's seat in the car),
+   breathing gently and nodding/tapping along when music plays.
+   Stylised-realistic, low-poly enough for older phones. */
+function drawListener(e,time,level){
+  level=level||0;
+  var car=e.id==="car", living=e.id==="living";
+  var s=car?0.86:(living?0.96:0.97);
+  var x0=car?-0.82:0;
+  var hipY=car?0.62:(living?0.82:0.58);
+  var hipZ=car?0.28:e.listenerZ+(e.id==="bedroom"||e.id==="garage"?0.47:0.52);
+  var skin=0xd69a6e, hair=0x4a3423, shirt=0x2563b8, shirtD=0x1a4785,
+      jeans=0x27334d, shoe=0xe8edf5;
+  var breathe=roomReducedMotion?0:Math.sin(time*0.0016)*0.009;
+  var sway=roomReducedMotion?0:Math.sin(time*0.0009)*0.014+level*Math.sin(time*0.0045)*0.02;
+  var nod=roomReducedMotion?0:level*0.035*Math.sin(time*0.009);
+  function Y(off){ return hipY+off*s; }
+  shadowBlob(x0,hipZ-0.25,0.62,0.3);
+  /* pelvis + torso (hoodie) */
+  rellipsoid(x0,hipY,hipZ,0.20*s,0.145*s,0.155*s,jeans,{lat:9,lon:14});
+  rellipsoid(x0,Y(0.34)+breathe,hipZ+0.035*s,0.215*s,0.325*s,0.15*s,shirt,
+    {lat:11,lon:16,pitch:-0.07});
+  rellipsoid(x0,Y(0.57)+breathe,hipZ+0.02*s,0.245*s,0.135*s,0.155*s,shirt,
+    {lat:9,lon:16,pitch:-0.07});
+  /* zipper glow + pocket */
+  rbox(x0,Y(0.36)+breathe,hipZ-0.145*s,0.032,0.52*s,0.02,0x22d3ee,{emissive:0.45,pitch:-0.07});
+  rbox(x0,Y(0.13),hipZ-0.135*s,0.24*s,0.13*s,0.03,shirtD,{pitch:-0.07});
+  /* neck + head */
+  rcyl(x0+sway*0.6,Y(0.71),hipZ,0.055*s,0.16*s,skin,{seg:12});
+  var headX=x0+sway, headY=Y(0.92)+breathe-nod*0.5, headZ=hipZ-0.01*s-nod;
+  rellipsoid(headX,headY,headZ,0.118*s,0.148*s,0.126*s,skin,{lat:12,lon:16});
+  /* jaw/chin softening */
+  rellipsoid(headX,headY-0.085*s,headZ-0.02*s,0.082*s,0.07*s,0.09*s,skin,{lat:8,lon:12});
+  /* hair: cap over the top and back, face left clear */
+  rellipsoid(headX,headY+0.052*s,headZ+0.034*s,0.126*s,0.137*s,0.132*s,hair,{lat:11,lon:16});
+  rellipsoid(headX,headY+0.11*s,headZ-0.05*s,0.11*s,0.06*s,0.094*s,hair,{lat:8,lon:14});
+  /* face */
+  [-1,1].forEach(function(side){
+    rsphere(headX+side*0.04*s,headY+0.012*s,headZ-0.108*s,0.0135*s,0x1c1410,{lat:6,lon:8});
+    rbox(headX+side*0.042*s,headY+0.048*s,headZ-0.108*s,0.048*s,0.012*s,0.012,hair);
+  });
+  rellipsoid(headX,headY-0.028*s,headZ-0.118*s,0.02*s,0.034*s,0.026*s,0xbd7f57,{lat:7,lon:10});
+  rbox(headX,headY-0.082*s,headZ-0.104*s,0.052*s,0.011*s,0.012,0x8f5240);
+  /* headphones with glowing rings */
+  [-1,1].forEach(function(side){
+    rcyl(headX+side*0.134*s,headY+0.01*s,headZ,0.092*s,0.06*s,0x101a30,
+      {roll:Math.PI/2,seg:18});
+    rdisc(headX+side*0.168*s,headY+0.01*s,headZ,0.068*s,0x22d3ee,
+      {yaw:side*Math.PI/2,emissive:0.85,seg:22});
+    rdisc(headX+side*0.17*s,headY+0.01*s,headZ,0.038*s,0x0b6cff,
+      {yaw:side*Math.PI/2,emissive:0.5,seg:18});
+  });
+  var bandPts=[];
+  for(var bi=0;bi<=8;bi++){
+    var ba=Math.PI*(0.08+0.84*bi/8);
+    bandPts.push([headX+Math.cos(ba)*0.148*s,headY+0.01*s+Math.sin(ba)*0.164*s,headZ]);
   }
-  return [0,1.62,z+0.42];
+  for(var bj=0;bj<bandPts.length-1;bj++)
+    rlimb(bandPts[bj],bandPts[bj+1],0.024*s,0.024*s,0x16233f,{seg:8,joints:false});
+  /* arms: sleeves to the elbow, forearms and hands resting naturally */
+  var tap=roomReducedMotion?0:level*0.02*Math.abs(Math.sin(time*0.009));
+  [-1,1].forEach(function(side){
+    var shoulder=[x0+side*0.235*s,Y(0.57)+breathe,hipZ+0.01*s];
+    var elbow,hand;
+    if(car){
+      elbow=[x0+side*0.35*s,Y(0.16),hipZ-0.28*s];
+      hand=[x0+side*0.27*s,0.99,-1.17];
+    }else if(living){
+      elbow=[x0+side*0.41*s,Y(0.18),hipZ+0.04*s];
+      hand=[x0+side*0.37*s,Y(0.03)+(side>0?tap:0),hipZ-0.3*s];
+    }else{
+      elbow=[x0+side*0.53*s,Y(0.2),hipZ+0.07*s];
+      hand=[x0+side*0.68*s,0.72+(side>0?tap:0),hipZ-0.2*s];
+    }
+    rlimb(shoulder,elbow,0.08*s,0.062*s,shirt,{seg:12});
+    rlimb(elbow,hand,0.052*s,0.042*s,skin,{seg:12});
+    rellipsoid(hand[0],hand[1],hand[2]-0.03*s,0.046*s,0.03*s,0.08*s,skin,{lat:8,lon:12});
+  });
+  /* legs: thighs forward, shins down, sneakers on the floor */
+  [-1,1].forEach(function(side){
+    var hip=[x0+side*0.13*s,hipY-0.02*s,hipZ-0.05*s];
+    var kneeY=car?0.58:(living?0.64:0.53);
+    var kneeZ=car?-0.34:hipZ-0.5*s;
+    var knee=[x0+side*0.175*s,kneeY,kneeZ];
+    var ankle=[x0+side*0.185*s,car?0.2:0.15,car?-0.74:kneeZ+0.05];
+    rlimb(hip,knee,0.102*s,0.078*s,jeans,{seg:13});
+    rlimb(knee,ankle,0.068*s,0.05*s,jeans,{seg:12});
+    var toeTap=(side>0&&!roomReducedMotion)?level*0.03*Math.abs(Math.sin(time*0.009+0.6)):0;
+    rellipsoid(ankle[0],0.075+toeTap,ankle[2]-0.08*s,0.076*s,0.056*s,0.155*s,shoe,
+      {lat:9,lon:14,pitch:toeTap*2.2});
+    rbox(ankle[0],0.028,ankle[2]-0.08*s,0.155*s,0.038,0.31*s,0x12c8f5,
+      {emissive:0.25,pitch:toeTap*2.2});
+  });
+  return [x0,Y(1.16),hipZ];
 }
 function drawSpeaker(sp,e,time,level){
   var now=Date.now();
@@ -3263,15 +3628,15 @@ function roomInitGL(){
     "vEm=aEm;vAlpha=aAlpha;vDepth=gl_Position.w;}";
   var fs="precision mediump float;varying vec3 vCol;varying vec3 vNorm;"+
     "varying float vEm;varying float vAlpha;varying float vDepth;"+
-    "uniform vec3 uFog;uniform vec2 uFogRange;"+
+    "uniform vec3 uFog;uniform vec2 uFogRange;uniform float uAlphaMul;uniform float uGlow;"+
     "void main(){vec3 n=normalize(vNorm);"+
     "float key=max(dot(n,normalize(vec3(-0.45,0.85,0.55))),0.0);"+
     "float fill=max(dot(n,normalize(vec3(0.6,0.25,0.75))),0.0);"+
     "float rim=pow(1.0-abs(n.z),2.0)*0.12;"+
-    "vec3 col=vCol*(0.42+0.62*key+0.28*fill)+vCol*vEm+vec3(rim);"+
+    "vec3 col=vCol*(0.42+0.62*key+0.28*fill)+vCol*vEm+vec3(rim)+vCol*uGlow;"+
     "float f=smoothstep(uFogRange.x,uFogRange.y,vDepth);"+
     "col=mix(col,uFog,f*0.55);"+
-    "gl_FragColor=vec4(col,vAlpha);}";
+    "gl_FragColor=vec4(col,vAlpha*uAlphaMul);}";
   function shader(type,src){
     var s=gl.createShader(type); gl.shaderSource(s,src); gl.compileShader(s);
     return s;
@@ -3287,7 +3652,35 @@ function roomInitGL(){
     aCol:gl.getAttribLocation(prog,"aCol"),aEm:gl.getAttribLocation(prog,"aEm"),
     aAlpha:gl.getAttribLocation(prog,"aAlpha"),
     uMVP:gl.getUniformLocation(prog,"uMVP"),uFog:gl.getUniformLocation(prog,"uFog"),
-    uFogRange:gl.getUniformLocation(prog,"uFogRange")};
+    uFogRange:gl.getUniformLocation(prog,"uFogRange"),
+    uAlphaMul:gl.getUniformLocation(prog,"uAlphaMul"),
+    uGlow:gl.getUniformLocation(prog,"uGlow")};
+  /* MilkDrop room shell: the walls/floor/ceiling become the
+     visualization surface, textured live from the viz canvas. */
+  var vizVs="attribute vec3 aPos;attribute vec2 aUv;uniform mat4 uMVP;"+
+    "varying vec2 vUv;void main(){vUv=aUv;gl_Position=uMVP*vec4(aPos,1.0);}";
+  var vizFs="precision mediump float;varying vec2 vUv;"+
+    "uniform sampler2D uTex;uniform float uMix;uniform float uShade;"+
+    "void main(){vec3 col=texture2D(uTex,vUv).rgb;"+
+    "float vig=smoothstep(1.15,0.35,length(vUv-0.5));"+
+    "gl_FragColor=vec4(col*uShade*(0.46+0.34*vig),uMix);}";
+  var vprog=gl.createProgram();
+  gl.attachShader(vprog,shader(gl.VERTEX_SHADER,vizVs));
+  gl.attachShader(vprog,shader(gl.FRAGMENT_SHADER,vizFs));
+  gl.linkProgram(vprog);
+  if(gl.getProgramParameter(vprog,gl.LINK_STATUS)){
+    roomVizProg={prog:vprog,
+      aPos:gl.getAttribLocation(vprog,"aPos"),aUv:gl.getAttribLocation(vprog,"aUv"),
+      uMVP:gl.getUniformLocation(vprog,"uMVP"),uTex:gl.getUniformLocation(vprog,"uTex"),
+      uMix:gl.getUniformLocation(vprog,"uMix"),uShade:gl.getUniformLocation(vprog,"uShade")};
+    roomBufViz=gl.createBuffer();
+    roomTexViz=gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D,roomTexViz);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  }
   roomBufStatic=gl.createBuffer(); roomBufDyn=gl.createBuffer(); roomBufTrans=gl.createBuffer();
   gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND);
   gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
@@ -3418,6 +3811,72 @@ function roomDrawBuffer(buf,data){
   gl.vertexAttribPointer(roomProg.aAlpha,1,gl.FLOAT,false,stride,40);
   gl.drawArrays(gl.TRIANGLES,0,data.length/11);
 }
+
+/* The room becomes the visualization: floor, walls and ceiling are
+   re-surfaced with the live MilkDrop frame, in perspective, while
+   the listener, boombox and speakers stay solid in the middle of
+   it. Scenery melts away as viz.mix rises (see roomFrame). */
+function drawVizShell(e,mix,mvp){
+  var gl=roomGL; if(!gl||!roomVizProg||mix<=0.003) return;
+  var canvas=$("vizCanvas");
+  if(!canvas||!canvas.width) return;
+  var eye=roomView.eye,W=e.w/2,D=e.d/2,H=e.h;
+  var surfaces=[];
+  function quad(a,b,c,d,shade,flipU,flipV){
+    var u0=flipU?1:0,u1=flipU?0:1,v0=flipV?1:0,v1=flipV?0:1;
+    surfaces.push({v:[a[0],a[1],a[2],u0,v0, b[0],b[1],b[2],u1,v0, c[0],c[1],c[2],u1,v1,
+                      a[0],a[1],a[2],u0,v0, c[0],c[1],c[2],u1,v1, d[0],d[1],d[2],u0,v1],
+                   shade:shade});
+  }
+  /* floor: far edge carries the top of the image */
+  quad([-W,0.03,D],[W,0.03,D],[W,0.03,-D],[-W,0.03,-D],0.9,false,true);
+  if(eye[2]>-D) quad([-W,0,-D+0.06],[W,0,-D+0.06],[W,H,-D+0.06],[-W,H,-D+0.06],1.05);
+  if(eye[2]<D) quad([W,0,D-0.06],[-W,0,D-0.06],[-W,H,D-0.06],[W,H,D-0.06],1.0,true,false);
+  if(eye[0]<W) quad([W-0.06,0,D],[W-0.06,0,-D],[W-0.06,H,-D],[W-0.06,H,D],0.95,true,true);
+  if(eye[0]>-W) quad([-W+0.06,0,-D],[-W+0.06,0,D],[-W+0.06,H,D],[-W+0.06,H,-D],0.88);
+  if(eye[1]<H+1.5) quad([-W,H-0.04,-D],[W,H-0.04,-D],[W,H-0.04,D],[-W,H-0.04,D],0.85,true,true);
+  gl.useProgram(roomVizProg.prog);
+  for(var ai=0;ai<8;ai++) gl.disableVertexAttribArray(ai);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D,roomTexViz);
+  try{
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,canvas);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+  }catch(err){ return; }
+  gl.uniform1i(roomVizProg.uTex,0);
+  gl.uniformMatrix4fv(roomVizProg.uMVP,false,mvp);
+  gl.uniform1f(roomVizProg.uMix,Math.min(1,mix*1.04));
+  gl.bindBuffer(gl.ARRAY_BUFFER,roomBufViz);
+  gl.enableVertexAttribArray(roomVizProg.aPos);
+  gl.vertexAttribPointer(roomVizProg.aPos,3,gl.FLOAT,false,20,0);
+  gl.enableVertexAttribArray(roomVizProg.aUv);
+  gl.vertexAttribPointer(roomVizProg.aUv,2,gl.FLOAT,false,20,12);
+  gl.depthMask(true);
+  surfaces.forEach(function(sf){
+    gl.uniform1f(roomVizProg.uShade,sf.shade);
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(sf.v),gl.DYNAMIC_DRAW);
+    gl.drawArrays(gl.TRIANGLES,0,6);
+  });
+  gl.disableVertexAttribArray(roomVizProg.aPos);
+  gl.disableVertexAttribArray(roomVizProg.aUv);
+  gl.useProgram(roomProg.prog);
+}
+function drawVizEdges(e,mix){
+  if(mix<=0.02) return;
+  var W=e.w/2,D=e.d/2,H=e.h,a=mix*0.55;
+  [[-W,-D],[W,-D],[-W,D],[W,D]].forEach(function(cn){
+    rbox(cn[0],H/2,cn[1],0.045,H,0.045,0x22d3ee,{alpha:a,emissive:1.1});
+  });
+  rbox(0,0.045,-D,e.w,0.04,0.04,0x22d3ee,{alpha:a,emissive:1.0});
+  rbox(0,0.045,D,e.w,0.04,0.04,0x22d3ee,{alpha:a,emissive:1.0});
+  rbox(-W,0.045,0,0.04,0.04,e.d,0x22d3ee,{alpha:a,emissive:1.0});
+  rbox(W,0.045,0,0.04,0.04,e.d,0x22d3ee,{alpha:a,emissive:1.0});
+  rbox(0,H-0.06,-D,e.w,0.04,0.04,0x12c8f5,{alpha:a*0.8,emissive:1.0});
+  rbox(-W,H-0.06,0,0.04,0.04,e.d,0x12c8f5,{alpha:a*0.8,emissive:1.0});
+  rbox(W,H-0.06,0,0.04,0.04,e.d,0x12c8f5,{alpha:a*0.8,emissive:1.0});
+}
+
 var roomLastFrame=0,roomVisible=true;
 function roomFrame(time){
   requestAnimationFrame(roomFrame);
@@ -3442,10 +3901,25 @@ function roomFrame(time){
     roomStatic={env:wallKey,op:new Float32Array(B.op),tr:B.tr};
   }
   var level=roomLevel();
+  /* MilkDrop melt: mix eases toward on/off so the room dissolves
+     into the visualization and back, never a hard cut. */
+  var vizMix=0;
+  if(typeof viz!=="undefined"&&viz){
+    var vizTarget=viz.on?1:0;
+    if(roomReducedMotion) viz.mix=vizTarget;
+    else viz.mix+=(vizTarget-viz.mix)*(1-Math.exp(-dt*2.1));
+    if(Math.abs(vizTarget-viz.mix)<0.004) viz.mix=vizTarget;
+    vizMix=viz.mix;
+    if(!viz.on&&vizMix<=0.01){
+      var vc=$("vizCanvas");
+      if(vc&&vc.style.display!=="none") vc.style.display="none";
+    }
+  }
   B={op:[],tr:[]};
   drawEnvDynamics(e,time);
+  drawVizEdges(e,vizMix);
   var boomLabelPos=drawBoombox(e,time,level);
-  var youPos=drawListener(e,time);
+  var youPos=drawListener(e,time,level);
   var labels=[];
   var showAll=roomState.speakers.length<=14;
   roomState.speakers.forEach(function(sp){
@@ -3456,16 +3930,29 @@ function roomFrame(time){
   });
   labels.push({pos:boomLabelPos,
     text:current?current.model:"Boombox",cls:""});
-  if(e.id!=="car") labels.push({pos:youPos,text:"YOU",cls:"you"});
+  labels.push({pos:youPos,text:"YOU",cls:"you"});
   var dynOp=new Float32Array(B.op),dynTr=B.tr;
   var gl=roomGL;
   gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  gl.uniformMatrix4fv(roomProg.uMVP,false,roomMVP());
-  gl.uniform3f(roomProg.uFog,e.fog[0],e.fog[1],e.fog[2]);
+  var mvp=roomMVP();
+  if(vizMix>0.003) drawVizShell(e,vizMix,mvp);
+  gl.useProgram(roomProg.prog);
+  gl.uniformMatrix4fv(roomProg.uMVP,false,mvp);
+  var fogMix=vizMix*0.85;
+  gl.uniform3f(roomProg.uFog,
+    e.fog[0]+(0.012-e.fog[0])*fogMix,
+    e.fog[1]+(0.03-e.fog[1])*fogMix,
+    e.fog[2]+(0.085-e.fog[2])*fogMix);
   gl.uniform2f(roomProg.uFogRange,roomCam.dist+6,roomCam.dist+34);
   gl.depthMask(true);
+  /* scenery melts away; listener/boombox/speakers stay solid */
+  gl.uniform1f(roomProg.uAlphaMul,1-0.8*vizMix);
+  gl.uniform1f(roomProg.uGlow,0);
   roomDrawBuffer(roomBufStatic,roomStatic.op);
+  gl.uniform1f(roomProg.uAlphaMul,1);
+  gl.uniform1f(roomProg.uGlow,vizMix*0.16);
   roomDrawBuffer(roomBufDyn,dynOp);
+  gl.uniform1f(roomProg.uGlow,0);
   /* transparent pass, far to near */
   var tr=roomStatic.tr.concat(dynTr);
   tr.forEach(function(t){
@@ -3501,7 +3988,7 @@ function roomFitCamera(keepYaw){
   roomCam.gdist=Math.max(5.4,Math.min(17,Math.max(e.w,e.d)*0.94));
   if(e.id==="car") roomCam.gdist=6.4;
   roomCam.gtx=0; roomCam.gty=e.id==="car"?0.85:0.95; roomCam.gtz=-0.55;
-  roomCam.gpitch=e.id==="car"?0.5:0.4;
+  roomCam.gpitch=e.id==="car"?0.5:0.47;
   if(!keepYaw) roomCam.gyaw=0;
 }
 function syncRoomUI(){
@@ -3522,6 +4009,7 @@ function syncRoomUI(){
     b.setAttribute("aria-pressed",b.getAttribute("data-env")===roomState.env?"true":"false");
   });
   renderSpeakerPanel(); renderSpeakerList(); roomStatus();
+  updateCatSummaries();
 }
 function speakerWhere(sp){
   var e=roomEnv(roomState.env);
@@ -3764,14 +4252,14 @@ function initRoom(){
     b.addEventListener("click",function(){ setRoomEnv(e.id); });
     envBox.appendChild(b);
   });
-  $("addSpeakerBtn").addEventListener("click",addSpeaker);
+  $("addSpeakerBtn").addEventListener("click",function(){ addSpeaker(); openCat("speakers"); });
   var heroPlay=$("heroPlay"),heroAdd=$("heroAdd"),heroRoom=$("heroRoom");
   if(heroPlay) heroPlay.addEventListener("click",function(){
     var pb=$("playBtn"); if(pb) pb.click();
     this.innerHTML=playing?"&#10073;&#10073; PAUSE":"&#9654; PLAY THE DEMO";
   });
   if(heroAdd) heroAdd.addEventListener("click",function(){
-    addSpeaker();
+    addSpeaker(); openCat("speakers");
     $("room3d").scrollIntoView({behavior:roomReducedMotion?"auto":"smooth",block:"start"});
   });
   var hapBtn=$("hapticsBtn");
@@ -4001,7 +4489,7 @@ var VIZ_PRESETS=[
  {name:"Ultraviolet Sea",zoom:0.982,rot:-0.0034,warp:0.016,freq:7,decay:0.96,mode:"circle",
   c1:[0.5,0.25,1.0],c2:[0.1,0.9,0.95],bg:[0.015,0.008,0.06]}
 ];
-var viz={on:false,preset:0,auto:false,quality:0.55,gl:null,lastSwitch:0,
+var viz={on:false,preset:0,auto:false,quality:0.55,gl:null,lastSwitch:0,mix:0,
   tex:[null,null],fbo:[null,null],cur:0,w:0,h:0,progWarp:null,progWave:null,progBlit:null,
   buf:null,quad:null,failed:false};
 function vizShader(gl,type,src){
@@ -4020,7 +4508,7 @@ function vizProgram(gl,vs,fs){
 function vizInit(){
   var canvas=$("vizCanvas"); if(!canvas||viz.gl||viz.failed) return !!viz.gl;
   var gl=null;
-  try{ gl=canvas.getContext("webgl",{alpha:false,antialias:false,depth:false,stencil:false})||
+  try{ gl=canvas.getContext("webgl",{alpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:true})||
           canvas.getContext("experimental-webgl",{alpha:false}); }catch(e){}
   if(!gl){ viz.failed=true; return false; }
   var quadVs="attribute vec2 aP;varying vec2 vUv;"+
@@ -4035,7 +4523,7 @@ function vizInit(){
     "r*=uZoom;vec2 p=vec2(cos(a),sin(a))*r;"+
     "p.x+=sin(p.y*uFreq+uTime*0.7)*uWarp*(0.4+uBass);"+
     "p.y+=cos(p.x*uFreq-uTime*0.6)*uWarp*(0.4+uBass);"+
-    "p.x/=uAspect.x;vec3 col=texture2D(uTex,p+0.5).rgb*uDecay;"+
+    "p.x/=uAspect.x;vec3 col=texture2D(uTex,p+0.5).rgb*uDecay;col=col/(1.0+col*0.42);"+
     "col+=uBg*0.035;"+
     "float vig=smoothstep(0.95,0.25,length(vUv-0.5));"+
     "gl_FragColor=vec4(col*(0.75+0.35*vig),1.0);}");
@@ -4051,7 +4539,7 @@ function vizInit(){
     "float r=texture2D(uTex,vUv+d).r;"+
     "float g=texture2D(uTex,vUv).g;"+
     "float b=texture2D(uTex,vUv-d).b;"+
-    "gl_FragColor=vec4(vec3(r,g,b)*1.12,1.0);}");
+    "gl_FragColor=vec4(vec3(r,g,b)*1.02,1.0);}");
   if(!viz.progWarp||!viz.progWave||!viz.progBlit){ viz.failed=true; return false; }
   viz.gl=gl;
   viz.quad=gl.createBuffer();
@@ -4203,9 +4691,9 @@ function vizFrame(time){
   gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA,gl.ONE);
   var uA=gl.getUniformLocation(viz.progWave,"uAlpha");
   var drawMode=wave.mode==="lines"?gl.LINES:gl.LINE_STRIP;
-  gl.uniform1f(uA,0.16); gl.drawArrays(drawMode,0,wave.data.length/5);
-  gl.uniform1f(uA,0.5); gl.drawArrays(drawMode,0,wave.data.length/5);
-  gl.uniform1f(uA,0.95);
+  gl.uniform1f(uA,0.09); gl.drawArrays(drawMode,0,wave.data.length/5);
+  gl.uniform1f(uA,0.3); gl.drawArrays(drawMode,0,wave.data.length/5);
+  gl.uniform1f(uA,0.68);
   gl.drawArrays(wave.mode==="lines"?gl.POINTS:gl.POINTS,0,wave.data.length/5);
   gl.disable(gl.BLEND);
   /* blit to screen */
@@ -4227,6 +4715,9 @@ function vizSetPreset(i,quiet){
   var el=$("vizPresetName");
   if(el) el.textContent=VIZ_PRESETS[viz.preset].name+" · "+
     (viz.preset+1)+"/"+VIZ_PRESETS.length;
+  var mini=$("vizMiniName");
+  if(mini) mini.textContent=VIZ_PRESETS[viz.preset].name;
+  updateCatSummaries();
   if(!quiet&&viz.on) roomStatus("MilkDrop preset: "+VIZ_PRESETS[viz.preset].name);
 }
 function vizSetOn(on){
@@ -4238,14 +4729,26 @@ function vizSetOn(on){
     }
   }
   viz.on=on;
-  var canvas=$("vizCanvas"); if(canvas) canvas.style.display=on?"block":"none";
+  var canvas=$("vizCanvas");
+  /* when turning off, the canvas stays until the room has melted
+     back (roomFrame hides it); without WebGL room, hide at once */
+  if(canvas&&(on||!roomGL)) canvas.style.display=on?"block":"none";
+  var stage=$("roomStage");
+  if(stage) stage.classList.toggle("viz-on",on);
   var btn=$("vizOnBtn");
   if(btn){ btn.setAttribute("aria-pressed",on?"true":"false");
     btn.textContent=on?"MILKDROP ON":"MILKDROP OFF"; }
   if(on){ vizResize(true); vizSetPreset(viz.preset,true);
     roomStatus("MilkDrop on — "+VIZ_PRESETS[viz.preset].name+
-      ". It reacts to the actual music; fullscreen is below."); }
-  else roomStatus("MilkDrop off.");
+      ". The room itself becomes the visualization, with you still sitting in it. Drag to orbit inside it; preset controls are on the room, fullscreen in the MilkDrop category.");
+    if(stage){
+      var r=stage.getBoundingClientRect();
+      if(r.bottom<80||r.top>window.innerHeight-120)
+        stage.scrollIntoView({behavior:roomReducedMotion?"auto":"smooth",block:"center"});
+    }
+  }
+  else roomStatus("MilkDrop off — the room melts back.");
+  updateCatSummaries();
 }
 function initViz(){
   var onBtn=$("vizOnBtn"); if(!onBtn) return;
@@ -4303,6 +4806,10 @@ function initViz(){
   document.addEventListener("fullscreenchange",function(){
     setTimeout(function(){ roomResize(); if(viz.gl) vizResize(true); },120);
   });
+  var miniPrev=$("vizMiniPrev"),miniNext=$("vizMiniNext"),miniOff=$("vizMiniOff");
+  if(miniPrev) miniPrev.addEventListener("click",function(){ vizSetPreset(viz.preset-1); });
+  if(miniNext) miniNext.addEventListener("click",function(){ vizSetPreset(viz.preset+1); });
+  if(miniOff) miniOff.addEventListener("click",function(){ vizSetOn(false); });
   vizSetPreset(0,true);
   requestAnimationFrame(vizFrame);
 }
@@ -4605,6 +5112,7 @@ function playPlaylist(pl){
   playQueueAt(0,true);
 }
 function renderPlayer(){
+  updateCatSummaries();
   /* queue */
   var ql=$("queueList"); ql.innerHTML="";
   $("queueEmpty").style.display=queue.length?"none":"";
@@ -4783,7 +5291,7 @@ function persistSoon(){
       s.put({key:"player",queue:queue,queueIndex:queueIndex,queueSource:queueSource,
         trackOrder:trackOrder,playlists:playlists,shuffleOn:shuffleOn,repeatMode:repeatMode,
         currentTrackId:currentTrackId,outputProfile:outputProfile,
-        dsp:serializeDSP(),room:serializeRoom(),haptics:hapticsOn});
+        dsp:serializeDSP(),room:serializeRoom(),haptics:hapticsOn,cats:catState});
     });
     trackOrder.forEach(function(id){ queueSaveTrack(id); });
   },250);
@@ -4841,6 +5349,11 @@ function restorePlayer(){
         if(!hapticsTouched&&typeof meta.haptics==="boolean"){
           hapticsOn=meta.haptics; syncHapticsBtn();
         }
+        if(!catTouched&&meta.cats&&typeof meta.cats==="object"){
+          Object.keys(meta.cats).forEach(function(id){
+            if(typeof meta.cats[id]==="boolean") setCat(id,meta.cats[id],true);
+          });
+        }
         if(!roomState.touched&&meta.room){
           roomState.speakers.forEach(detachSpeakerAudio);
           sanitizeRoom(meta.room);
@@ -4863,7 +5376,7 @@ function restorePlayer(){
         +(droppedSaved?" "+droppedSaved+" saved song"+(droppedSaved===1?"":"s")+" could not be read back on this browser \u2014 load "+(droppedSaved===1?"it":"them")+" again with + LOAD SONGS.":"");
       if(droppedSaved) setLoadStatus(droppedSaved+" saved song"+(droppedSaved===1?"":"s")+" could not be read back \u2014 tap + LOAD SONGS to add "+(droppedSaved===1?"it":"them")+" again.",true);
       applyOutputProfile(); syncAllDSPCards(); applyAllDSPs();
-      if(outputProfileTouched||dspTouched||roomState.touched) persistSoon();
+      if(outputProfileTouched||dspTouched||roomState.touched||catTouched) persistSoon();
       setNowPlaying(); renderPlayer(); updateSeekUI();
       trackOrder.forEach(probeDuration);
     });
@@ -5283,6 +5796,7 @@ function selectModel(index,scroll){
     c.setAttribute("aria-pressed",parseInt(c.getAttribute("data-index"),10)===index?"true":"false");
   });
   refreshAudio();
+  updateCatSummaries();
   if(scroll) cab.scrollIntoView({behavior:"smooth",block:"start"});
   if(window.__playerReady) setNowPlaying();
 }
