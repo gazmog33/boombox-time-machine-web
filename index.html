@@ -313,6 +313,38 @@
   .design-grid b{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
   @media(max-width:640px){.front,.front.detachable,.front.low{grid-template-columns:1fr 1fr}.centre{grid-column:1/-1;order:3}.spkbox{min-height:138px}.stage.roller .front{grid-template-columns:1fr 1fr}.vu i{width:38px}.lcd2.big{font-size:19px}}
 
+  /* ---------- Point Echo layer ---------- */
+  .pointecho{margin-top:14px;border:1px solid #454a4f;border-radius:18px;padding:16px;
+    background:linear-gradient(180deg,rgba(255,176,58,.10),rgba(0,0,0,.22));color:var(--label)}
+  .pe-head{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between}
+  .pe-title{font-size:19px;font-weight:800;letter-spacing:.14em}
+  .pe-title .pe-badge{display:inline-block;vertical-align:2px;margin-left:8px;font-size:10px;letter-spacing:.1em;
+    border:1px solid #8a6a35;color:#f2c879;border-radius:999px;padding:4px 9px}
+  .pe-master{font-size:15px;padding:15px 22px}
+  .pe-master[aria-pressed="true"]{background:linear-gradient(180deg,#ffb03a,#e8641c);color:#1c1206}
+  .pe-status{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--lcd);margin:10px 2px 0;line-height:1.6;overflow-wrap:anywhere}
+  .pe-note{color:var(--label-dim);font-size:12.5px;line-height:1.6;margin:8px 2px 0;max-width:840px}
+  .pe-note b{color:var(--label)}
+  .pe-toggles{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .pe-toggles .tbtn{padding:12px 14px}
+  .pe-toggles .tbtn[aria-pressed="true"]{background:linear-gradient(180deg,#ffb03a,#e8641c);color:#1c1206}
+  .pe-group{margin-top:16px}
+  .pe-group h3{margin:0 0 8px;font-size:11.5px;font-weight:800;letter-spacing:.16em;color:var(--label-dim);text-transform:uppercase}
+  .pe-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:8px 18px}
+  .pe-ctl{min-width:0}
+  .pe-ctl label{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:600;line-height:1.35}
+  .pe-ctl .pe-val{font-family:"IBM Plex Mono",ui-monospace,monospace;color:var(--lcd);white-space:nowrap}
+  .pe-ctl input[type="range"]{width:100%;height:36px;accent-color:var(--accent2);cursor:pointer;margin:0}
+  .pe-eq{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px 14px}
+  .pe-preset{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:11.5px;color:var(--label-dim);
+    line-height:1.7;margin:14px 2px 0;overflow-wrap:anywhere}
+  @media(max-width:640px){
+    .pointecho{padding:14px 12px}
+    .pe-master{flex:1 1 100%}
+    .pe-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 12px}
+    .pe-toggles .tbtn{flex:1 1 auto;padding:12px 10px;font-size:12px}
+  }
+
   /* ---------- music player ---------- */
   .nowplaying{margin-top:16px}
   .np-title{font-size:17px;font-weight:800;letter-spacing:-.01em;line-height:1.3;overflow-wrap:anywhere}
@@ -407,6 +439,27 @@
       <div><div class="sublabel" id="subLabel"></div><div class="subnote" id="subNote"></div></div>
     </div>
     <div class="controls" id="controls" aria-label="Sound controls"></div>
+    <section class="pointecho" id="pointEcho" aria-label="Point Echo effect layer">
+      <div class="pe-head">
+        <div class="pe-title">POINT ECHO<span class="pe-badge">FROM YOUR .EEL / .EEL2 FILES</span></div>
+        <button class="tbtn pe-master" type="button" id="peMaster" aria-pressed="true">POINT ECHO&nbsp; ON</button>
+      </div>
+      <p class="pe-status" id="peStatus" aria-live="polite"></p>
+      <p class="pe-note">Built from the settings in your Point Echo files and layered <b>on top of whichever boombox is selected</b> — tap the big button while a song plays to A/B it. The files held settings only, no DSP code, so each value below is mapped to real Web Audio processing here (mid/side widening, allpass phase shift, ambiophonic inverse crossfeed, bass/low enhancement, gentle noise-reduction dynamics and a volume-maximization limiter), gain-staged so width&nbsp;3.0 does not clip or hollow out mono. <b>Off = the boombox exactly as before.</b></p>
+      <div class="pe-toggles" role="group" aria-label="Point Echo switches">
+        <button class="tbtn" type="button" data-pe-toggle="surround" aria-pressed="true">SURROUND</button>
+        <button class="tbtn" type="button" data-pe-toggle="noiseReduction" aria-pressed="true">NOISE REDUCTION</button>
+        <button class="tbtn" type="button" data-pe-toggle="reverb" aria-pressed="false">REVERB</button>
+        <button class="tbtn" type="button" data-pe-toggle="eqEnabled" aria-pressed="false">EQ</button>
+        <button class="tbtn" type="button" id="peReset">RESET TO FILE PRESET</button>
+      </div>
+      <div class="pe-group"><h3>Surround &amp; spatial</h3><div class="pe-grid" id="peGridSpatial"></div></div>
+      <div class="pe-group"><h3>UpStereo</h3><div class="pe-grid" id="peGridUp"></div></div>
+      <div class="pe-group"><h3>Ambiophonics</h3><div class="pe-grid" id="peGridAmbio"></div></div>
+      <div class="pe-group"><h3>Reverb (off in your files)</h3><div class="pe-grid" id="peGridReverb"></div></div>
+      <div class="pe-group"><h3>Equalizer — flat / off in your files (dB)</h3><div class="pe-eq" id="peEqGrid"></div></div>
+      <p class="pe-preset">FILE PRESET · EQ 250/500/1000/2000/4000/8000/16000 Hz all 0, EQ off · surround on, width 3.0 · reverb off, room_size 0.5, wet_mix 0.3 · noise reduction on · spatial intensity 0.7, stereo widening 0.5, phase shift 30&deg;, low-frequency enhance 0.6 · UpStereo width 0.8, bass boost 0.7, volume maximization 1.0 · ambiophonics crosstalk reduction 0.8, localization enhancement 0.7, room simulation 0.6</p>
+    </section>
     <div class="nowplaying">
       <div class="np-title" id="trackName" aria-live="polite">Demo disc</div>
       <div class="np-sub" id="npSub">Press play, or load your own songs — they play through this boombox&rsquo;s sound. You can also drop audio files onto the boombox.</div>
@@ -1154,6 +1207,18 @@ function modellingNotes(m,specs){
 /* ================= audio graph ================= */
 var ctx=null, nodes=null, source=null, buffer=null, demoBuffer=null;
 var outputProfile="headphones", outputProfileTouched=false;
+/* Point Echo: exact values from the user's .eel/.eel2 settings files
+   (settings only, no DSP in the files — processing is mapped in
+   applyPointEcho below). On by default so the layer is heard at once;
+   one tap bypasses it click-free to the previous sound exactly. */
+var POINT_ECHO_DEFAULTS={enabled:true,surround:true,surroundWidth:3.0,
+  reverb:false,roomSize:0.5,wetMix:0.3,noiseReduction:true,
+  eqEnabled:false,eq:[0,0,0,0,0,0,0],
+  spatialIntensity:0.7,stereoWidening:0.5,phaseShift:30,lowFreqEnhance:0.6,
+  upWidth:0.8,bassBoost:0.7,volumeMax:1.0,
+  crosstalk:0.8,localization:0.7,roomSim:0.6};
+var pointEcho=JSON.parse(JSON.stringify(POINT_ECHO_DEFAULTS));
+var pointEchoTouched=false, peNodes=null;
 var startedAt=0, pausedAt=0, rafId=null, mode="buffer", isDemo=true;
 var audioEl=new Audio(), mediaSource=null, objectUrl=null, fileLabel="", currentFile=null, triedFallback=false;
 audioEl.preload="auto"; audioEl.setAttribute("playsinline",""); audioEl.loop=false;
@@ -1287,7 +1352,109 @@ function ensureCtx(){
   var outTreble=ctx.createBiquadFilter(); outTreble.type="highshelf"; outTreble.frequency.value=7500; outTreble.Q.value=0.5;
   var outTrim=ctx.createGain();
   oMerge.connect(outHP);outHP.connect(outBass);outBass.connect(outLowMid);
-  outLowMid.connect(outTreble);outTreble.connect(outTrim);outTrim.connect(limiter);
+  outLowMid.connect(outTreble);outTreble.connect(outTrim);
+  /* ---- Point Echo layer: after boombox modelling + output profile,
+     before the safety limiter. Dry bypass + wet chain crossfade, so
+     OFF is the previous signal path untouched (a unity gain only). ---- */
+  var peDry=ctx.createGain(), peWet=ctx.createGain();
+  peDry.gain.value=0; peWet.gain.value=1;
+  outTrim.connect(peDry); peDry.connect(limiter);
+  var peIn=ctx.createGain();
+  outTrim.connect(peIn);
+  /* 7-band EQ at the file frequencies (flat/off in the preset) */
+  var peEq=[], pePrev=peIn, peEqFreqs=[250,500,1000,2000,4000,8000,16000];
+  for(var pei=0;pei<7;pei++){
+    var pef=ctx.createBiquadFilter();
+    pef.type=pei===0?"lowshelf":(pei===6?"highshelf":"peaking");
+    pef.frequency.value=peEqFreqs[pei]; pef.Q.value=0.9; pef.gain.value=0;
+    pePrev.connect(pef); pePrev=pef; peEq.push(pef);
+  }
+  /* low-frequency enhance + UpStereo bass boost (mono-safe shelves) */
+  var peLow=ctx.createBiquadFilter(); peLow.type="lowshelf"; peLow.frequency.value=120; peLow.Q.value=0.5;
+  var peSub=ctx.createBiquadFilter(); peSub.type="peaking"; peSub.frequency.value=62; peSub.Q.value=0.8;
+  /* noise reduction: rumble/hiss trim + gentle dynamics (not spectral) */
+  var peNrHp=ctx.createBiquadFilter(); peNrHp.type="highpass"; peNrHp.frequency.value=10; peNrHp.Q.value=0.707;
+  var peNrShelf=ctx.createBiquadFilter(); peNrShelf.type="highshelf"; peNrShelf.frequency.value=12000; peNrShelf.Q.value=0.5;
+  var peNrComp=ctx.createDynamicsCompressor();
+  peNrComp.threshold.value=0; peNrComp.knee.value=18; peNrComp.ratio.value=1;
+  peNrComp.attack.value=0.01; peNrComp.release.value=0.25;
+  pePrev.connect(peLow); peLow.connect(peSub); peSub.connect(peNrHp);
+  peNrHp.connect(peNrShelf); peNrShelf.connect(peNrComp);
+  /* mid/side surround widening; allpass phase rotation on the side
+     signal only, so mono/centre content is never phase-shifted */
+  var peSplit=ctx.createChannelSplitter(2), peMerge=ctx.createChannelMerger(2);
+  var peMidL=ctx.createGain(),peMidR=ctx.createGain(); peMidL.gain.value=0.5;peMidR.gain.value=0.5;
+  var peSideL=ctx.createGain(),peSideR=ctx.createGain(); peSideL.gain.value=0.5;peSideR.gain.value=-0.5;
+  var peMidSum=ctx.createGain(),peSideSum=ctx.createGain();
+  var peMidGain=ctx.createGain(),peSideGain=ctx.createGain();
+  var peMidPresence=ctx.createBiquadFilter(); peMidPresence.type="peaking";
+  peMidPresence.frequency.value=3000; peMidPresence.Q.value=0.8; peMidPresence.gain.value=0;
+  var peAllpass=ctx.createBiquadFilter(); peAllpass.type="allpass";
+  peAllpass.frequency.value=5200; peAllpass.Q.value=0.707;
+  var peSideDry=ctx.createGain(),peSideAp=ctx.createGain();
+  peSideDry.gain.value=0; peSideAp.gain.value=1;
+  var peOutLmid=ctx.createGain(),peOutRmid=ctx.createGain(),peOutLside=ctx.createGain(),peOutRside=ctx.createGain();
+  peOutRside.gain.value=-1;
+  peNrComp.connect(peSplit);
+  peSplit.connect(peMidL,0);peSplit.connect(peMidR,1);
+  peSplit.connect(peSideL,0);peSplit.connect(peSideR,1);
+  peMidL.connect(peMidSum);peMidR.connect(peMidSum);
+  peSideL.connect(peSideSum);peSideR.connect(peSideSum);
+  peMidSum.connect(peMidPresence);peMidPresence.connect(peMidGain);
+  peSideSum.connect(peSideGain);
+  peSideGain.connect(peSideDry);
+  peSideGain.connect(peAllpass);peAllpass.connect(peSideAp);
+  peMidGain.connect(peOutLmid);peMidGain.connect(peOutRmid);
+  peSideDry.connect(peOutLside);peSideDry.connect(peOutRside);
+  peSideAp.connect(peOutLside);peSideAp.connect(peOutRside);
+  peOutLmid.connect(peMerge,0,0);peOutLside.connect(peMerge,0,0);
+  peOutRmid.connect(peMerge,0,1);peOutRside.connect(peMerge,0,1);
+  /* ambiophonics: band-limited inverted crossfeed with short delay
+     (crosstalk reduction) + low early-reflection taps (room sim).
+     Band-limiting keeps bass/mono intact. */
+  var peAmbSplit=ctx.createChannelSplitter(2), peAmbMerge=ctx.createChannelMerger(2);
+  var peAmbDirectL=ctx.createGain(),peAmbDirectR=ctx.createGain();
+  var peXDelayL=ctx.createDelay(0.01),peXDelayR=ctx.createDelay(0.01);
+  var peXHpL=ctx.createBiquadFilter(),peXHpR=ctx.createBiquadFilter();
+  var peXLpL=ctx.createBiquadFilter(),peXLpR=ctx.createBiquadFilter();
+  [peXHpL,peXHpR].forEach(function(f){f.type="highpass";f.frequency.value=300;f.Q.value=0.707;});
+  [peXLpL,peXLpR].forEach(function(f){f.type="lowpass";f.frequency.value=6000;f.Q.value=0.707;});
+  var peXGainL=ctx.createGain(),peXGainR=ctx.createGain();
+  peXGainL.gain.value=0;peXGainR.gain.value=0;
+  var peRoomDelayL=ctx.createDelay(0.05),peRoomDelayR=ctx.createDelay(0.05);
+  peRoomDelayL.delayTime.value=0.011;peRoomDelayR.delayTime.value=0.017;
+  var peRoomLpL=ctx.createBiquadFilter(),peRoomLpR=ctx.createBiquadFilter();
+  [peRoomLpL,peRoomLpR].forEach(function(f){f.type="lowpass";f.frequency.value=3800;f.Q.value=0.707;});
+  var peRoomGainL=ctx.createGain(),peRoomGainR=ctx.createGain();
+  peRoomGainL.gain.value=0;peRoomGainR.gain.value=0;
+  peMerge.connect(peAmbSplit);
+  peAmbSplit.connect(peAmbDirectL,0);peAmbDirectL.connect(peAmbMerge,0,0);
+  peAmbSplit.connect(peAmbDirectR,1);peAmbDirectR.connect(peAmbMerge,0,1);
+  peAmbSplit.connect(peXDelayL,1);peXDelayL.connect(peXHpL);peXHpL.connect(peXLpL);
+  peXLpL.connect(peXGainL);peXGainL.connect(peAmbMerge,0,0);
+  peAmbSplit.connect(peXDelayR,0);peXDelayR.connect(peXHpR);peXHpR.connect(peXLpR);
+  peXLpR.connect(peXGainR);peXGainR.connect(peAmbMerge,0,1);
+  peAmbSplit.connect(peRoomDelayL,1);peRoomDelayL.connect(peRoomLpL);
+  peRoomLpL.connect(peRoomGainL);peRoomGainL.connect(peAmbMerge,0,0);
+  peAmbSplit.connect(peRoomDelayR,0);peRoomDelayR.connect(peRoomLpR);
+  peRoomLpR.connect(peRoomGainR);peRoomGainR.connect(peAmbMerge,0,1);
+  /* reverb send (off in the preset) + volume maximization limiter */
+  var peVerb=ctx.createConvolver(), peVerbWet=ctx.createGain();
+  peVerb.buffer=impulse(1.5); peVerbWet.gain.value=0;
+  var peMaxComp=ctx.createDynamicsCompressor();
+  peMaxComp.threshold.value=-12;peMaxComp.knee.value=6;peMaxComp.ratio.value=12;
+  peMaxComp.attack.value=0.003;peMaxComp.release.value=0.18;
+  var peMakeup=ctx.createGain();
+  peAmbMerge.connect(peMaxComp);
+  peAmbMerge.connect(peVerb);peVerb.connect(peVerbWet);peVerbWet.connect(peMaxComp);
+  peMaxComp.connect(peMakeup);peMakeup.connect(peWet);peWet.connect(limiter);
+  peNodes={dry:peDry,wet:peWet,input:peIn,eq:peEq,low:peLow,sub:peSub,
+    nrHp:peNrHp,nrShelf:peNrShelf,nrComp:peNrComp,
+    midGain:peMidGain,midPresence:peMidPresence,sideGain:peSideGain,
+    allpass:peAllpass,sideDry:peSideDry,sideAp:peSideAp,
+    xDelayL:peXDelayL,xDelayR:peXDelayR,xGainL:peXGainL,xGainR:peXGainR,
+    roomGainL:peRoomGainL,roomGainR:peRoomGainR,
+    verb:peVerb,verbWet:peVerbWet,maxComp:peMaxComp,makeup:peMakeup,verbDecay:1.5};
   limiter.connect(analyser);analyser.connect(ctx.destination);
   nodes={input:input,sideGain:sideGain,sideDelay:sideDelay,sideShelf:sideShelf,wet:wet,convolver:convolver,
     eqFilters:eqFilters,bassShelf:bassShelf,subPeak:subPeak,trebleShelf:trebleShelf,presence:presence,
@@ -1296,6 +1463,7 @@ function ensureCtx(){
     outMid:outMid,outSide:outSide,outHP:outHP,outBass:outBass,outLowMid:outLowMid,
     outTreble:outTreble,outTrim:outTrim};
   applyOutputProfile();
+  applyPointEcho();
   return ctx;
 }
 function ramp(param,value){
@@ -1378,6 +1546,187 @@ function applyOutputProfile(){
     });
   })(btns[i]);
   applyOutputProfile();
+})();
+
+/* ================= Point Echo processing + controls =================
+   Mapping of the file values (the files contain settings, not DSP):
+   surround_width/spatial/upStereo -> mid/side side gain, soft-scaled
+   so 3.0 is wide without clipping or hollowing mono; phase shift ->
+   side-only allpass calibrated to that phase near 1 kHz; low enhance
+   + bass boost -> mono-safe low shelf/sub peak; crosstalk reduction
+   -> band-limited inverted delayed crossfeed; localization -> centre
+   presence + shorter crossfeed delay; room simulation -> low early
+   reflections; noise reduction -> rumble/hiss trim + gentle dynamics;
+   volume maximization -> limiter threshold/ratio + makeup gain. */
+function peClamp(v,lo,hi){ v=parseFloat(v); if(!isFinite(v)) return lo; return Math.max(lo,Math.min(hi,v)); }
+function sanitizePointEcho(src){
+  var d=POINT_ECHO_DEFAULTS, out=JSON.parse(JSON.stringify(d));
+  if(!src||typeof src!=="object") return out;
+  ["enabled","surround","reverb","noiseReduction","eqEnabled"].forEach(function(k){
+    if(typeof src[k]==="boolean") out[k]=src[k];
+  });
+  ["surroundWidth","roomSize","wetMix","spatialIntensity","stereoWidening",
+   "phaseShift","lowFreqEnhance","upWidth","bassBoost","volumeMax",
+   "crosstalk","localization","roomSim"].forEach(function(k){
+    if(src[k]!==undefined) out[k]=peClamp(src[k],0,k==="surroundWidth"?4:(k==="phaseShift"?90:1));
+  });
+  if(Array.isArray(src.eq)) for(var i=0;i<7;i++) out.eq[i]=peClamp(src.eq[i]||0,-12,12);
+  return out;
+}
+function applyPointEcho(){
+  if(!ctx||!peNodes) return;
+  var p=pointEcho;
+  ramp(peNodes.dry.gain,p.enabled?0:1);
+  ramp(peNodes.wet.gain,p.enabled?1:0);
+  /* side gain: width 3.0 at the preset lands near 2.0, not a raw 3x */
+  var sideGain=1+(p.surround?Math.max(0,p.surroundWidth-1)*0.28:0)
+    +p.spatialIntensity*p.stereoWidening*0.55+p.upWidth*0.35;
+  var midGain=1-p.spatialIntensity*0.08+p.localization*0.05;
+  var bassDb=p.lowFreqEnhance*3+p.bassBoost*4.5;
+  /* headroom trim so widening + bass + makeup do not clip; mono
+     content keeps its level because side gain adds nothing to it */
+  var trim=0.84/(1+0.18*Math.max(0,sideGain-1))/Math.pow(10,Math.max(0,bassDb)/40);
+  ramp(peNodes.input.gain,trim);
+  for(var i=0;i<7;i++) ramp(peNodes.eq[i].gain,p.eqEnabled?p.eq[i]:0);
+  ramp(peNodes.low.gain,bassDb);
+  ramp(peNodes.sub.gain,p.bassBoost*2);
+  ramp(peNodes.nrHp.frequency,p.noiseReduction?28:10);
+  ramp(peNodes.nrShelf.gain,p.noiseReduction?-1.2:0);
+  ramp(peNodes.nrComp.threshold,p.noiseReduction?-38:0);
+  ramp(peNodes.nrComp.ratio,p.noiseReduction?1.8:1);
+  ramp(peNodes.midGain.gain,midGain);
+  ramp(peNodes.midPresence.gain,p.localization*2.5);
+  ramp(peNodes.sideGain.gain,sideGain);
+  var apMix=Math.min(1,p.phaseShift/10);
+  ramp(peNodes.sideDry.gain,Math.cos(apMix*Math.PI/2));
+  ramp(peNodes.sideAp.gain,Math.sin(apMix*Math.PI/2));
+  ramp(peNodes.allpass.frequency,p.phaseShift>0?peClamp(5200*30/p.phaseShift,900,16000):16000);
+  var xGain=-p.crosstalk*0.38;
+  var xDelay=0.00012+(1-p.localization)*0.00025;
+  ramp(peNodes.xGainL.gain,xGain); ramp(peNodes.xGainR.gain,xGain);
+  ramp(peNodes.xDelayL.delayTime,xDelay); ramp(peNodes.xDelayR.delayTime,xDelay);
+  ramp(peNodes.roomGainL.gain,p.roomSim*0.12);
+  ramp(peNodes.roomGainR.gain,p.roomSim*0.12);
+  var decay=0.4+p.roomSize*2.2;
+  if(p.reverb&&Math.abs(decay-peNodes.verbDecay)>0.05){
+    peNodes.verb.buffer=impulse(decay); peNodes.verbDecay=decay;
+  }
+  ramp(peNodes.verbWet.gain,p.reverb?p.wetMix*0.5:0);
+  ramp(peNodes.maxComp.threshold,-3-p.volumeMax*9);
+  ramp(peNodes.maxComp.ratio,4+p.volumeMax*8);
+  ramp(peNodes.makeup.gain,Math.pow(10,p.volumeMax*4/20));
+}
+var PE_SLIDERS=[
+  {key:"surroundWidth",group:"peGridSpatial",label:"Surround width",min:0,max:4,step:0.1,fmt:function(v){return v.toFixed(1);}},
+  {key:"spatialIntensity",group:"peGridSpatial",label:"Spatial intensity",min:0,max:1,step:0.01},
+  {key:"stereoWidening",group:"peGridSpatial",label:"Stereo widening",min:0,max:1,step:0.01},
+  {key:"phaseShift",group:"peGridSpatial",label:"Phase shift",min:0,max:90,step:1,fmt:function(v){return Math.round(v)+"°";}},
+  {key:"lowFreqEnhance",group:"peGridSpatial",label:"Low-frequency enhance",min:0,max:1,step:0.01},
+  {key:"upWidth",group:"peGridUp",label:"UpStereo stereo width",min:0,max:1,step:0.01},
+  {key:"bassBoost",group:"peGridUp",label:"UpStereo bass boost",min:0,max:1,step:0.01},
+  {key:"volumeMax",group:"peGridUp",label:"Volume maximization",min:0,max:1,step:0.01},
+  {key:"crosstalk",group:"peGridAmbio",label:"Crosstalk reduction",min:0,max:1,step:0.01},
+  {key:"localization",group:"peGridAmbio",label:"Localization enhancement",min:0,max:1,step:0.01},
+  {key:"roomSim",group:"peGridAmbio",label:"Room simulation",min:0,max:1,step:0.01},
+  {key:"roomSize",group:"peGridReverb",label:"Room size",min:0,max:1,step:0.01},
+  {key:"wetMix",group:"peGridReverb",label:"Wet mix",min:0,max:1,step:0.01}
+];
+var PE_EQ_LABELS=["250 Hz","500 Hz","1000 Hz","2000 Hz","4000 Hz","8000 Hz","16000 Hz"];
+function peFmt(spec,v){ return spec.fmt?spec.fmt(v):Number(v).toFixed(2); }
+function peStatusText(){
+  var p=pointEcho;
+  return p.enabled
+    ? "ON · surround "+(p.surround?"on, width "+p.surroundWidth.toFixed(1):"off")
+      +" · spatial "+p.spatialIntensity.toFixed(2)+" / widening "+p.stereoWidening.toFixed(2)
+      +" / phase "+Math.round(p.phaseShift)+"° / low "+p.lowFreqEnhance.toFixed(2)
+      +" · UpStereo "+p.upWidth.toFixed(2)+" / bass "+p.bassBoost.toFixed(2)
+      +" / volume max "+p.volumeMax.toFixed(2)
+      +" · ambiophonics "+p.crosstalk.toFixed(2)+" / "+p.localization.toFixed(2)+" / "+p.roomSim.toFixed(2)
+      +" · noise reduction "+(p.noiseReduction?"on":"off")
+      +" · reverb "+(p.reverb?"on":"off")+" · EQ "+(p.eqEnabled?"on":"flat/off")
+    : "OFF · hearing the selected boombox exactly as before — tap POINT ECHO to switch the layer back on";
+}
+function syncPointEchoUI(){
+  var master=$("peMaster");
+  if(master){
+    master.setAttribute("aria-pressed",pointEcho.enabled?"true":"false");
+    master.innerHTML="POINT ECHO&nbsp; "+(pointEcho.enabled?"ON":"OFF");
+  }
+  document.querySelectorAll("[data-pe-toggle]").forEach(function(b){
+    b.setAttribute("aria-pressed",pointEcho[b.getAttribute("data-pe-toggle")]?"true":"false");
+  });
+  PE_SLIDERS.forEach(function(spec){
+    var input=document.querySelector('[data-pe="'+spec.key+'"]');
+    var val=document.querySelector('[data-pe-val="'+spec.key+'"]');
+    if(input) input.value=pointEcho[spec.key];
+    if(val) val.textContent=peFmt(spec,pointEcho[spec.key]);
+  });
+  PE_EQ_LABELS.forEach(function(_,i){
+    var input=document.querySelector('[data-pe-eq="'+i+'"]');
+    var val=document.querySelector('[data-pe-eq-val="'+i+'"]');
+    if(input) input.value=pointEcho.eq[i];
+    if(val) val.textContent=(pointEcho.eq[i]>0?"+":"")+Number(pointEcho.eq[i]).toFixed(0);
+  });
+  var st=$("peStatus"); if(st) st.textContent=peStatusText();
+  if(typeof updateLCD==="function") updateLCD();
+}
+(function wirePointEcho(){
+  PE_SLIDERS.forEach(function(spec){
+    var box=$(spec.group); if(!box) return;
+    var wrap=document.createElement("div"); wrap.className="pe-ctl";
+    var id="pe-"+spec.key;
+    wrap.innerHTML='<label for="'+id+'"><span>'+esc(spec.label)+'</span>'+
+      '<span class="pe-val" data-pe-val="'+spec.key+'"></span></label>'+
+      '<input type="range" id="'+id+'" data-pe="'+spec.key+'" min="'+spec.min+'" max="'+spec.max+
+      '" step="'+spec.step+'" aria-label="Point Echo '+esc(spec.label)+'" />';
+    box.appendChild(wrap);
+    wrap.querySelector("input").addEventListener("input",function(){
+      pointEcho[spec.key]=peClamp(this.value,spec.min,spec.max);
+      pointEchoTouched=true;
+      var val=document.querySelector('[data-pe-val="'+spec.key+'"]');
+      if(val) val.textContent=peFmt(spec,pointEcho[spec.key]);
+      var st=$("peStatus"); if(st) st.textContent=peStatusText();
+      applyPointEcho(); persistSoon();
+    });
+  });
+  var eqBox=$("peEqGrid");
+  if(eqBox) PE_EQ_LABELS.forEach(function(label,i){
+    var wrap=document.createElement("div"); wrap.className="pe-ctl";
+    wrap.innerHTML='<label for="pe-eq-'+i+'"><span>'+label+'</span>'+
+      '<span class="pe-val" data-pe-eq-val="'+i+'"></span></label>'+
+      '<input type="range" id="pe-eq-'+i+'" data-pe-eq="'+i+'" min="-12" max="12" step="1" '+
+      'aria-label="Point Echo EQ '+label+' in decibels" />';
+    eqBox.appendChild(wrap);
+    wrap.querySelector("input").addEventListener("input",function(){
+      pointEcho.eq[i]=peClamp(this.value,-12,12);
+      pointEchoTouched=true;
+      var val=document.querySelector('[data-pe-eq-val="'+i+'"]');
+      if(val) val.textContent=(pointEcho.eq[i]>0?"+":"")+Number(pointEcho.eq[i]).toFixed(0);
+      applyPointEcho(); persistSoon();
+    });
+  });
+  var master=$("peMaster");
+  if(master) master.addEventListener("click",function(){
+    unlockAudio();
+    pointEcho.enabled=!pointEcho.enabled;
+    pointEchoTouched=true;
+    applyPointEcho(); syncPointEchoUI(); persistSoon();
+  });
+  document.querySelectorAll("[data-pe-toggle]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var key=b.getAttribute("data-pe-toggle");
+      pointEcho[key]=!pointEcho[key];
+      pointEchoTouched=true;
+      applyPointEcho(); syncPointEchoUI(); persistSoon();
+    });
+  });
+  var reset=$("peReset");
+  if(reset) reset.addEventListener("click",function(){
+    pointEcho=JSON.parse(JSON.stringify(POINT_ECHO_DEFAULTS));
+    pointEchoTouched=true;
+    applyPointEcho(); syncPointEchoUI(); persistSoon();
+  });
+  syncPointEchoUI();
 })();
 
 /* ================= demo disc + transport (Philips-proven path) ================= */
@@ -1851,7 +2200,8 @@ function persistSoon(){
     idbTx("meta","readwrite",function(s){
       s.put({key:"player",queue:queue,queueIndex:queueIndex,queueSource:queueSource,
         trackOrder:trackOrder,playlists:playlists,shuffleOn:shuffleOn,repeatMode:repeatMode,
-        currentTrackId:currentTrackId,outputProfile:outputProfile});
+        currentTrackId:currentTrackId,outputProfile:outputProfile,
+        pointEcho:JSON.parse(JSON.stringify(pointEcho))});
     });
     trackOrder.forEach(function(id){ queueSaveTrack(id); });
   },250);
@@ -1905,6 +2255,7 @@ function restorePlayer(){
         });
         shuffleOn=!!meta.shuffleOn; repeatMode=meta.repeatMode||0;
         if(!outputProfileTouched&&meta.outputProfile&&OUTPUT_PROFILES[meta.outputProfile]) outputProfile=meta.outputProfile;
+        if(!pointEchoTouched&&meta.pointEcho) pointEcho=sanitizePointEcho(meta.pointEcho);
         var q=(meta.queue||[]).filter(function(id){return tracksById[id];});
         if(q.length){
           queue=q; queueSource=meta.queueSource||"Your songs";
@@ -1920,7 +2271,8 @@ function restorePlayer(){
       $("storageNote").textContent="Songs and playlists are kept on this device in this browser, so they are still here when you come back. Clearing site data removes them; nothing is uploaded anywhere."
         +(droppedSaved?" "+droppedSaved+" saved song"+(droppedSaved===1?"":"s")+" could not be read back on this browser \u2014 load "+(droppedSaved===1?"it":"them")+" again with + LOAD SONGS.":"");
       if(droppedSaved) setLoadStatus(droppedSaved+" saved song"+(droppedSaved===1?"":"s")+" could not be read back \u2014 tap + LOAD SONGS to add "+(droppedSaved===1?"it":"them")+" again.",true);
-      applyOutputProfile(); if(outputProfileTouched) persistSoon();
+      applyOutputProfile(); syncPointEchoUI(); applyPointEcho();
+      if(outputProfileTouched||pointEchoTouched) persistSoon();
       setNowPlaying(); renderPlayer(); updateSeekUI();
       trackOrder.forEach(probeDuration);
     });
@@ -2041,6 +2393,7 @@ function updateLCD(){
     if(s.role==="bassLevel"&&currentValues[s.role]>0.03) flags.push(s.label.toUpperCase());
     if(s.role==="bassSteps"&&currentValues[s.role]>0) flags.push(s.label.toUpperCase()+" "+currentValues[s.role]);
   });
+  if(pointEcho&&pointEcho.enabled) flags.push("POINT ECHO");
   $("lcdFlags").textContent=flags.length?flags.join(" · "):"—";
 }
 function ctlShell(spec,wide){
@@ -2909,7 +3262,8 @@ function renderGrid(){
     "Spatial hunt, 2026-12-22 — the set remembered as 'Magnavox F911 / FR911C Philips' is the Philips FR911 receiver (no FR911C variant could be documented, so none was invented). "+
     "Added from the full Philips/Magnavox/sub-brand sweep: Philips FR911, Magnavox AZ8140, Philips D8254, D8854 (Aristona/Schneider TR 8845 noted in its entry), D8614, Magnavox D8443 Power Player, Magnavox D1530, Magnavox FW392C and FW650C, Philips D8210, D8514, D8418 (Radiola 8419 noted in its entry), Philips 584 and 508, Philips D8088 Le Cube, Magnavox D8300, Philips AW7112, Hornyphon TR-6841, Philips AZ1202, FW530C and FW-C380; the Philips D8007 Roller stereo-width control was corrected from its operating manual. "+
     "Found but not added, with reasons: Philips D8101 Spatial Stereo (name/year only, no verified photo, controls or manual); Magnavox FW20/37 (only source contradictory, no manual); Philips D8201 and D8110 Spatial Stereo (photos/names only, controls not documented well enough); Philips D8082 Le Cube cooler variant and D8137/D8138/D8139 Swing Stereo (documented, held for a later pass rather than guessed); Philips D6606 Moving Sound walkman (no speaker or EQ to model); modern Philips FWM/FWT Incredible Surround systems and Incredible Surround TVs (dozens of later models outside this era collection). "+
-    "Sound quality was upgraded from documentation only — no recording required: circuit-style biquad tone/DBB/loudness with volume-tap fade, cabinet/driver modelling from documented specs, anti-phase Spatial cross-coupling, log pot tapers, and gentle near-maximum amplifier saturation scaled by documented power. A recording of a real unit could refine a set further, but it is not required and modelled values are never presented as measured.";
+    "Sound quality was upgraded from documentation only — no recording required: circuit-style biquad tone/DBB/loudness with volume-tap fade, cabinet/driver modelling from documented specs, anti-phase Spatial cross-coupling, log pot tapers, and gentle near-maximum amplifier saturation scaled by documented power. A recording of a real unit could refine a set further, but it is not required and modelled values are never presented as measured. "+
+    "Point Echo is a separate layer built from the user's own .eel/.eel2 settings files (settings only, no DSP code in the files): every file value is the default preset on its panel, mapped to Web Audio processing as described there, and switching it off returns each boombox to exactly its previous sound.";
   var philips=MODELS.filter(function(m){return m.model==="Philips AZ8340 / AZ8440";})[0];
   renderGrid();
   selectModel(philips?philips._i:0,false);
