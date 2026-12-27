@@ -906,6 +906,54 @@
     border:2px solid rgba(34,211,238,.4)}
   .lr-spk span{display:block;margin-top:12px;font-weight:800;letter-spacing:.22em;
     color:#bfeaff;font-size:14px}
+  /* ---- Apple Music category ---- */
+  .am-note{color:#9db1cc;font-size:13.5px;line-height:1.6;margin:8px 0}
+  .am-note b{color:#eaf4ff}
+  .am-note a{color:#22d3ee}
+  .am-steps{color:#9db1cc;font-size:13.5px;line-height:1.65;margin:6px 0 10px;padding-left:20px}
+  .am-steps b{color:#eaf4ff}.am-steps a{color:#22d3ee}
+  .am-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+  .am-row input[type="text"],.am-row input[type="password"]{flex:1 1 220px;min-width:0;font:inherit;
+    font-size:16px;color:#eaf4ff;background:#0c1222;border:1px solid #2b4470;border-radius:12px;padding:12px 14px}
+  .am-row input.am-store{flex:0 1 92px;text-transform:uppercase;text-align:center}
+  .am-status{color:#bfeaff;font-size:13.5px;line-height:1.55;margin:6px 0;min-height:1.2em}
+  .am-status.error{color:#ffb03a}
+  .am-modebtn[aria-pressed="true"]{background:linear-gradient(90deg,#0b6cff,#12c8f5);color:#03101f;border-color:#12c8f5}
+  .am-h{font-size:13px;font-weight:800;letter-spacing:.12em;color:#7e93b5;margin:16px 0 8px;text-transform:uppercase}
+  .am-art{flex:none;width:46px;height:46px;border-radius:8px;object-fit:cover;background:#0c1222;border:1px solid #2b4470}
+  .am-sub{display:block;color:#7e93b5;font-size:12px;font-weight:500;margin-top:1px}
+  .am-libempty{color:#9db1cc;font-size:13.5px;line-height:1.55}
+  @media(max-width:640px){.am-art{width:40px;height:40px}}
+  /* ---- Point Echo A/B test ---- */
+  .ab-badge{display:none;margin:10px 0 2px;padding:12px;border-radius:14px;text-align:center;
+    font-weight:800;letter-spacing:.06em;font-size:17px;color:#03101f;
+    background:linear-gradient(90deg,#0b6cff,#12c8f5)}
+  .ab-badge.show{display:block}
+  .ab-badge.bypass{background:linear-gradient(90deg,#ffb03a,#e8641c);color:#1c1206}
+  .ab-sides{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+  .ab-side{appearance:none;cursor:pointer;border-radius:16px;border:2px solid #2b4470;
+    background:#0c1222;color:#7e93b5;padding:16px 10px;text-align:center;font:inherit}
+  .ab-side .ab-letter{display:block;font-size:56px;font-weight:800;line-height:1}
+  .ab-side .ab-name{display:block;margin-top:8px;font-size:13px;font-weight:800;letter-spacing:.08em}
+  .ab-side .ab-desc{display:block;margin-top:4px;font-size:12px;line-height:1.45}
+  .ab-side.active-a{border-color:#12c8f5;color:#eaf4ff;background:linear-gradient(180deg,rgba(11,108,255,.45),rgba(18,200,245,.18));
+    box-shadow:0 0 26px rgba(18,200,245,.45)}
+  .ab-side.active-b{border-color:#ffb03a;color:#fff3e0;background:linear-gradient(180deg,rgba(232,100,28,.45),rgba(255,176,58,.16));
+    box-shadow:0 0 26px rgba(255,176,58,.4)}
+  .ab-side:focus-visible{outline:3px solid #22d3ee;outline-offset:2px}
+  .ab-switch{width:100%;padding:18px;font-size:18px;font-weight:800;letter-spacing:.05em}
+  .ab-verdicts{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .ab-verdicts .pbtn{flex:1 1 150px;padding:14px 10px;font-size:14px}
+  .ab-verdicts .pbtn[aria-pressed="true"]{background:linear-gradient(90deg,#0b6cff,#12c8f5);color:#03101f;border-color:#12c8f5}
+  .ab-note-in{width:100%;box-sizing:border-box;font:inherit;font-size:16px;color:#eaf4ff;
+    background:#0c1222;border:1px solid #2b4470;border-radius:12px;padding:12px 14px;margin:4px 0 10px}
+  .ab-lenbtn[aria-pressed="true"],.ab-flipbtn[aria-pressed="true"]{background:linear-gradient(90deg,#0b6cff,#12c8f5);color:#03101f;border-color:#12c8f5}
+  .ab-past{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .ab-past li{background:#101a30;border:1px solid #223354;border-radius:14px;padding:12px 14px;
+    color:#9db1cc;font-size:13.5px;line-height:1.6}
+  .ab-past b{color:#eaf4ff}
+  .ab-past .ab-when{color:#7e93b5;font-size:12px}
+  @media(max-width:640px){.ab-side .ab-letter{font-size:44px}}
 </style>
 </head>
 <body data-mode="boombox">
@@ -949,7 +997,7 @@
     <div class="controls" id="controls" aria-label="Sound controls"></div>
         <div class="nowplaying">
       <div class="np-title" id="trackName" aria-live="polite">Demo disc</div>
-      <div class="np-sub" id="npSub">Press play, or load your own songs — they play through this boombox&rsquo;s sound. You can also drop audio files onto the boombox.</div>
+      <div class="np-sub" id="npSub">Press play, load your own songs, or open <b>Apple Music</b> below — previews and your files play through this boombox&rsquo;s sound. You can also drop audio files onto the boombox.</div>
       <div class="seekrow">
         <span class="ttime" id="timeElapsed">0:00</span>
         <input type="range" id="seekBar" min="0" max="1000" value="0" step="1" aria-label="Seek within track" />
@@ -974,6 +1022,7 @@
         <label class="tbtn filebtn" id="loadAnyBtn" title="Use this if your songs are greyed out in the picker"><span>SONGS GREYED OUT? PICK ANY FILE</span><input type="file" id="fileInputAny" multiple aria-label="Load songs with no file-type filter" /></label>
       </div>
       <p class="load-status" id="loadStatus" role="status" aria-live="polite"></p>
+      <div class="ab-badge" id="abBadge" role="status" aria-live="polite"></div>
       <p id="bootMsg" role="status" style="margin:12px 4px 2px;font-size:14px;line-height:1.5;color:var(--label-dim)">Loading the boomboxes&hellip;</p>
     </div>
   </section>
@@ -1121,6 +1170,55 @@
     </section>
       </div></div></div>
     </div>
+<div class="cat" data-cat="abtest">
+      <button class="cat-head" type="button" id="cat-abtest-head" aria-expanded="false" aria-controls="cat-abtest-body">
+        <span class="cat-dot" aria-hidden="true"></span><span class="cat-title">Point Echo A/B test</span>
+        <span class="cat-sum" id="sumAb">hear it against bypass</span><span class="cat-chev" aria-hidden="true"></span>
+      </button>
+      <div class="cat-body" id="cat-abtest-body" role="region" aria-labelledby="cat-abtest-head" hidden><div class="cat-inner"><div class="cat-pad">
+<section class="panel player-sec" aria-label="Point Echo A/B listening test">
+    <h2>Point Echo vs bypass</h2>
+    <p class="am-note">One tap loops the same section of the song you are playing, on the same boombox with the same settings and position — the <b>only</b> thing that changes is Point Echo. <b>A</b> is the exact uploaded <b>Point_Echo.eel</b> preset at its file values (your edits to it are put aside during the test and restored after). <b>B</b> is bypass: Point Echo off. Listen, switch back and forth, then log your verdict below — it is saved on this device with the track, section, boombox and settings you heard.</p>
+    <div class="ab-sides" role="group" aria-label="A B sides">
+      <button class="ab-side" type="button" id="abSideA" aria-pressed="false">
+        <span class="ab-letter">A</span>
+        <span class="ab-name">POINT ECHO ON</span>
+        <span class="ab-desc">exact Point_Echo.eel preset, file values</span>
+      </button>
+      <button class="ab-side" type="button" id="abSideB" aria-pressed="false">
+        <span class="ab-letter">B</span>
+        <span class="ab-name">BYPASS</span>
+        <span class="ab-desc">Point Echo off — boombox only</span>
+      </button>
+    </div>
+    <p class="am-status" id="abStatus" role="status" aria-live="polite">Pick a song, get to a part you know well, then start the test from there.</p>
+    <div class="am-row" role="group" aria-label="Loop length">
+      <span class="flabel" style="color:#7e93b5;font-size:11.5px;font-weight:800;letter-spacing:.14em">LOOP</span>
+      <button class="pbtn ab-lenbtn" type="button" data-ab-len="10" aria-pressed="false">10s</button>
+      <button class="pbtn ab-lenbtn" type="button" data-ab-len="20" aria-pressed="true">20s</button>
+      <button class="pbtn ab-lenbtn" type="button" data-ab-len="30" aria-pressed="false">30s</button>
+      <button class="pbtn ab-flipbtn" type="button" id="abFlipBtn" aria-pressed="true">FLIP SIDE EACH LOOP</button>
+    </div>
+    <div class="am-row">
+      <button class="pbtn primary" type="button" id="abStartBtn" style="flex:1 1 180px;padding:16px;font-size:16px">&#9654; START A/B TEST FROM HERE</button>
+      <button class="pbtn" type="button" id="abEndBtn" hidden>End test</button>
+    </div>
+    <button class="pbtn primary ab-switch" type="button" id="abSwitchBtn" hidden>SWITCH A &#8596; B</button>
+    <h3 class="am-h">Your verdict</h3>
+    <div class="ab-verdicts" role="group" aria-label="Verdict">
+      <button class="pbtn" type="button" data-ab-verdict="A" aria-pressed="false">A — Point Echo sounds closer / right</button>
+      <button class="pbtn" type="button" data-ab-verdict="B" aria-pressed="false">B — Bypass sounds closer / right</button>
+      <button class="pbtn" type="button" data-ab-verdict="tie" aria-pressed="false">Can&rsquo;t tell / no difference</button>
+    </div>
+    <input type="text" class="ab-note-in" id="abNote" placeholder="Optional note — e.g. wider, but vocals smeared" aria-label="Verdict note" maxlength="240" />
+    <button class="pbtn primary" type="button" id="abSaveBtn" style="padding:14px 22px;font-size:15px">Save verdict</button>
+    <p class="am-status" id="abSaveStatus" role="status" aria-live="polite"></p>
+    <h3 class="am-h">Past verdicts</h3>
+    <ul class="ab-past" id="abPast"></ul>
+    <p class="am-libempty" id="abPastEmpty">No verdicts yet. Run the test, pick a side, save it — it stays here on this device after reload.</p>
+  </section>
+      </div></div></div>
+    </div>
 <div class="cat" data-cat="queue">
       <button class="cat-head" type="button" id="cat-queue-head" aria-expanded="false" aria-controls="cat-queue-body">
         <span class="cat-dot" aria-hidden="true"></span><span class="cat-title">Queue, songs &amp; playlists</span>
@@ -1153,6 +1251,48 @@
       </div>
     </div>
     <p class="storage-note" id="storageNote">Checking whether this browser can keep your songs and playlists on this device&hellip;</p>
+  </section>
+      </div></div></div>
+    </div>
+<div class="cat" data-cat="apple">
+      <button class="cat-head" type="button" id="cat-apple-head" aria-expanded="false" aria-controls="cat-apple-body">
+        <span class="cat-dot" aria-hidden="true"></span><span class="cat-title">Apple Music</span>
+        <span class="cat-sum" id="sumApple">not set up</span><span class="cat-chev" aria-hidden="true"></span>
+      </button>
+      <div class="cat-body" id="cat-apple-body" role="region" aria-labelledby="cat-apple-head" hidden><div class="cat-inner"><div class="cat-pad">
+<section class="panel player-sec" aria-label="Apple Music">
+    <h2>Apple Music</h2>
+    <p class="am-note">Search the Apple Music catalog and add songs, albums and playlists to the queue, artwork and all. <b>30-second previews play through the boombox</b> — its knobs, its sound and your .eel DSPs all apply, same as your own files. <b>Full songs</b> for subscribers play through Apple&rsquo;s own player: Apple&rsquo;s copy protection (DRM) means a web page cannot route a full song through Web Audio, so the boombox sound and DSPs cannot touch it — only the volume knob still works there. That is Apple&rsquo;s lock, not a missing feature here.</p>
+    <p class="am-status" id="amStatus" role="status" aria-live="polite"></p>
+    <div class="am-row" role="group" aria-label="Apple Music playback mode">
+      <button class="pbtn am-modebtn" type="button" id="amModePreview" aria-pressed="true">30s PREVIEW &middot; THROUGH BOOMBOX</button>
+      <button class="pbtn am-modebtn" type="button" id="amModeFull" aria-pressed="false">FULL SONG &middot; VIA APPLE</button>
+      <button class="pbtn primary" type="button" id="amSignInBtn" hidden>Sign in with Apple ID</button>
+      <button class="pbtn" type="button" id="amSignOutBtn" hidden>Sign out</button>
+    </div>
+    <div class="am-row">
+      <label class="search" style="flex:1 1 240px"><span aria-hidden="true">&#128269;</span><input type="search" id="amSearch" placeholder="Search Apple Music — song, album or playlist" aria-label="Search Apple Music" /></label>
+      <input type="text" class="am-store" id="amStorefront" maxlength="2" value="US" aria-label="Apple Music storefront country code" title="Storefront country code, e.g. US, GB, JP" />
+      <button class="pbtn primary" type="button" id="amSearchBtn">Search</button>
+    </div>
+    <div id="amResults"></div>
+    <div id="amLibrary"></div>
+    <h3 class="am-h">Developer token</h3>
+    <p class="am-note">Apple only lets a web page use Apple Music with a <b>MusicKit developer token</b> — there is no way around it, and this page will not fake one. Paste yours below; it is kept <b>only in this browser on this device</b> (local storage) and sent only to Apple.</p>
+    <div class="am-row">
+      <input type="password" id="amToken" placeholder="Paste MusicKit developer token (eyJ&hellip;)" aria-label="MusicKit developer token" autocomplete="off" autocapitalize="off" spellcheck="false" />
+      <button class="pbtn primary" type="button" id="amTokenSave">Save token</button>
+      <button class="pbtn danger" type="button" id="amTokenClear">Remove</button>
+    </div>
+    <p class="am-note"><b>No token yet?</b> You need an Apple Developer account — here is the whole route, in order:</p>
+    <ol class="am-steps">
+      <li>Join the <a href="https://developer.apple.com/programs/" target="_blank" rel="noopener">Apple Developer Program</a> ($99/year) with your Apple ID. This is the part that costs money; Apple gives no free MusicKit access.</li>
+      <li>In <a href="https://developer.apple.com/account/resources/identifiers/list" target="_blank" rel="noopener">Certificates, Identifiers &amp; Profiles</a>, create a <b>Media ID</b> identifier and enable <b>MusicKit</b> on it.</li>
+      <li>Under <b>Keys</b>, create a key with <b>MusicKit</b> enabled, tied to that Media ID. Download the <b>.p8 private key</b> (Apple lets you download it only once) and note the <b>Key ID</b> and your <b>Team ID</b>.</li>
+      <li>Create the developer token: a JWT signed with that .p8 key (ES256), header <b>kid</b> = Key ID, payload <b>iss</b> = Team ID and <b>exp</b> no more than 6 months out. Apple&rsquo;s <a href="https://developer.apple.com/documentation/applemusicapi/generating-developer-tokens" target="_blank" rel="noopener">Generating Developer Tokens</a> page has the exact recipe and sample code — run it on any computer you trust; never paste your .p8 key into a random website.</li>
+      <li>Paste the finished token above and tap <b>Save token</b>, then <b>Sign in with Apple ID</b>. Search and previews work with the token alone; full songs need your Apple Music subscription on that Apple ID. When the token expires (6 months max), make a fresh one and paste it again.</li>
+    </ol>
+    <p class="am-note">No token and no developer account? Your own MP3/M4A files still play through every boombox with <b>+ LOAD SONGS</b> above — that path needs nothing from Apple.</p>
   </section>
       </div></div></div>
     </div>
@@ -1286,6 +1426,7 @@ function updateCatSummaries(){
         songs+" song"+(songs===1?"":"s")+
         (playlists.length?" \u00b7 "+playlists.length+" playlist"+(playlists.length===1?"":"s"):""));
     }
+    if(typeof amSummary==="function"&&typeof amToken!=="undefined") amSummary();
     if(typeof outputProfile!=="undefined"){
       var outName={headphones:"headphones",phone:"phone speaker",bose:"Bose SoundLink"}[outputProfile]||outputProfile;
       setCatSum("sumSettings",outName+" \u00b7 haptics "+
@@ -2329,7 +2470,14 @@ function sanitizeDSP(src){
   });
 }
 function serializeDSP(){
-  return JSON.parse(JSON.stringify({on:dspOn,states:dspStates}));
+  var out=JSON.parse(JSON.stringify({on:dspOn,states:dspStates}));
+  /* during the Point Echo A/B test the live Point Echo state is the
+     file preset — never persist it over the user's own edits */
+  if(typeof abActive!=="undefined"&&abActive&&abSaved){
+    out.states.pointEcho=JSON.parse(JSON.stringify(abSaved.state));
+    out.on.pointEcho=abSaved.on;
+  }
+  return out;
 }
 /* Build one DSP's wet chain: stage.input -> chain -> stage.wet.
    All nodes start neutral so the first fade-in is click-free. */
@@ -6814,9 +6962,12 @@ function makeDemo(){
   demoBuffer=buf; return buf;
 }
 function fmtTime(s){ s=Math.max(0,Math.floor(s||0)); return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2); }
-function duration(){ return mode==="file"?(isFinite(audioEl.duration)?audioEl.duration:0):(buffer?buffer.duration:(isDemo?16:0)); }
+function curEl(){ return (typeof amPreviewPlain!=="undefined"&&amPreviewPlain&&amPlainEl)?amPlainEl:audioEl; }
+function duration(){ if(mode==="apple") return (amMusic&&amMusic.currentPlaybackDuration)||((tracksById[currentTrackId]||{}).duration)||0;
+  return mode==="file"?(isFinite(curEl().duration)?curEl().duration:0):(buffer?buffer.duration:(isDemo?16:0)); }
 function currentPos(){
-  if(mode==="file") return audioEl.currentTime||0;
+  if(mode==="apple") return (amMusic&&amMusic.currentPlaybackTime)||0;
+  if(mode==="file") return curEl().currentTime||0;
   if(!buffer) return 0;
   if(playing&&ctx){
     var pos=pausedAt+(ctx.currentTime-startedAt);
@@ -6833,6 +6984,7 @@ function connectMedia(){
     if(!audioEl.parentNode) document.body.appendChild(audioEl);
     mediaSource=ctx.createMediaElementSource(audioEl);
     mediaSource.connect(nodes.input);
+    try{ if(!amTap){ amTap=ctx.createAnalyser(); amTap.fftSize=512; } mediaSource.connect(amTap); }catch(e2){}
   }catch(e){
     mediaFailed=true; mediaSource=null;
     setLoadStatus("This browser would not route songs through the boombox sound, so they will play plain instead.",true);
@@ -6842,29 +6994,38 @@ function setNowPlaying(){
   var tr=tracksById[currentTrackId];
   $("trackName").textContent=tr?tr.title:"Demo disc";
   var sub=[];
+  if(tr&&tr.artist) sub.push(tr.artist);
   if(queue.length>1&&queueIndex>=0) sub.push("Track "+(queueIndex+1)+" of "+queue.length+(queueSource?" · "+queueSource:""));
-  if(current) sub.push("through the "+current.model+(enhOf(current)?" · "+enhOf(current):""));
+  if(tr&&tr.apple&&mode==="apple") sub.push("full song via Apple Music — clean, volume knob only");
+  else if(tr&&tr.apple) sub.push("30s Apple Music preview through the "+(current?current.model:"boombox"));
+  else if(current) sub.push("through the "+current.model+(enhOf(current)?" · "+enhOf(current):""));
   $("npSub").textContent=sub.join(" — ")||"Press play, or load your own songs.";
   if("mediaSession" in navigator && window.MediaMetadata){
     try{
       navigator.mediaSession.metadata=new MediaMetadata({
         title:tr?tr.title:"Demo disc",
-        artist:current?current.model:"Boombox Time Machine",
-        album:queueSource||"Boombox Time Machine"
+        artist:(tr&&tr.artist)?tr.artist:(current?current.model:"Boombox Time Machine"),
+        album:(tr&&tr.album)?tr.album:(queueSource||"Boombox Time Machine"),
+        artwork:(tr&&tr.artwork)?[{src:tr.artwork,sizes:"300x300",type:"image/jpeg"}]:[]
       });
     }catch(e){}
   }
 }
 function play(){
   ensureCtx(); resumeCtx(); refreshAudio();
+  if(mode==="apple"){
+    var atr=tracksById[currentTrackId];
+    if(atr&&atr.apple){ amPlayFull(atr,true); startMeter(); updateTransport(); setNowPlaying(); return; }
+    mode="buffer";
+  }
   if(mode==="file"){
-    stopSource(); connectMedia();
-    if(audioEl.ended) audioEl.currentTime=0;
+    stopSource(); if(curEl()===audioEl) connectMedia();
+    if(curEl().ended) curEl().currentTime=0;
     var pr;
-    try{ pr=audioEl.play(); }catch(err){ pr=null; }
+    try{ pr=curEl().play(); }catch(err){ pr=null; }
     playing=true;
     if(pr&&pr.catch) pr.catch(function(err){
-      if(audioEl.paused){
+      if(curEl().paused){
         playing=false;
         var msg=(err&&err.name==="NotAllowedError")
           ? "\u201c"+(fileLabel||"That song")+"\u201d is loaded \u2014 tap PLAY to start it."
@@ -6890,14 +7051,16 @@ function play(){
   startMeter(); updateTransport(); setNowPlaying();
 }
 function pause(){
-  if(mode==="file") audioEl.pause();
+  if(mode==="apple"){ if(amMusic){ try{amMusic.pause();}catch(e){} } }
+  else if(mode==="file") curEl().pause();
   else if(playing) pausedAt=currentPos();
   playing=false; stopSource(); updateTransport();
 }
 function seekTo(sec){
   var d=duration();
   sec=Math.max(0,d?Math.min(sec,d-0.05):sec);
-  if(mode==="file"){ try{audioEl.currentTime=sec;}catch(e){} }
+  if(mode==="apple"){ if(amMusic){ try{amMusic.seekToTime(sec);}catch(e){} } }
+  else if(mode==="file"){ try{curEl().currentTime=sec;}catch(e){} }
   else { pausedAt=sec; if(playing) play(); }
   updateSeekUI();
 }
@@ -6921,8 +7084,17 @@ function playQueueAt(index,autoplay){
   queueIndex=index;
   var id=queue[index], tr=tracksById[id];
   if(!tr){ return; }
+  if(typeof abActive!=="undefined"&&abActive&&id!==abTrackId) abEndTest(true);
   currentTrackId=id; pausedAt=0;
   ensureCtx(); resumeCtx(); ensurePowerOn();
+  if(tr.apple){
+    stopSource(); amStopFull(); amStopPreview();
+    try{audioEl.pause();}catch(e){}
+    amPlayTrack(tr,autoplay);
+    setNowPlaying(); renderPlayer(); persistSoon();
+    return;
+  }
+  amStopFull(); amStopPreview();
   if(tr.demo){
     mode="buffer"; isDemo=true; buffer=makeDemo();
     try{audioEl.pause();}catch(e){}
@@ -7078,9 +7250,20 @@ function renderPlayer(){
     var tr=tracksById[id]; if(!tr) return;
     var li=document.createElement("li");
     li.className="prow"+(i===queueIndex&&id===currentTrackId?" current":"");
-    li.innerHTML='<span class="ptitle">'+(i===queueIndex&&id===currentTrackId?(playing?"▶ ":"❚❚ "):"")+(i+1)+". "+esc(tr.title)+'</span>'+
-      '<span class="pdur">'+(tr.duration?fmtTime(tr.duration):"")+'</span>';
+    if(tr.apple&&tr.artwork){ var qimg=document.createElement("img"); qimg.className="am-art"; qimg.src=tr.artwork; qimg.alt=""; qimg.loading="lazy"; li.appendChild(qimg); }
+    var qtitle=document.createElement("span"); qtitle.className="ptitle";
+    qtitle.innerHTML=(i===queueIndex&&id===currentTrackId?(playing?"▶ ":"❚❚ "):"")+(i+1)+". "+esc(tr.title)+
+      (tr.apple?'<span class="am-sub">'+esc(tr.artist||"")+" · Apple Music</span>":"");
+    li.appendChild(qtitle);
+    var qdur=document.createElement("span"); qdur.className="pdur";
+    qdur.textContent=tr.duration?fmtTime(tr.duration):""; li.appendChild(qdur);
     li.appendChild(pbtn("Play",function(){ ensurePowerOn(); playQueueAt(i,true); }));
+    if(tr.apple) li.appendChild(pbtn("+ Playlist",function(){
+      var sel2=$("addToSelect"), pl2=playlists.filter(function(x){return x.id===sel2.value;})[0];
+      if(!pl2){ $("npSub").textContent="Create a playlist first, then add songs to it."; return; }
+      pl2.trackIds.push(id); renderPlayer(); persistSoon();
+      $("npSub").textContent="Added “"+tr.title+"” to “"+pl2.name+"”.";
+    }));
     li.appendChild(pbtn("↑",function(){ if(moveIn(queue,i,-1)){queueIndex=queue.indexOf(currentTrackId);renderPlayer();persistSoon();} },"Move up in queue"));
     li.appendChild(pbtn("↓",function(){ if(moveIn(queue,i,1)){queueIndex=queue.indexOf(currentTrackId);renderPlayer();persistSoon();} },"Move down in queue"));
     if(!tr.demo) li.appendChild(pbtn("✕",function(){
@@ -7360,6 +7543,11 @@ audioEl.addEventListener("canplay",function(){
   if(mode==="file") setLoadStatus("");
 });
 audioEl.addEventListener("error",function(){
+  if(mode==="file"&&amPreviewActive&&!amPreviewPlain&&audioEl.src){
+    playing=false; updateTransport();
+    var pmsg="That Apple Music preview would not play in this browser — try the next track, or sign in for full songs.";
+    $("npSub").textContent=pmsg; amStatus(pmsg,true); return;
+  }
   if(mode!=="file"||!currentFile||!audioEl.src) return;
   playing=false;
   var code=audioEl.error&&audioEl.error.code;
@@ -7425,6 +7613,7 @@ function defaultValues(specs){
 }
 function refreshAudio(){
   updateLCD();
+  if(typeof amSyncVolume==="function") amSyncVolume();
   if(!ctx||!nodes||!current) return;
   applyParams(computeParams(current,currentSpecs,currentValues));
 }
@@ -8368,7 +8557,7 @@ function renderGrid(){
     manualCount+" manuals were found in free sources (including the supplied Philips service manual); "+
     (MODELS.length-manualCount)+" were not — several exist behind captcha/JS-gated manual sites and could not be downloaded, "+
     "which the research notes on each set record. Where a manual prints no dB figure for an enhancement, the amount you hear is modelled and the set says so. "+
-    "MP3s must be in the Files app — a web page cannot pick songs from the Apple Music library. "+
+    "MP3s must be in the Files app. Apple Music works through the Apple Music category with your own MusicKit developer token: 30-second previews play through the boombox sound, full songs play clean through Apple because DRM keeps them out of Web Audio — volume knob only there. "+
     "Manual hunt, 2026-12-22: free service manuals were found and read for the JVC RC-828, Sharp GF-800 and Panasonic RX-DT690 (archive.org), the Sharp GF-767H/E (Elektrotanya), and located for the Panasonic RX-DT680 and Sony CFS-1000L; the JVC RV-NB1 Kaboom and Magnavox AZ8440 were added from their operating/platform manuals. "+
     "Searched with no free service manual found this time: JVC RC-M70 (instruction book only, service manual login-gated), Sharp GF-999/GF-909, Aiwa CA-W2, Hitachi CX-W800 (paid only), Panasonic RX-DT9, Sony CFS-99, National Panasonic RQ-4370 and RX-5080, Sony ZS-7, A&D TA-W57W — those badges stay as they were. "+
     "Spatial hunt, 2026-12-22 — the set remembered as 'Magnavox F911 / FR911C Philips' is the Philips FR911 receiver (no FR911C variant could be documented, so none was invented). "+
@@ -8504,6 +8693,641 @@ if("mediaSession" in navigator&&navigator.mediaSession.setActionHandler){
   setH("seekto",function(d){ if(d&&typeof d.seekTime==="number") seekTo(d.seekTime); });
   setH("stop",function(){ pause(); seekTo(0); });
 }
+/* ================= Apple Music (MusicKit JS) =================
+   Catalog search + queue via MusicKit with the user's own developer
+   token (local storage only, sent only to Apple). 30s previews play
+   through the same audioEl -> boombox DSP chain as local files.
+   Full songs are DRM: Apple plays them itself, clean, volume only —
+   no web page can route them through Web Audio. */
+var amMusic=null, amReady=false, amLoading=false, amAuthorized=false;
+var amMode="preview"; /* "preview" through boombox | "full" via Apple */
+var amPreviewActive=false, amPreviewPlain=false, amPreviewBlocked=false;
+var amPlainEl=null, amTap=null, amDetectTimer=null, amFullActive=false;
+var amToken="", amStorefront="us";
+function amLsGet(k){ try{ return window.localStorage.getItem(k); }catch(e){ return null; } }
+function amLsSet(k,v){ try{ if(v==null)window.localStorage.removeItem(k); else window.localStorage.setItem(k,v); }catch(e){} }
+function amStatus(msg,isError){
+  var el=$("amStatus"); if(!el) return;
+  el.textContent=msg||""; el.className="am-status"+(isError?" error":"");
+}
+function amSummary(){
+  var t=!amToken?"not set up":(amAuthorized?"signed in · "+(amMode==="full"?"full songs":"previews"):"token saved · previews");
+  setCatSum("sumApple",t);
+  var si=$("amSignInBtn"), so=$("amSignOutBtn");
+  if(si) si.hidden=!(amToken&&!amAuthorized);
+  if(so) so.hidden=!amAuthorized;
+  var mp=$("amModePreview"), mf=$("amModeFull");
+  if(mp) mp.setAttribute("aria-pressed",amMode==="preview"?"true":"false");
+  if(mf) mf.setAttribute("aria-pressed",amMode==="full"?"true":"false");
+}
+function amPersistTracks(){
+  var out=[];
+  Object.keys(tracksById).forEach(function(id){
+    var tr=tracksById[id];
+    if(tr&&tr.apple) out.push({id:tr.id,appleId:tr.appleId,title:tr.title,artist:tr.artist,
+      album:tr.album,artwork:tr.artwork,previewUrl:tr.previewUrl,duration:tr.duration});
+  });
+  amLsSet("boombox-apple-tracks-v1",JSON.stringify(out.slice(-300)));
+}
+function amRestoreTracks(){
+  try{
+    var arr=JSON.parse(amLsGet("boombox-apple-tracks-v1")||"[]");
+    if(Array.isArray(arr)) arr.forEach(function(r){
+      if(r&&r.id&&r.appleId&&!tracksById[r.id])
+        tracksById[r.id]={id:r.id,apple:true,appleId:String(r.appleId),title:r.title||"Untitled",
+          artist:r.artist||"",album:r.album||"",artwork:r.artwork||"",
+          previewUrl:r.previewUrl||"",duration:r.duration||0};
+    });
+  }catch(e){}
+}
+function amArt(url,size){
+  if(!url) return "";
+  return String(url).replace("{w}",size||300).replace("{h}",size||300);
+}
+function amSongTrack(item){
+  var a=(item&&item.attributes)||{};
+  var id="am"+item.id;
+  var tr={id:id,apple:true,appleId:String(item.id),title:a.name||"Untitled",
+    artist:a.artistName||"",album:a.albumName||"",
+    artwork:amArt(a.artwork&&a.artwork.url,300),
+    previewUrl:(a.previews&&a.previews[0]&&a.previews[0].url)||"",
+    duration:a.durationInMillis?Math.round(a.durationInMillis/1000):0};
+  tracksById[id]=tr;
+  return tr;
+}
+function amAddToQueue(tracks,playAt,sourceLabel){
+  if(!tracks.length) return;
+  var ids=tracks.map(function(t){return t.id;});
+  var onlyDemo=queue.length===1&&queue[0]===DEMO_ID;
+  var startAt;
+  if(onlyDemo){ queue=ids.slice(); startAt=0; }
+  else { startAt=queue.length; queue=queue.concat(ids); }
+  if(sourceLabel) queueSource=sourceLabel;
+  amPersistTracks(); renderPlayer(); persistSoon();
+  if(playAt!=null&&playAt>=0){ ensurePowerOn(); playQueueAt(startAt+playAt,true); }
+  else amStatus("Added "+ids.length+" Apple Music song"+(ids.length===1?"":"s")+" to the queue.");
+}
+function amEnsureMusicKit(done){
+  if(amReady&&amMusic){ if(done)done(true); return; }
+  if(!amToken){ amStatus("Paste a MusicKit developer token below first — Apple requires one, there is no way around it.",true); if(done)done(false); return; }
+  if(amLoading){ amWaiters.push(done); return; }
+  amLoading=true; amWaiters=[done];
+  amStatus("Loading Apple Music…");
+  function finish(ok,msg){
+    amLoading=false;
+    var w=amWaiters; amWaiters=[];
+    if(msg) amStatus(msg,!ok);
+    amSummary();
+    w.forEach(function(fn){ if(fn)fn(ok); });
+  }
+  function configure(){
+    try{
+      var p=window.MusicKit.configure({developerToken:amToken,
+        app:{name:"Boombox Time Machine",build:"1.0"}});
+      var ready=function(){
+        try{ amMusic=window.MusicKit.getInstance(); }catch(e){ amMusic=null; }
+        if(!amMusic){ finish(false,"Apple Music loaded but would not start — check the token and try again."); return; }
+        amReady=true;
+        amAuthorized=!!amMusic.isAuthorized;
+        if(amMusic.storefrontId) amStorefront=String(amMusic.storefrontId).toLowerCase();
+        try{
+          amMusic.addEventListener("authorizationStatusDidChange",function(){
+            amAuthorized=!!amMusic.isAuthorized; amSummary();
+            if(amAuthorized){ amStatus("Signed in with your Apple ID — full songs and your library are available."); amLoadLibrary(); }
+          });
+          amMusic.addEventListener("playbackStateDidChange",function(ev){
+            if(!amFullActive) return;
+            var st=ev&&typeof ev.state!=="undefined"?ev.state:amMusic.playbackState;
+            var PS=window.MusicKit.PlaybackStates||{};
+            if(st===PS.ended||st===PS.completed||st===5||st===10){
+              amFullActive=false; onTrackEnded();
+            } else if(st===PS.playing||st===2){ playing=true; updateTransport(); }
+            else if(st===PS.paused||st===3){ playing=false; updateTransport(); }
+          });
+        }catch(e){}
+        amSyncVolume();
+        finish(true,amAuthorized?"Signed in with your Apple ID — search, full songs and your library are ready."
+          :"Apple Music ready — search and 30s previews through the boombox. Sign in for full songs.");
+        if(amAuthorized) amLoadLibrary();
+      };
+      if(p&&p.then) p.then(ready,function(err){
+        finish(false,"Apple rejected that developer token"+(err&&err.message?" ("+err.message+")":"")+" — it may be expired (6 months max) or copied incompletely.");
+      });
+      else ready();
+    }catch(e){
+      finish(false,"Apple Music would not start with that token — check it was copied whole, then try again.");
+    }
+  }
+  if(window.MusicKit){ configure(); return; }
+  var s=document.createElement("script");
+  s.src="https://js-cdn.music.apple.com/musickit/v3/musickit.js";
+  s.onload=function(){
+    if(window.MusicKit) configure();
+    else document.addEventListener("musickitloaded",configure);
+  };
+  s.onerror=function(){ finish(false,"Could not load Apple Music from Apple — check your connection and try again."); };
+  document.head.appendChild(s);
+}
+var amWaiters=[];
+function amApi(path,params){
+  return amMusic.api.music(path,params||{}).then(function(res){ return (res&&res.data)||res||{}; });
+}
+function amSearch(){
+  var term=($("amSearch").value||"").trim();
+  if(!term){ amStatus("Type a song, album or playlist to search Apple Music.",true); return; }
+  amEnsureMusicKit(function(ok){
+    if(!ok) return;
+    amStatus("Searching Apple Music for “"+term+"”…");
+    amApi("v1/catalog/"+amStorefront+"/search",{term:term,types:"songs,albums,playlists",limit:25})
+    .then(function(data){
+      var r=(data&&data.results)||{};
+      amRenderResults(r);
+      var n=((r.songs&&r.songs.data)||[]).length+((r.albums&&r.albums.data)||[]).length+((r.playlists&&r.playlists.data)||[]).length;
+      amStatus(n?("Found "+n+" result"+(n===1?"":"s")+" for “"+term+"”. Previews play through the boombox; full songs need sign-in + subscription.")
+        :("Nothing found for “"+term+"” in the "+amStorefront.toUpperCase()+" storefront."));
+    },function(err){
+      amStatus("Apple Music search failed"+(err&&err.message?" ("+err.message+")":"")+" — the token may be expired, or the storefront code wrong.",true);
+    });
+  });
+}
+function amRow(art,title,sub,dur){
+  var li=document.createElement("li"); li.className="prow";
+  if(art){ var img=document.createElement("img"); img.className="am-art"; img.src=art; img.alt=""; img.loading="lazy"; li.appendChild(img); }
+  var t=document.createElement("span"); t.className="ptitle";
+  t.innerHTML=esc(title)+(sub?'<span class="am-sub">'+esc(sub)+"</span>":"");
+  li.appendChild(t);
+  if(dur){ var d=document.createElement("span"); d.className="pdur"; d.textContent=dur; li.appendChild(d); }
+  return li;
+}
+function amRenderResults(r){
+  var box=$("amResults"); box.innerHTML="";
+  var songs=(r.songs&&r.songs.data)||[], albums=(r.albums&&r.albums.data)||[], pls=(r.playlists&&r.playlists.data)||[];
+  function section(label,items,make){
+    if(!items.length) return;
+    var h=document.createElement("h3"); h.className="am-h"; h.textContent=label; box.appendChild(h);
+    var ul=document.createElement("ul"); ul.className="plist";
+    items.forEach(function(it){ ul.appendChild(make(it)); });
+    box.appendChild(ul);
+  }
+  section("Songs",songs,function(item){
+    var tr=amSongTrack(item);
+    var li=amRow(tr.artwork,tr.title,tr.artist+(tr.album?" · "+tr.album:""),tr.duration?fmtTime(tr.duration):"");
+    li.appendChild(pbtn("▶ Preview",function(){ amMode="preview"; amSummary(); amAddToQueue([tr],0,"Apple Music"); },"Play 30 second preview through the boombox","primary"));
+    if(amAuthorized) li.appendChild(pbtn("▶ Full",function(){ amMode="full"; amSummary(); amAddToQueue([tr],0,"Apple Music"); },"Play full song via Apple Music"));
+    li.appendChild(pbtn("+ Queue",function(){ amAddToQueue([tr],-1,"Apple Music"); }));
+    return li;
+  });
+  function collectionRow(item,kind){
+    var a=item.attributes||{};
+    var name=a.name||"Untitled";
+    var sub=(a.artistName||a.curatorName||"")+(a.trackCount?" · "+a.trackCount+" songs":"");
+    var li=amRow(amArt(a.artwork&&a.artwork.url,300),name,sub,"");
+    function fetchTracks(cb){
+      amStatus("Loading “"+name+"” from Apple Music…");
+      var path=kind==="album"
+        ? "v1/catalog/"+amStorefront+"/albums/"+item.id
+        : "v1/catalog/"+amStorefront+"/playlists/"+item.id;
+      amApi(path,{include:"tracks"}).then(function(data){
+        var rel=data&&data.data&&data.data[0]&&data.data[0].relationships;
+        var items=(rel&&rel.tracks&&rel.tracks.data)||[];
+        var tracks=items.filter(function(x){return x.type==="songs";}).map(amSongTrack);
+        if(!tracks.length){ amStatus("Apple returned no playable songs for “"+name+"”.",true); return; }
+        cb(tracks);
+      },function(){ amStatus("Could not load “"+name+"” from Apple Music.",true); });
+    }
+    li.appendChild(pbtn("▶ Play all",function(){ fetchTracks(function(t){ amAddToQueue(t,0,"Apple Music · "+name); }); },"Play this "+kind,"primary"));
+    li.appendChild(pbtn("+ Queue all",function(){ fetchTracks(function(t){ amAddToQueue(t,-1,"Apple Music · "+name); }); }));
+    return li;
+  }
+  section("Albums",albums,function(it){ return collectionRow(it,"album"); });
+  section("Playlists",pls,function(it){ return collectionRow(it,"playlist"); });
+}
+function amLoadLibrary(){
+  var box=$("amLibrary"); if(!box||!amAuthorized||!amMusic) return;
+  amApi("v1/me/library/playlists",{limit:25}).then(function(data){
+    var items=(data&&data.data)||[];
+    box.innerHTML="";
+    if(!items.length) return;
+    var h=document.createElement("h3"); h.className="am-h"; h.textContent="Your Apple Music library playlists";
+    box.appendChild(h);
+    var ul=document.createElement("ul"); ul.className="plist";
+    items.forEach(function(item){
+      var a=item.attributes||{}, name=a.name||"Untitled playlist";
+      var li=amRow(amArt(a.artwork&&a.artwork.url,300),name,"Your library","");
+      function fetchTracks(cb){
+        amStatus("Loading “"+name+"” from your library…");
+        amApi("v1/me/library/playlists/"+item.id+"/tracks",{limit:100}).then(function(d2){
+          var tracks=((d2&&d2.data)||[]).filter(function(x){
+            return x.type==="library-songs"&&x.attributes&&x.attributes.playParams&&x.attributes.playParams.catalogId;
+          }).map(function(x){
+            var at=x.attributes;
+            var tr={id:"am"+at.playParams.catalogId,apple:true,appleId:String(at.playParams.catalogId),
+              title:at.name||"Untitled",artist:at.artistName||"",album:at.albumName||"",
+              artwork:amArt(at.artwork&&at.artwork.url,300),previewUrl:"",
+              duration:at.durationInMillis?Math.round(at.durationInMillis/1000):0};
+            tracksById[tr.id]=tr; return tr;
+          });
+          if(!tracks.length){ amStatus("No catalog songs found in “"+name+"” — uploaded-only songs cannot play here.",true); return; }
+          cb(tracks);
+        },function(){ amStatus("Could not load “"+name+"” from your library.",true); });
+      }
+      li.appendChild(pbtn("▶ Play all",function(){ fetchTracks(function(t){ amAddToQueue(t,0,"Apple Music · "+name); }); },"Play this playlist","primary"));
+      li.appendChild(pbtn("+ Queue all",function(){ fetchTracks(function(t){ amAddToQueue(t,-1,"Apple Music · "+name); }); }));
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+  },function(){ /* library is a bonus; stay quiet on failure */ });
+}
+function amPlain(){
+  if(amPlainEl) return amPlainEl;
+  amPlainEl=new Audio(); amPlainEl.preload="auto"; amPlainEl.setAttribute("playsinline","");
+  amPlainEl.addEventListener("playing",function(){ if(amPreviewActive&&amPreviewPlain){ playing=true; updateTransport(); renderPlayer(); } });
+  amPlainEl.addEventListener("pause",function(){ if(amPreviewActive&&amPreviewPlain&&!amPlainEl.ended){ playing=false; updateTransport(); } });
+  amPlainEl.addEventListener("ended",function(){ if(amPreviewActive&&amPreviewPlain) onTrackEnded(); });
+  amPlainEl.addEventListener("error",function(){
+    if(amPreviewActive&&amPreviewPlain&&amPlainEl.src){
+      playing=false; updateTransport();
+      amStatus("That Apple Music preview would not play in this browser.",true);
+    }
+  });
+  return amPlainEl;
+}
+function amStopPreview(){
+  amPreviewActive=false; amPreviewPlain=false;
+  if(amDetectTimer){ clearInterval(amDetectTimer); amDetectTimer=null; }
+  if(amPlainEl){ try{amPlainEl.pause();}catch(e){} }
+}
+function amStopFull(){
+  if(amFullActive&&amMusic){ try{ amMusic.stop(); }catch(e){} }
+  amFullActive=false;
+}
+function amSyncVolume(){
+  var v=0.7;
+  try{
+    if(typeof currentValues!=="undefined"&&currentValues){
+      if(currentValues.volL!==undefined) v=(currentValues.volL+currentValues.volR)/2;
+      else if(currentValues.volume!==undefined) v=currentValues.volume;
+    }
+  }catch(e){}
+  v=Math.max(0,Math.min(1,v));
+  if(amMusic){ try{ amMusic.volume=v; }catch(e){} }
+  if(amPlainEl) amPlainEl.volume=v;
+}
+function amPlayPreview(tr,autoplay){
+  mode="file"; isDemo=false; fileLabel=tr.title; currentFile=null;
+  amPreviewActive=true;
+  if(!tr.previewUrl){
+    playing=false; updateTransport();
+    amStatus("Apple gave no preview for “"+tr.title+"” — sign in and use Full Song, or pick another track.",true);
+    $("npSub").textContent="No preview available for “"+tr.title+"” from Apple Music.";
+    return;
+  }
+  if(amPreviewBlocked){
+    amPreviewPlain=true;
+    var p=amPlain(); amSyncVolume();
+    if(p.src!==tr.previewUrl){ p.src=tr.previewUrl; p.load(); }
+    else { try{p.currentTime=0;}catch(e){} }
+  } else {
+    amPreviewPlain=false;
+    connectMedia();
+    if(audioEl.src!==tr.previewUrl){ audioEl.src=tr.previewUrl; audioEl.load(); }
+    else { try{audioEl.currentTime=0;}catch(e){} }
+  }
+  if(autoplay!==false){ play(); if(!amPreviewPlain) amDetectSilence(tr); }
+  else { playing=false; updateTransport(); updateSeekUI(); }
+}
+/* Apple serves previews without CORS headers, so some browsers zero
+   the audio when it is routed through Web Audio. If the tap on the
+   media source stays silent while the preview clock runs, fall back
+   to plain playback (volume knob still works) and remember it. */
+function amDetectSilence(tr){
+  if(amDetectTimer) clearInterval(amDetectTimer);
+  var silent=0, data=new Uint8Array(512);
+  amDetectTimer=setInterval(function(){
+    if(!amPreviewActive||amPreviewPlain||mode!=="file"||currentTrackId!==tr.id){
+      clearInterval(amDetectTimer); amDetectTimer=null; return;
+    }
+    if(!playing||audioEl.paused||audioEl.currentTime<2) return;
+    var rms=0;
+    if(amTap){
+      amTap.getByteTimeDomainData(data);
+      var sum=0; for(var j=0;j<data.length;j++){ var v=(data[j]-128)/128; sum+=v*v; }
+      rms=Math.sqrt(sum/data.length);
+    }
+    if(rms>0.002){ clearInterval(amDetectTimer); amDetectTimer=null; return; }
+    silent++;
+    if(silent>=6){
+      clearInterval(amDetectTimer); amDetectTimer=null;
+      amPreviewBlocked=true; amLsSet("boombox-apple-preview-blocked","1");
+      var at=audioEl.currentTime;
+      try{audioEl.pause();}catch(e){}
+      amPreviewPlain=true;
+      var p=amPlain(); amSyncVolume(); p.src=tr.previewUrl; p.load();
+      var go=function(){ try{p.currentTime=at;}catch(e){} var pr=p.play(); if(pr&&pr.catch)pr.catch(function(){}); };
+      if(p.readyState>=1) go(); else p.addEventListener("loadedmetadata",go,{once:true});
+      playing=true; updateTransport();
+      var msg="This browser blocks routing Apple previews through Web Audio, so the preview is playing clean instead — volume knob still works, boombox sound applies to your own files.";
+      amStatus(msg); $("npSub").textContent=msg;
+    }
+  },400);
+}
+function amPlayFull(tr,autoplay){
+  mode="apple"; isDemo=false; fileLabel=tr.title; currentFile=null;
+  amPreviewActive=false;
+  try{audioEl.pause();}catch(e){}
+  if(amPlainEl){ try{amPlainEl.pause();}catch(e){} }
+  if(autoplay===false){ playing=false; updateTransport(); updateSeekUI(); return; }
+  amEnsureMusicKit(function(ok){
+    if(currentTrackId!==tr.id||mode!=="apple") return;
+    if(!ok||!amAuthorized){
+      amStatus("Full songs need sign-in with an Apple Music subscription — playing the 30s preview through the boombox instead.",true);
+      amPlayPreview(tr,true); setNowPlaying(); renderPlayer(); return;
+    }
+    amSyncVolume();
+    amFullActive=true; playing=true; updateTransport(); startMeter();
+    var q;
+    try{ q=amMusic.setQueue({song:tr.appleId}); }catch(e){ q=null; }
+    var start=function(){
+      if(currentTrackId!==tr.id||mode!=="apple") return;
+      var pr;
+      try{ pr=amMusic.play(); }catch(e){ pr=null; }
+      if(pr&&pr.catch) pr.catch(function(err){
+        if(currentTrackId!==tr.id||mode!=="apple") return;
+        amFullActive=false;
+        amStatus("Apple would not play the full song"+(err&&err.message?" ("+err.message+")":"")+" — a subscription is required. Playing the preview through the boombox.",true);
+        amPlayPreview(tr,true); setNowPlaying(); renderPlayer();
+      });
+    };
+    if(q&&q.then) q.then(start,function(){
+      if(currentTrackId!==tr.id||mode!=="apple") return;
+      amFullActive=false;
+      amStatus("Apple could not queue that song — playing the preview through the boombox.",true);
+      amPlayPreview(tr,true); setNowPlaying(); renderPlayer();
+    });
+    else start();
+  });
+}
+function amPlayTrack(tr,autoplay){
+  if(amMode==="full"&&amToken) amPlayFull(tr,autoplay);
+  else amPlayPreview(tr,autoplay);
+}
+(function initApple(){
+  try{
+    amToken=amLsGet("boombox-apple-token")||"";
+    amStorefront=(amLsGet("boombox-apple-storefront")||"us").toLowerCase();
+    amMode=amLsGet("boombox-apple-mode")==="full"?"full":"preview";
+    amPreviewBlocked=amLsGet("boombox-apple-preview-blocked")==="1";
+    amRestoreTracks();
+    var tok=$("amToken"); if(tok&&amToken) tok.value=amToken;
+    var sf=$("amStorefront"); if(sf) sf.value=amStorefront.toUpperCase();
+    amSummary();
+    if(amToken) amStatus("Developer token saved on this device. Open search, or sign in for full songs.");
+    else amStatus("Not set up yet — Apple requires a MusicKit developer token. The steps are below; nothing is faked without one.");
+    if(amPreviewBlocked&&amToken)
+      amStatus("Heads up: this browser blocked routing Apple previews through the boombox, so previews play clean here (volume knob still works). Full songs and your own files are unaffected.");
+    $("amTokenSave").addEventListener("click",function(){
+      var v=($("amToken").value||"").trim();
+      if(!v){ amStatus("Paste the developer token first — it is a long string starting with eyJ.",true); return; }
+      amToken=v; amLsSet("boombox-apple-token",v);
+      amReady=false; amMusic=null; amAuthorized=false; amSummary();
+      amEnsureMusicKit(function(ok){ if(ok) amStatus("Token accepted by Apple. Search away — sign in for full songs and your library."); });
+    });
+    $("amTokenClear").addEventListener("click",function(){
+      amToken=""; amLsSet("boombox-apple-token",null);
+      $("amToken").value=""; amReady=false; amMusic=null; amAuthorized=false;
+      $("amResults").innerHTML=""; $("amLibrary").innerHTML="";
+      amSummary(); amStatus("Developer token removed from this device.");
+    });
+    $("amStorefront").addEventListener("change",function(){
+      var v=(this.value||"us").trim().toLowerCase().slice(0,2)||"us";
+      amStorefront=v; this.value=v.toUpperCase();
+      amLsSet("boombox-apple-storefront",v);
+    });
+    $("amSearchBtn").addEventListener("click",amSearch);
+    $("amSearch").addEventListener("keydown",function(e){
+      if(e.key==="Enter"){ e.preventDefault(); amSearch(); }
+    });
+    $("amModePreview").addEventListener("click",function(){
+      amMode="preview"; amLsSet("boombox-apple-mode",amMode); amSummary();
+      amStatus("Previews: 30 seconds through the boombox — knobs, sound and .eel DSPs apply.");
+    });
+    $("amModeFull").addEventListener("click",function(){
+      amMode="full"; amLsSet("boombox-apple-mode",amMode); amSummary();
+      amStatus(amAuthorized?"Full songs via Apple — clean playback, volume knob only (DRM keeps the boombox DSP out)."
+        :"Full songs need the token plus sign-in with an Apple Music subscription. Until then, tracks play as previews through the boombox.");
+      if(amToken&&!amAuthorized) amEnsureMusicKit(null);
+    });
+    $("amSignInBtn").addEventListener("click",function(){
+      amEnsureMusicKit(function(ok){
+        if(!ok) return;
+        amStatus("Opening Apple sign-in…");
+        var pr;
+        try{ pr=amMusic.authorize(); }catch(e){ pr=null; }
+        if(pr&&pr.then) pr.then(function(){
+          amAuthorized=!!amMusic.isAuthorized; amSummary();
+          if(amAuthorized){ amStatus("Signed in — full songs and your library playlists are ready."); amLoadLibrary(); }
+        },function(err){
+          amStatus("Apple sign-in did not complete"+(err&&err.message?" ("+err.message+")":"")+". Previews still work.",true);
+        });
+      });
+    });
+    $("amSignOutBtn").addEventListener("click",function(){
+      if(amMusic){ try{ amMusic.unauthorize(); }catch(e){} }
+      amAuthorized=false; $("amLibrary").innerHTML=""; amSummary();
+      amStatus("Signed out of Apple Music on this device. Previews still work with the token.");
+    });
+    var head=$("cat-apple-head");
+    if(head) head.addEventListener("click",function(){
+      if(amToken&&!amReady) amEnsureMusicKit(null);
+    });
+    if(amToken) setTimeout(function(){ amEnsureMusicKit(null); },2500);
+  }catch(e){ /* Apple Music must never take the boombox down with it */ }
+})();
+
+/* ================= Point Echo A/B listening test =================
+   Loops one section of the current track on the current boombox with
+   every setting untouched; the ONLY change is Point Echo on (exact
+   Point_Echo.eel file values) vs bypass. The user's own Point Echo
+   edits/on-off are put aside for the test and restored after, and
+   serializeDSP() never persists the test state. Verdicts persist in
+   localStorage with track, section, boombox, settings and date. */
+var abActive=false, abSide="A", abLen=20, abFlip=true, abTimer=null;
+var abStart=0, abEnd=0, abTrackId=null, abSaved=null, abLast=null, abVerdict="";
+function abStatus(msg,isError){
+  var el=$("abStatus"); if(!el) return;
+  el.textContent=msg||""; el.className="am-status"+(isError?" error":"");
+}
+function abVerdicts(){
+  try{ var a=JSON.parse(amLsGet("boombox-ab-verdicts-v1")||"[]"); return Array.isArray(a)?a:[]; }
+  catch(e){ return []; }
+}
+function abRenderPast(){
+  var list=abVerdicts(), box=$("abPast"); if(!box) return;
+  box.innerHTML="";
+  $("abPastEmpty").style.display=list.length?"none":"";
+  setCatSum("sumAb",abActive?("testing · side "+abSide)
+    :(list.length?list.length+" verdict"+(list.length===1?"":"s")+" saved":"hear it against bypass"));
+  list.forEach(function(v){
+    var li=document.createElement("li");
+    var when=""; try{ when=new Date(v.date).toLocaleString(); }catch(e){ when=v.date||""; }
+    var verdictText=v.verdict==="A"?"A — Point Echo closer/right"
+      :v.verdict==="B"?"B — Bypass closer/right":"Can't tell / no difference";
+    li.innerHTML="<b>"+esc(verdictText)+"</b> · "+esc(v.track||"")+(v.artist?" — "+esc(v.artist):"")+
+      "<br>Section "+esc(v.section||"")+" · boombox: "+esc(v.boombox||"")+
+      "<br>Point Echo heard: "+esc(v.settings||"")+
+      (v.othersOn&&v.othersOn.length?"<br>Also on: "+esc(v.othersOn.join(", ")):"")+
+      (v.note?"<br>“"+esc(v.note)+"”":"")+
+      '<br><span class="ab-when">'+esc(when)+"</span> ";
+    li.appendChild(pbtn("Delete",function(){
+      var rest=abVerdicts().filter(function(x){return x.id!==v.id;});
+      amLsSet("boombox-ab-verdicts-v1",JSON.stringify(rest));
+      abRenderPast();
+    },"Delete this verdict","danger"));
+    box.appendChild(li);
+  });
+}
+function abPaint(){
+  var a=$("abSideA"), b=$("abSideB"), badge=$("abBadge");
+  if(a){ a.className="ab-side"+(abActive&&abSide==="A"?" active-a":"");
+    a.setAttribute("aria-pressed",abActive&&abSide==="A"?"true":"false"); }
+  if(b){ b.className="ab-side"+(abActive&&abSide==="B"?" active-b":"");
+    b.setAttribute("aria-pressed",abActive&&abSide==="B"?"true":"false"); }
+  if(badge){
+    badge.className="ab-badge"+(abActive?" show":"")+(abSide==="B"?" bypass":"");
+    badge.textContent=abActive
+      ?(abSide==="A"?"A/B TEST · A — POINT ECHO ON":"A/B TEST · B — BYPASS (POINT ECHO OFF)"):"";
+  }
+  $("abSwitchBtn").hidden=!abActive;
+  $("abEndBtn").hidden=!abActive;
+  $("abStartBtn").hidden=abActive;
+  abRenderPast();
+}
+function abSetSide(side){
+  abSide=side;
+  dspOn.pointEcho=(side==="A");
+  applyDSP(dspDef("pointEcho"));
+  syncDSPCard(dspDef("pointEcho"));
+  abPaint();
+  if(typeof haptic==="function") haptic("toggle",$("abSwitchBtn"));
+  abStatus(side==="A"
+    ?"Now hearing A — Point Echo ON at its exact Point_Echo.eel file values. Loop "+fmtTime(abStart)+"–"+fmtTime(abEnd)+"."
+    :"Now hearing B — BYPASS, Point Echo off. Same boombox, same settings, same section "+fmtTime(abStart)+"–"+fmtTime(abEnd)+".");
+}
+function abStartTest(){
+  var tr=tracksById[currentTrackId];
+  if(mode==="apple"){
+    abStatus("Full Apple Music songs play clean through Apple (DRM), so Point Echo cannot touch them — load your own file, use the demo disc, or switch Apple Music to 30s previews, then run the test.",true);
+    return;
+  }
+  if(typeof amPreviewActive!=="undefined"&&amPreviewActive&&amPreviewPlain){
+    abStatus("This browser is playing the Apple preview clean, outside the boombox, so Point Echo cannot affect it — use your own file or the demo disc for the test.",true);
+    return;
+  }
+  ensureCtx(); resumeCtx(); ensurePowerOn();
+  var dur=duration(), pos=currentPos();
+  abStart=Math.max(0,pos);
+  abEnd=abStart+abLen;
+  if(dur>0&&abEnd>dur){ abEnd=dur; abStart=Math.max(0,dur-abLen); }
+  if(dur>0&&abEnd-abStart<3){ abStatus("That track is too short to loop a section — pick a longer song.",true); return; }
+  abSaved={state:JSON.parse(JSON.stringify(dspStates.pointEcho)),on:!!dspOn.pointEcho};
+  dspStates.pointEcho=JSON.parse(JSON.stringify(dspDef("pointEcho").defaults));
+  abTrackId=currentTrackId; abActive=true;
+  var others=DSP_DEFS.filter(function(d){return d.id!=="pointEcho"&&dspOn[d.id];})
+    .map(function(d){return d.name;});
+  abLast={track:tr?tr.title:"Demo disc",artist:(tr&&tr.artist)||"",
+    start:abStart,end:abEnd,len:abLen,
+    boombox:current?current.model:"",othersOn:others,
+    settings:dspSummary(dspDef("pointEcho")),
+    settingsExact:JSON.parse(JSON.stringify(dspDef("pointEcho").defaults))};
+  seekTo(abStart);
+  if(!playing) play();
+  abSetSide("A");
+  if(others.length)
+    abStatus("Testing A — Point Echo ON (exact file values), loop "+fmtTime(abStart)+"–"+fmtTime(abEnd)+
+      ". Note: "+others.join(", ")+" also on — they stay untouched on both sides; turn them off first for a clean Point Echo-only test.");
+  if(abTimer) clearInterval(abTimer);
+  abTimer=setInterval(function(){
+    if(!abActive){ clearInterval(abTimer); abTimer=null; return; }
+    if(currentTrackId!==abTrackId){ abEndTest(true); return; }
+    if(playing&&currentPos()>=abEnd-0.05){
+      seekTo(abStart);
+      if(abFlip) abSetSide(abSide==="A"?"B":"A");
+    }
+  },200);
+}
+function abEndTest(silent){
+  if(!abActive) return;
+  abActive=false;
+  if(abTimer){ clearInterval(abTimer); abTimer=null; }
+  if(abSaved){
+    dspStates.pointEcho=abSaved.state;
+    dspOn.pointEcho=abSaved.on;
+    abSaved=null;
+  }
+  applyDSP(dspDef("pointEcho"));
+  syncDSPCard(dspDef("pointEcho"));
+  abPaint();
+  if(!silent)
+    abStatus("Test ended — your own Point Echo settings and on/off are back exactly as they were. Pick a verdict below and save it.");
+}
+function abSaveVerdict(){
+  var st=$("abSaveStatus");
+  if(!abLast){ st.textContent="Run the A/B test first, then save your verdict."; st.className="am-status error"; return; }
+  if(!abVerdict){ st.textContent="Pick a side first — A, B, or can't tell."; st.className="am-status error"; return; }
+  var rec={id:uid(),date:new Date().toISOString(),verdict:abVerdict,
+    note:($("abNote").value||"").trim(),
+    track:abLast.track,artist:abLast.artist,
+    section:fmtTime(abLast.start)+"–"+fmtTime(abLast.end)+" ("+abLast.len+"s loop)",
+    start:abLast.start,end:abLast.end,
+    boombox:abLast.boombox,settings:abLast.settings,
+    settingsExact:abLast.settingsExact,othersOn:abLast.othersOn};
+  var list=abVerdicts(); list.unshift(rec);
+  amLsSet("boombox-ab-verdicts-v1",JSON.stringify(list.slice(0,100)));
+  $("abNote").value="";
+  st.className="am-status";
+  st.textContent="Verdict saved on this device — it stays in Past verdicts below after reload.";
+  abRenderPast();
+}
+(function initAb(){
+  try{
+    document.querySelectorAll("[data-ab-len]").forEach(function(b){
+      b.addEventListener("click",function(){
+        abLen=Number(b.getAttribute("data-ab-len"))||20;
+        document.querySelectorAll("[data-ab-len]").forEach(function(x){
+          x.setAttribute("aria-pressed",x===b?"true":"false");
+        });
+        if(abActive){
+          abEnd=Math.min(duration()||abStart+abLen,abStart+abLen);
+          if(abLast){ abLast.end=abEnd; abLast.len=abLen; }
+          abStatus("Loop is now "+fmtTime(abStart)+"–"+fmtTime(abEnd)+" ("+abLen+"s), side "+abSide+".");
+        }
+      });
+    });
+    $("abFlipBtn").addEventListener("click",function(){
+      abFlip=!abFlip; this.setAttribute("aria-pressed",abFlip?"true":"false");
+      abStatus(abFlip?"Side flips automatically each time the loop repeats — just listen."
+        :"Side stays put when the loop repeats — switch manually whenever you like.");
+    });
+    $("abStartBtn").addEventListener("click",abStartTest);
+    $("abEndBtn").addEventListener("click",function(){ abEndTest(false); });
+    $("abSwitchBtn").addEventListener("click",function(){
+      if(abActive) abSetSide(abSide==="A"?"B":"A");
+    });
+    $("abSideA").addEventListener("click",function(){ if(abActive) abSetSide("A"); });
+    $("abSideB").addEventListener("click",function(){ if(abActive) abSetSide("B"); });
+    document.querySelectorAll("[data-ab-verdict]").forEach(function(b){
+      b.addEventListener("click",function(){
+        abVerdict=b.getAttribute("data-ab-verdict");
+        document.querySelectorAll("[data-ab-verdict]").forEach(function(x){
+          x.setAttribute("aria-pressed",x===b?"true":"false");
+        });
+      });
+    });
+    $("abSaveBtn").addEventListener("click",abSaveVerdict);
+    abPaint();
+  }catch(e){ /* the A/B test must never take the boombox down */ }
+})();
+
 renderPlayer();
 restorePlayer();
 </script>
