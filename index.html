@@ -936,8 +936,19 @@
     box-shadow:0 0 30px rgba(34,190,255,.55),inset 0 1px 0 rgba(255,255,255,.5)}
   [data-cat="boomboxes"]{margin:14px 0 16px;border-color:#1e8cff;
     box-shadow:0 0 30px rgba(30,140,255,.28),inset 0 1px 0 rgba(160,210,255,.2)}
-  [data-cat="boomboxes"] .cat-head{min-height:68px}
-  [data-cat="boomboxes"] .cat-title{font-size:20px}
+  [data-cat="boomboxes"] .cat-head{min-height:68px;border-radius:17px;color:#03101f;
+    background:linear-gradient(90deg,#0b6cff,#12c8f5);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+  [data-cat="boomboxes"] .cat-title{font-size:19px;letter-spacing:.02em}
+  [data-cat="boomboxes"] .cat-sum{color:#06304d;font-weight:700}
+  [data-cat="boomboxes"] .cat-dot{background:#03101f;box-shadow:none}
+  [data-cat="boomboxes"] .cat-chev{border-color:rgba(3,16,31,.45);background:rgba(255,255,255,.28)}
+  [data-cat="boomboxes"] .cat-chev::before{border-color:#03101f}
+  @media(max-width:640px){[data-cat="boomboxes"] .cat-title{font-size:16.5px}}
+  .cat-body[hidden]{display:none}
+  [data-cat="boomboxes"] .grid{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+  [data-cat="boomboxes"] .card{padding:13px 15px;min-height:50px;border-radius:12px}
+  [data-cat="boomboxes"] .card[aria-pressed="true"]{background:linear-gradient(90deg,rgba(11,108,255,.38),rgba(18,200,245,.22))}
 </style>
 </head>
 <body data-mode="boombox">
@@ -945,7 +956,6 @@
   <h1>Pick a boombox. Put it in the room.</h1>
   <p class="lede"><b>125 boomboxes.</b> Your songs, their sound, a 3D room.</p>
   <div class="hero-actions">
-    <button type="button" class="hero-boomboxes" id="heroBoomboxes">&#9638; ALL 125 BOOMBOXES &mdash; PICK ONE</button>
     <button type="button" class="hero-play" id="heroPlay">&#9654; PLAY THE DEMO</button>
     <button type="button" class="hero-add" id="heroAdd">+ ADD A SPEAKER</button>
     <button type="button" id="heroRoom">ENTER THE 3D ROOM</button>
@@ -955,24 +965,16 @@
     <button type="button" id="modeRoom" aria-pressed="false">ROOM &amp; SPEAKERS<small>unlimited speakers</small></button>
     <button type="button" id="modePlain" aria-pressed="false">PLAIN L/R<small>left &amp; right</small></button>
   </div>
-<div class="cat open" data-cat="boomboxes">
-      <button class="cat-head" type="button" id="cat-boomboxes-head" aria-expanded="true" aria-controls="cat-boomboxes-body">
-        <span class="cat-dot" aria-hidden="true"></span><span class="cat-title">Boomboxes &mdash; pick one</span>
+<div class="cat" data-cat="boomboxes">
+      <button class="cat-head" type="button" id="cat-boomboxes-head" aria-expanded="false" aria-controls="cat-boomboxes-body">
+        <span class="cat-dot" aria-hidden="true"></span><span class="cat-title">&#9638; BOOMBOXES &mdash; PICK ONE</span>
         <span class="cat-sum" id="sumBoomboxes">125 sets</span><span class="cat-chev" aria-hidden="true"></span>
       </button>
-      <div class="cat-body" id="cat-boomboxes-body" role="region" aria-labelledby="cat-boomboxes-head"><div class="cat-inner"><div class="cat-pad">
-<div class="stats" id="stats" aria-label="Collection counts"></div>
-  <div class="featured" id="featured"><span class="flabel">START HERE</span></div>
+      <div class="cat-body" id="cat-boomboxes-body" role="region" aria-labelledby="cat-boomboxes-head" hidden><div class="cat-inner"><div class="cat-pad">
 <section class="selector" aria-label="Choose a boombox">
-    <h2>All the sets</h2>
-    <p class="sub">Badge: manual 1:1 / modelled.</p>
     <div class="searchrow">
-      <label class="search"><span aria-hidden="true">&#128269;</span><input type="search" id="search" placeholder="Search model, brand or enhancement — e.g. BiPhonic, GF-777, XBS" aria-label="Search boomboxes" /></label>
+      <label class="search"><span aria-hidden="true">&#128269;</span><input type="search" id="search" placeholder="Search boomboxes" aria-label="Search boomboxes" /></label>
     </div>
-    <div class="filters" id="decadeFilters"><span class="flabel">DECADE</span></div>
-    <div class="filters" id="typeFilters"><span class="flabel">SOUND</span></div>
-    <div class="filters" id="manualFilters"><span class="flabel">MANUAL</span></div>
-    <p class="count" id="count" aria-live="polite"></p>
     <div class="grid" id="grid"></div>
     <p class="empty" id="empty" hidden>No matches.</p>
   </section>
@@ -1364,7 +1366,7 @@ function updateCatSummaries(){
       if(typeof persistSoon==="function") persistSoon();
     });
   });
-  setCat("boomboxes",true,true);
+  setCat("boomboxes",false,true);
   updateCatSummaries();
 })();
 
@@ -6589,11 +6591,6 @@ function initRoom(){
   });
   $("addSpeakerBtn").addEventListener("click",function(){ addSpeaker(); openCat("speakers"); });
   var heroPlay=$("heroPlay"),heroAdd=$("heroAdd"),heroRoom=$("heroRoom");
-  var heroBoomboxes=$("heroBoomboxes");
-  if(heroBoomboxes) heroBoomboxes.addEventListener("click",function(){
-    setMode("boombox",true);
-    openCat("boomboxes",true);
-  });
   if(heroPlay) heroPlay.addEventListener("click",function(){
     var pb=$("playBtn"); if(pb) pb.click();
     this.innerHTML=playing?"&#10073;&#10073; PAUSE":"&#9654; PLAY THE DEMO";
@@ -8293,7 +8290,7 @@ function restorePlayer(){
         }
         if(!catTouched&&meta.cats&&typeof meta.cats==="object"){
           Object.keys(meta.cats).forEach(function(id){
-            if(typeof meta.cats[id]==="boolean") setCat(id,id==="boomboxes"?true:meta.cats[id],true);
+            if(typeof meta.cats[id]==="boolean") setCat(id,id==="boomboxes"?false:meta.cats[id],true);
           });
         }
         if(!gfx.touched&&typeof meta.gfx==="string"&&
@@ -9298,25 +9295,12 @@ function chipRow(containerId,options,key){
 function renderGrid(){
   var q=filterState.search.trim().toLowerCase();
   var list=MODELS.filter(function(m){
-    if(filterState.decade!=="All"&&m._decade!==filterState.decade)return false;
-    if(filterState.type!=="All"&&m._tags.indexOf(filterState.type)<0)return false;
-    if(filterState.manual==="Manual found"&&!m.manual_found)return false;
-    if(filterState.manual==="Manual not found"&&m.manual_found)return false;
-    if(q&&m._search.indexOf(q)<0)return false;
-    return true;
+    return !q||m._search.indexOf(q)>=0;
   });
-  $("count").textContent=list.length+" of "+MODELS.length+" sets"+
-    (filterState.decade!=="All"?" · "+filterState.decade:"")+
-    (filterState.type!=="All"?" · "+filterState.type:"")+
-    (filterState.manual!=="All"?" · "+filterState.manual.toLowerCase():"")+
-    (q?" · matching “"+filterState.search.trim()+"”":"");
   $("empty").hidden=list.length>0;
   $("grid").innerHTML=list.map(function(m){
     return '<button class="card" data-index="'+m._i+'" aria-pressed="'+(current&&current._i===m._i?"true":"false")+'">'+
-      '<span class="cmodel">'+esc(m.model)+'</span>'+
-      '<span class="cmeta" style="display:block">'+esc(m.brand)+' · '+esc(m._decade)+(m.sound_type?" · "+esc(m.sound_type):"")+'</span>'+
-      '<span class="cenh" style="display:block">'+esc(enhOf(m)||"No named sound enhancement documented")+'</span>'+
-      '<span class="cbadge '+m._badge.cls+'">'+esc(m._badge.text)+'</span></button>';
+      '<span class="cmodel">'+esc(m.model)+'</span></button>';
   }).join("");
   $("grid").querySelectorAll(".card").forEach(function(card){
     card.addEventListener("click",function(){ selectModel(parseInt(card.getAttribute("data-index"),10),true); });
@@ -9324,25 +9308,6 @@ function renderGrid(){
 }
 (function init(){
   var manualCount=MODELS.filter(function(m){return m.manual_found;}).length;
-  $("stats").innerHTML=
-    '<span class="stat"><b>'+MODELS.length+'</b> sets</span>'+
-    '<span class="stat"><b>'+manualCount+'</b> manuals found</span>'+
-    '<span class="stat"><b>'+(MODELS.length-manualCount)+'</b> modelled</span>'+
-    '<span class="stat">Music player: queue, playlists, shuffle, repeat, hold FF/REW</span>'+
-    '<span class="stat"><b>3D room</b> · unlimited speakers</span>';
-  var featuredNames=["Philips AZ8340 / AZ8440","Magnavox AZ8440","Philips FR911","JVC RC-838","JVC RV-NB1","Sharp GF-767","Aiwa CS-880"];
-  var featuredBox=$("featured");
-  featuredNames.forEach(function(name){
-    var m=MODELS.filter(function(x){return x.model===name;})[0];
-    if(!m)return;
-    var b=document.createElement("button"); b.className="fbtn"; b.textContent=m.model;
-    b.setAttribute("data-index",m._i); b.setAttribute("aria-pressed","false");
-    b.addEventListener("click",function(){ selectModel(m._i,true); });
-    featuredBox.appendChild(b);
-  });
-  chipRow("decadeFilters",["All","1970s","1980s","1990s","2000s","Decade not recorded"],"decade");
-  chipRow("typeFilters",["All","Spatial/3D","Bass/Subwoofer","Acoustic/Resonance","EQ/Shaping"],"type");
-  chipRow("manualFilters",["All","Manual found","Manual not found"],"manual");
   $("search").addEventListener("input",function(){ filterState.search=this.value; renderGrid(); });
   $("footer").innerHTML="<b>Honest limits.</b> Badge says it: manual 1:1, modelled, or manual not found. "+
     manualCount+" of "+MODELS.length+" manuals found. Modelled amounts are never presented as measured. "+
