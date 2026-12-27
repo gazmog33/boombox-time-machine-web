@@ -674,6 +674,30 @@
     flex:1 1 150px;text-align:center}
   .viz-bar select{font:inherit;font-size:14px;color:#eaf4ff;background:rgba(16,26,48,.95);
     border:1px solid #2b4470;border-radius:10px;padding:10px;min-height:44px}
+  .info{margin-top:12px}
+  .info summary{cursor:pointer;display:inline-block;border:1px solid #2b4470;border-radius:999px;
+    padding:6px 14px;font-size:12.5px;font-weight:700;color:#7fe7ff;list-style:none}
+  .info summary::-webkit-details-marker{display:none}
+  .info p{color:#9db1cc;font-size:13px;line-height:1.6;max-width:760px}
+  .pa-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+  .pa-tools .search{flex:1 1 220px}
+  .pa-drop{border:1.5px dashed #2b4470;border-radius:14px;padding:14px;margin-top:12px;
+    color:#9db1cc;font-size:13px}
+  .pa-drop.pa-over{border-color:#12c8f5;color:#eaf4ff}
+  .pa-drop textarea{width:100%;box-sizing:border-box;margin-top:10px;min-height:64px;resize:vertical;
+    font:inherit;font-size:14px;color:#eaf4ff;background:rgba(16,26,48,.95);
+    border:1px solid #2b4470;border-radius:10px;padding:10px}
+  .pa-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+  .pa-actions .tbtn{padding:11px 14px;font-size:12.5px}
+  .pa-src{color:#7fe7ff;font-size:12.5px}
+  .viz-bpm{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:#7fe7ff;
+    border:1px solid #2b4470;border-radius:999px;padding:9px 13px;white-space:nowrap}
+  .viz-bpm .beat-dot{display:inline-block;width:9px;height:9px;border-radius:50%;
+    background:#223354;margin-right:7px;vertical-align:1px}
+  .viz-bpm.beat .beat-dot{background:#12c8f5;box-shadow:0 0 12px rgba(18,200,245,.9)}
+  .viz-bright{display:flex;align-items:center;gap:8px;color:#7e93b5;font-size:11px;
+    font-weight:800;letter-spacing:.14em}
+  .viz-bright input[type="range"]{width:110px;height:36px;accent-color:#12c8f5;cursor:pointer}
   /* panels, cards, selector */
   .panel{background:rgba(11,17,32,.92);border-color:#223354}
   .panel p,.panel li{color:#9db1cc}.panel b{color:#eaf4ff}
@@ -959,16 +983,16 @@
 <body data-mode="boombox">
 <main>
   <h1>Pick a boombox. Put it in the room.</h1>
-  <p class="lede"><b>125 vintage boomboxes</b>, each recreated with its own design and sound, your songs playing through whichever you pick — inside a <b>3D listening room</b> where you can add <b>unlimited speakers</b>, drag them anywhere around you, and change the room around the music. Everything else — the other boomboxes, your DSPs, playlists, settings — is tucked into the categories below.</p>
+  <p class="lede"><b>125 boomboxes.</b> Your songs, their sound, a 3D room.</p>
   <div class="hero-actions">
     <button type="button" class="hero-play" id="heroPlay">&#9654; PLAY THE DEMO</button>
     <button type="button" class="hero-add" id="heroAdd">+ ADD A SPEAKER</button>
     <button type="button" id="heroRoom">ENTER THE 3D ROOM</button>
   </div>
   <div class="mode-bar" role="group" aria-label="Choose mode">
-    <button type="button" id="modeBoombox" aria-pressed="true">BOOMBOX<small>the set, its knobs &amp; DSPs</small></button>
-    <button type="button" id="modeRoom" aria-pressed="false">ROOM &amp; SPEAKERS<small>3D room, unlimited speakers</small></button>
-    <button type="button" id="modePlain" aria-pressed="false">PLAIN L/R<small>just playing — left &amp; right</small></button>
+    <button type="button" id="modeBoombox" aria-pressed="true">BOOMBOX<small>set + knobs</small></button>
+    <button type="button" id="modeRoom" aria-pressed="false">ROOM &amp; SPEAKERS<small>unlimited speakers</small></button>
+    <button type="button" id="modePlain" aria-pressed="false">PLAIN L/R<small>left &amp; right</small></button>
   </div>
   <section class="cabinet" id="cabinet" aria-label="Selected boombox front panel">
     <div class="brandrow">
@@ -997,7 +1021,7 @@
     <div class="controls" id="controls" aria-label="Sound controls"></div>
         <div class="nowplaying">
       <div class="np-title" id="trackName" aria-live="polite">Demo disc</div>
-      <div class="np-sub" id="npSub">Press play, load your own songs, or open <b>Apple Music</b> below — previews and your files play through this boombox&rsquo;s sound. You can also drop audio files onto the boombox.</div>
+      <div class="np-sub" id="npSub">Drop songs here, or tap <b>+ LOAD SONGS</b>.</div>
       <div class="seekrow">
         <span class="ttime" id="timeElapsed">0:00</span>
         <input type="range" id="seekBar" min="0" max="1000" value="0" step="1" aria-label="Seek within track" />
@@ -1028,7 +1052,7 @@
   </section>
 <section id="plainStereo" aria-label="Plain stereo — left and right speakers">
     <h2>Just playing</h2>
-    <p>No boombox, no room — a clean stereo pair. Left and right, nothing more. Pick <b>Boombox</b> for a set and its sound, or <b>Room &amp; Speakers</b> to place speakers anywhere.</p>
+    <p>Clean stereo pair.</p>
     <div class="lr-pair">
       <div class="lr-spk"><div class="lr-box"><div class="lr-tweet"></div><div class="lr-woof"></div></div><span>LEFT</span></div>
       <div class="lr-spk"><div class="lr-box"><div class="lr-tweet"></div><div class="lr-woof"></div></div><span>RIGHT</span></div>
@@ -1038,7 +1062,7 @@
       <div class="room-head">
         <div class="room-title">3D LISTENING ROOM<span class="room-badge">UNLIMITED SPEAKERS</span></div>
       </div>
-      <p class="room-sub">Your boombox, in a room you can move around. <b>Drag a speaker</b> to move it, <b>drag the room</b> to orbit, <b>pinch or scroll</b> to zoom. Add as many speakers as you like — every one really sounds, from wherever you put it. At the <b>Calle Aventura Viewpoint</b> you can walk up the path, sit on the bench and look around; <b>Immersive</b> takes any room fullscreen. The rest is in the categories under the room.</p>
+      <p class="room-sub">Drag speakers. Drag room to orbit. Pinch to zoom.</p>
       <div class="room-stage" id="roomStage">
         <canvas id="vizCanvas" aria-hidden="true"></canvas>
         <canvas id="roomCanvas" aria-label="3D room. Drag speakers to move them, drag empty space to orbit the camera."></canvas>
@@ -1064,7 +1088,7 @@
           <button type="button" id="vizMiniOff">OFF</button>
         </div>
         <div class="room-hint" id="roomHint">
-          <p><b>Try it:</b> press play, tap <b>+ ADD SPEAKER</b>, then drag it around you. Pick a different room below and hear the walls change.</p>
+          <p>Press play. <b>+ ADD SPEAKER</b>. Drag it.</p>
           <button class="tbtn" type="button" id="roomHintBtn">GOT IT</button>
         </div>
       </div>
@@ -1079,7 +1103,7 @@
 <div class="cat sub" data-cat="milkdrop">
       <button class="cat-head" type="button" id="cat-milkdrop-head" aria-expanded="false" aria-controls="cat-milkdrop-body">
         <span class="cat-dot" aria-hidden="true"></span><span class="cat-title">MilkDrop</span>
-        <span class="cat-sum" id="sumMilkdrop">off &middot; 12 presets</span><span class="cat-chev" aria-hidden="true"></span>
+        <span class="cat-sum" id="sumMilkdrop">off &middot; 20 presets &middot; HDR</span><span class="cat-chev" aria-hidden="true"></span>
       </button>
       <div class="cat-body" id="cat-milkdrop-body" role="region" aria-labelledby="cat-milkdrop-head" hidden><div class="cat-inner"><div class="cat-pad">
 <div class="viz-bar" role="group" aria-label="MilkDrop visualizer">
@@ -1096,7 +1120,10 @@
           <option value="0.85">High quality</option>
         </select>
         <button class="tbtn" type="button" id="vizFullBtn">FULLSCREEN</button>
+        <span class="viz-bpm" id="vizBpm"><span class="beat-dot" aria-hidden="true"></span><span id="vizBpmText">BPM &mdash;</span></span>
+        <label class="viz-bright">HDR<input type="range" id="vizBright" min="0.5" max="2.2" step="0.05" value="1.35" aria-label="HDR brightness" /></label>
       </div>
+      <p class="pe-note">3.40-inspired: HDR + bloom, shader buffers, BPM beat-sync. Can&rsquo;t load .milk/.milk3 files in-browser.</p>
       </div></div></div>
     </div>
 <div class="cat sub" data-cat="environments">
@@ -1126,7 +1153,7 @@
       <div class="spk-panel" id="spkPanel"></div>
       <div class="spk-list" id="spkList" aria-label="All speakers"></div>
       <p class="room-status" id="roomStatus" role="status" aria-live="polite"></p>
-      <p class="room-note">Environments are <b>modelled</b> — each one changes the room you see and its acoustics: reverb length and brightness, early reflections, absorption and bass build-up. Speaker position is real spatial audio relative to where you sit — or stand, or walk, at the Calle Aventura viewpoint, where the sound follows your ears as you move — so distance, direction and height all matter. There is <b>no cap on adding speakers</b>; every speaker you add really sounds, and the mix is gain-staged as they pile up. On a slower phone, dozens of speakers at once can eventually make the browser work hard — if it ever stutters, mute or remove a few. Your layout and room are remembered on this device. <b>Plain listening</b> bypasses the room completely and returns the boombox exactly as before. Graphics run at <b>Auto quality</b> by default (Settings): the newest renderer your browser offers — <b>WebGPU</b> where supported, WebGL on older phones — with dynamic soft shadows outdoors, procedural materials, haze, pollen and a filmic grade, stepping resolution and effects down on slower phones so it stays smooth. Pushed as hard as the web goes, not a console engine. The <b>MilkDrop visualizer</b> is a preset-driven feedback renderer reacting to the actual playing audio: turn it on and the room's walls, floor and ceiling become the visualization around you while you, the boombox and your speakers stay in it — or take it fullscreen — with quality settings for older phones.</p>
+      <details class="info"><summary>?</summary><p>Rooms are modelled acoustics. Speakers are real spatial audio — no cap; dozens may stutter on slow phones. Plain listening bypasses the room. MilkDrop turns the room into the visualization.</p></details>
       </div></div></div>
     </div>
       </div>
@@ -1143,7 +1170,7 @@
   <div class="featured" id="featured"><span class="flabel">START HERE</span></div>
 <section class="selector" aria-label="Choose a boombox">
     <h2>All the sets</h2>
-    <p class="sub">Browse by decade and by sound type, or search by model or enhancement. The badge on each set says plainly whether its sound comes from a found service manual, is modelled from a documented feature, or rests on thin data because no manual was found.</p>
+    <p class="sub">Badge: manual 1:1 / modelled.</p>
     <div class="searchrow">
       <label class="search"><span aria-hidden="true">&#128269;</span><input type="search" id="search" placeholder="Search model, brand or enhancement — e.g. BiPhonic, GF-777, XBS" aria-label="Search boomboxes" /></label>
     </div>
@@ -1152,7 +1179,7 @@
     <div class="filters" id="manualFilters"><span class="flabel">MANUAL</span></div>
     <p class="count" id="count" aria-live="polite"></p>
     <div class="grid" id="grid"></div>
-    <p class="empty" id="empty" hidden>No sets match that combination. Clear the search or pick another decade / sound type.</p>
+    <p class="empty" id="empty" hidden>No matches.</p>
   </section>
       </div></div></div>
     </div>
@@ -1165,8 +1192,32 @@
 <section class="eeldsp" id="eelDsp" aria-label="Your .eel DSPs — six separate effects">
       <div class="pe-head"><span class="pe-badge2">6 SEPARATE DSPs &mdash; NEVER MERGED &middot; ALL START OFF</span></div>
       </div>
-      <p class="pe-note">Each of your .eel / .eel2 files is <b>its own separate DSP</b> below, running <b>only its own file&rsquo;s settings</b> &mdash; nothing is merged into one preset. Every DSP has <b>its own ON/OFF switch</b>: it only affects the sound when you turn it on, layered on whichever boombox is selected. <b>All six start OFF</b> — nothing runs until you turn a DSP on yourself, so nothing stacks unless you choose it. <b>Every value is editable</b> &mdash; sliders and switches change that DSP live while a song plays, whether it is on or off, edits are remembered on this device <b>per DSP</b>, and each DSP resets to its own file values. <b>All six OFF = the boombox exactly as before.</b> The files held settings only, no DSP code, so each value is mapped to real Web Audio processing (mid/side widening, allpass phase shift, ambiophonic inverse crossfeed, bass/low enhancement, gentle noise-reduction dynamics, volume-maximization limiting), gain-staged so width&nbsp;3.0 does not clip or hollow out mono.</p>
+      <p class="pe-note">6 separate DSPs. All start <b>OFF</b>. Own switch, editable.</p>
       <div class="dsp-cards" id="dspCards"></div>
+    </section>
+      </div></div></div>
+    </div>
+<div class="cat" data-cat="poweramp">
+      <button class="cat-head" type="button" id="cat-poweramp-head" aria-expanded="false" aria-controls="cat-poweramp-body">
+        <span class="cat-dot" aria-hidden="true"></span><span class="cat-title">Poweramp EQ presets</span>
+        <span class="cat-sum" id="sumPoweramp">all off &middot; 22 presets</span><span class="cat-chev" aria-hidden="true"></span>
+      </button>
+      <div class="cat-body" id="cat-poweramp-body" role="region" aria-labelledby="cat-poweramp-head" hidden><div class="cat-inner"><div class="cat-pad">
+<section class="eeldsp" aria-label="Poweramp EQ presets">
+      <div class="pe-head"><span class="pe-badge2">EACH ITS OWN DSP &middot; ALL START OFF</span></div>
+      <p class="pe-note">16 built-ins + 6 community (2 approx.). Own switch, editable bands. Built-ins: medium confidence (&plusmn;15 dB scale).</p>
+      <div class="pa-tools">
+        <label class="search"><span aria-hidden="true">&#128269;</span><input type="search" id="paSearch" placeholder="Search presets" aria-label="Search Poweramp presets" /></label>
+      </div>
+      <div class="dsp-cards" id="paCards"></div>
+      <div class="pa-drop" id="paDrop">
+        <b>Import presets</b> — drop a file here, or
+        <label class="tbtn filebtn"><span>CHOOSE FILE</span><input type="file" id="paFile" multiple accept=".json,.txt,application/json,text/plain" aria-label="Import Poweramp or AutoEQ preset file" /></label>
+        <div style="margin-top:6px">Poweramp JSON (incl. <b>update-ix.json</b> — 423 headphone presets) or AutoEQ txt.</div>
+        <textarea id="paPaste" placeholder="…or paste preset JSON / AutoEQ text" aria-label="Paste preset JSON or AutoEQ text"></textarea>
+        <div class="pa-actions"><button class="tbtn" type="button" id="paImportBtn">IMPORT PASTED</button></div>
+        <p class="pe-status" id="paStatus" role="status" aria-live="polite"></p>
+      </div>
     </section>
       </div></div></div>
     </div>
@@ -1178,7 +1229,7 @@
       <div class="cat-body" id="cat-abtest-body" role="region" aria-labelledby="cat-abtest-head" hidden><div class="cat-inner"><div class="cat-pad">
 <section class="panel player-sec" aria-label="Point Echo A/B listening test">
     <h2>Point Echo vs bypass</h2>
-    <p class="am-note">One tap loops the same section of the song you are playing, on the same boombox with the same settings and position — the <b>only</b> thing that changes is Point Echo. <b>A</b> is the exact uploaded <b>Point_Echo.eel</b> preset at its file values (your edits to it are put aside during the test and restored after). <b>B</b> is bypass: Point Echo off. Listen, switch back and forth, then log your verdict below — it is saved on this device with the track, section, boombox and settings you heard.</p>
+    <p class="am-note"><b>A</b> = Point Echo, file values. <b>B</b> = bypass. Same loop.</p>
     <div class="ab-sides" role="group" aria-label="A B sides">
       <button class="ab-side" type="button" id="abSideA" aria-pressed="false">
         <span class="ab-letter">A</span>
@@ -1191,7 +1242,7 @@
         <span class="ab-desc">Point Echo off — boombox only</span>
       </button>
     </div>
-    <p class="am-status" id="abStatus" role="status" aria-live="polite">Pick a song, get to a part you know well, then start the test from there.</p>
+    <p class="am-status" id="abStatus" role="status" aria-live="polite">Start from a part you know.</p>
     <div class="am-row" role="group" aria-label="Loop length">
       <span class="flabel" style="color:#7e93b5;font-size:11.5px;font-weight:800;letter-spacing:.14em">LOOP</span>
       <button class="pbtn ab-lenbtn" type="button" data-ab-len="10" aria-pressed="false">10s</button>
@@ -1228,7 +1279,7 @@
 <section class="panel player-sec" aria-label="Queue, songs and playlists">
     <div class="queue-head"><h2>Queue</h2><span class="queue-src" id="queueSrc"></span></div>
     <ol class="plist" id="queueList" style="margin-top:10px"></ol>
-    <p class="lib-empty" id="queueEmpty">Nothing queued yet — load songs above and they line up here.</p>
+    <p class="lib-empty" id="queueEmpty">Nothing queued.</p>
     <div class="player-grid">
       <div>
         <h2>Your songs</h2>
@@ -1237,7 +1288,7 @@
           <select id="addToSelect" aria-label="Playlist to add songs to"></select>
         </div>
         <ul class="plist" id="songList"></ul>
-        <p class="lib-empty" id="songEmpty">No songs loaded yet. Tap <b>+ LOAD SONGS</b> and pick MP3s from Files — pick as many as you like.</p>
+        <p class="lib-empty" id="songEmpty">No songs yet — <b>+ LOAD SONGS</b>.</p>
       </div>
       <div>
         <h2>Playlists</h2>
@@ -1247,7 +1298,7 @@
           <button class="pbtn" id="saveQueueBtn">Save queue as playlist</button>
         </div>
         <div id="playlistList"></div>
-        <p class="lib-empty" id="playlistEmpty">No playlists yet. Create one, then use <b>+ Playlist</b> on any song to add it. Playlists play through the boombox you have selected, knobs and all.</p>
+        <p class="lib-empty" id="playlistEmpty">No playlists yet.</p>
       </div>
     </div>
     <p class="storage-note" id="storageNote">Checking whether this browser can keep your songs and playlists on this device&hellip;</p>
@@ -1262,7 +1313,7 @@
       <div class="cat-body" id="cat-apple-body" role="region" aria-labelledby="cat-apple-head" hidden><div class="cat-inner"><div class="cat-pad">
 <section class="panel player-sec" aria-label="Apple Music">
     <h2>Apple Music</h2>
-    <p class="am-note">Search the Apple Music catalog and add songs, albums and playlists to the queue, artwork and all. <b>30-second previews play through the boombox</b> — its knobs, its sound and your .eel DSPs all apply, same as your own files. <b>Full songs</b> for subscribers play through Apple&rsquo;s own player: Apple&rsquo;s copy protection (DRM) means a web page cannot route a full song through Web Audio, so the boombox sound and DSPs cannot touch it — only the volume knob still works there. That is Apple&rsquo;s lock, not a missing feature here.</p>
+    <p class="am-note">Previews play <b>through the boombox</b>. Full songs via Apple (DRM).</p>
     <p class="am-status" id="amStatus" role="status" aria-live="polite"></p>
     <div class="am-row" role="group" aria-label="Apple Music playback mode">
       <button class="pbtn am-modebtn" type="button" id="amModePreview" aria-pressed="true">30s PREVIEW &middot; THROUGH BOOMBOX</button>
@@ -1278,27 +1329,25 @@
     <div id="amResults"></div>
     <div id="amLibrary"></div>
     <h3 class="am-h">Developer token</h3>
-    <p class="am-note">Apple only lets a web page use Apple Music with a <b>MusicKit developer token</b> — there is no way around it, and this page will not fake one. Paste yours below; it is kept <b>only in this browser on this device</b> (local storage) and sent only to Apple.</p>
+    <p class="am-note">Needs your MusicKit token. Stays on this device.</p>
     <div class="am-row">
       <input type="password" id="amToken" placeholder="Paste MusicKit developer token (eyJ&hellip;)" aria-label="MusicKit developer token" autocomplete="off" autocapitalize="off" spellcheck="false" />
       <button class="pbtn primary" type="button" id="amTokenSave">Save token</button>
       <button class="pbtn danger" type="button" id="amTokenClear">Remove</button>
     </div>
-    <p class="am-note"><b>No token yet?</b> You need an Apple Developer account — here is the whole route, in order:</p>
-    <ol class="am-steps">
-      <li>Join the <a href="https://developer.apple.com/programs/" target="_blank" rel="noopener">Apple Developer Program</a> ($99/year) with your Apple ID. This is the part that costs money; Apple gives no free MusicKit access.</li>
+    <details class="info"><summary>? No token yet — how to get one</summary><ol class="am-steps">
+      <li>Join the <a href="https://developer.apple.com/programs/" target="_blank" rel="noopener">Apple Developer Program</a> ($99/year) with your Apple ID. </li>
       <li>In <a href="https://developer.apple.com/account/resources/identifiers/list" target="_blank" rel="noopener">Certificates, Identifiers &amp; Profiles</a>, create a <b>Media ID</b> identifier and enable <b>MusicKit</b> on it.</li>
       <li>Under <b>Keys</b>, create a key with <b>MusicKit</b> enabled, tied to that Media ID. Download the <b>.p8 private key</b> (Apple lets you download it only once) and note the <b>Key ID</b> and your <b>Team ID</b>.</li>
-      <li>Create the developer token: a JWT signed with that .p8 key (ES256), header <b>kid</b> = Key ID, payload <b>iss</b> = Team ID and <b>exp</b> no more than 6 months out. Apple&rsquo;s <a href="https://developer.apple.com/documentation/applemusicapi/generating-developer-tokens" target="_blank" rel="noopener">Generating Developer Tokens</a> page has the exact recipe and sample code — run it on any computer you trust; never paste your .p8 key into a random website.</li>
-      <li>Paste the finished token above and tap <b>Save token</b>, then <b>Sign in with Apple ID</b>. Search and previews work with the token alone; full songs need your Apple Music subscription on that Apple ID. When the token expires (6 months max), make a fresh one and paste it again.</li>
-    </ol>
-    <p class="am-note">No token and no developer account? Your own MP3/M4A files still play through every boombox with <b>+ LOAD SONGS</b> above — that path needs nothing from Apple.</p>
+      <li>Create the developer token: a JWT signed with that .p8 key (ES256), header <b>kid</b> = Key ID, payload <b>iss</b> = Team ID and <b>exp</b> no more than 6 months out. Recipe: <a href="https://developer.apple.com/documentation/applemusicapi/generating-developer-tokens" target="_blank" rel="noopener">Generating Developer Tokens</a>. Never paste your .p8 into a random site.</li>
+      <li>Paste the finished token above and tap <b>Save token</b>, then <b>Sign in with Apple ID</b>. Token expires in 6 months max — remake and paste again.</li>
+    </ol><p class="am-note">No token? Your own files still play — <b>+ LOAD SONGS</b>.</p></details>
   </section>
       </div></div></div>
     </div>
 <div class="cat" data-cat="about">
       <button class="cat-head" type="button" id="cat-about-head" aria-expanded="false" aria-controls="cat-about-body">
-        <span class="cat-dot" aria-hidden="true"></span><span class="cat-title">About this boombox &amp; references</span>
+        <span class="cat-dot" aria-hidden="true"></span><span class="cat-title">About &amp; references</span>
         <span class="cat-sum" id="sumAbout"></span><span class="cat-chev" aria-hidden="true"></span>
       </button>
       <div class="cat-body" id="cat-about-body" role="region" aria-labelledby="cat-about-head" hidden><div class="cat-inner"><div class="cat-pad">
@@ -1307,23 +1356,21 @@
       <h2 id="detailTitle">Sound enhancement</h2>
       <p><span class="badge" id="detailBadge"></span></p>
       <div id="detailEnh"></div>
-      <h2 style="margin-top:16px">How the sound is made here</h2>
-      <ul id="detailModel"></ul>
-      <h2 style="margin-top:16px">Original design</h2><div id="detailDesign"></div><h2 style="margin-top:16px">Documented controls</h2>
+      <details class="info"><summary>? Sound</summary><ul id="detailModel"></ul></details>
+      <h2 style="margin-top:16px">Original design</h2><div id="detailDesign"></div><h2 style="margin-top:16px">Controls</h2>
       <div id="detailControls"></div>
     </div>
     <div class="panel">
-      <h2>Specifications &amp; sources</h2>
+      <h2>Specs &amp; sources</h2>
       <table class="spec" id="detailSpec"></table>
       <div class="srclinks" id="detailSources"></div>
-      <h2 style="margin-top:16px">Research notes</h2>
-      <p id="detailNotes"></p>
+      <details class="info"><summary>? Notes</summary><p id="detailNotes"></p></details>
       <h2 style="margin-top:16px">References</h2>
       <table class="spec" aria-label="Uploaded reference files">
-        <tr><td>File</td><td><b>update-ix.bin</b> — Poweramp Equalizer settings / preset backup, uploaded 2026-12-26</td></tr>
-        <tr><td>Size</td><td>216,384 bytes as supplied (base64 text), decoding to 162,288 bytes</td></tr>
+        <tr><td>File</td><td><b>update-ix.bin</b> — Headphone FR Simulation pack (Update IX): 423 headphone presets for Poweramp EQ</td></tr>
+        <tr><td>Size</td><td>162,288 bytes decoded</td></tr>
         <tr><td>SHA-256</td><td style="word-break:break-all"><code>21fbf7f81727bd02f524aa86ef51c2231fea43ef87b21cd85269c5630a4081a4</code></td></tr>
-        <tr><td>Status</td><td>Encrypted / obfuscated binary — no readable header or strings, so the Poweramp EQ settings inside can&rsquo;t be read directly yet. Kept as a reference for EQ / DSP comparison alongside the .eel DSPs; the binary itself isn&rsquo;t embedded in this page.</td></tr>
+        <tr><td>Status</td><td>Encrypted container — presets can&rsquo;t be read from it. Import the readable twin <b>update-ix.json</b> in Poweramp EQ presets above.</td></tr>
       </table>
     </div>
   </section>
@@ -1335,8 +1382,8 @@
         <span class="cat-sum" id="sumSettings">headphones &middot; haptics on</span><span class="cat-chev" aria-hidden="true"></span>
       </button>
       <div class="cat-body" id="cat-settings-body" role="region" aria-labelledby="cat-settings-head" hidden><div class="cat-inner"><div class="cat-pad">
-<div class="settings-row"><div><div class="set-label">Graphics quality</div><div class="set-note">Ultra pushes this room as far as the web goes — dynamic soft shadows, procedural grass/wood/asphalt/foliage, sun haze, pollen in the light, filmic grade. It is not a PS5 engine; Auto measures your frame rate and steps down so older phones stay smooth, never a slideshow.<br><span id="gfxRenderer">Renderer: starting…</span></div></div><select id="gfxQuality" aria-label="Graphics quality" style="font:inherit;font-size:15px;color:#eaf4ff;background:rgba(16,26,48,.95);border:1px solid #2b4470;border-radius:10px;padding:12px;min-height:48px"><option value="auto" selected>Auto (recommended)</option><option value="ultra">Ultra</option><option value="high">High</option><option value="balanced">Balanced</option><option value="smooth">Smooth</option></select></div>
-<div class="settings-row"><div><div class="set-label">Knob haptics</div><div class="set-note">Ticks as knobs pass detents and switches latch. Android browsers can vibrate; iPhone Safari cannot, so there the tick is a visual flash instead.</div></div><button type="button" id="hapticsBtn" aria-pressed="true" title="Tactile ticks on knobs and switches where this browser supports vibration; a visual tick-flash everywhere else">HAPTICS ON</button></div>
+<div class="settings-row"><div><div class="set-label">Graphics quality</div><div class="set-note">Auto stays smooth on your phone.<br><span id="gfxRenderer">Renderer: starting…</span></div></div><select id="gfxQuality" aria-label="Graphics quality" style="font:inherit;font-size:15px;color:#eaf4ff;background:rgba(16,26,48,.95);border:1px solid #2b4470;border-radius:10px;padding:12px;min-height:48px"><option value="auto" selected>Auto (recommended)</option><option value="ultra">Ultra</option><option value="high">High</option><option value="balanced">Balanced</option><option value="smooth">Smooth</option></select></div>
+<div class="settings-row"><div><div class="set-label">Knob haptics</div><div class="set-note">Ticks on knobs &amp; switches.</div></div><button type="button" id="hapticsBtn" aria-pressed="true" title="Tactile ticks on knobs and switches where this browser supports vibration; a visual tick-flash everywhere else">HAPTICS ON</button></div>
       <div class="outprofile" role="group" aria-label="Listening through — output device profile">
         <span class="outlabel">LISTENING THROUGH</span>
         <div class="outbtns">
@@ -1350,8 +1397,8 @@
     </div>
     <div class="cat" data-cat="limits">
       <button class="cat-head" type="button" id="cat-limits-head" aria-expanded="false" aria-controls="cat-limits-body">
-        <span class="cat-dot" aria-hidden="true"></span><span class="cat-title">Honest limits &amp; research notes</span>
-        <span class="cat-sum" id="sumLimits">what is modelled, what is not</span><span class="cat-chev" aria-hidden="true"></span>
+        <span class="cat-dot" aria-hidden="true"></span><span class="cat-title">Honest limits</span>
+        <span class="cat-sum" id="sumLimits">modelled vs manual</span><span class="cat-chev" aria-hidden="true"></span>
       </button>
       <div class="cat-body" id="cat-limits-body" role="region" aria-labelledby="cat-limits-head" hidden><div class="cat-inner"><div class="cat-pad">
       <footer id="footer" style="margin-top:4px"></footer>
@@ -1420,13 +1467,14 @@ function updateCatSummaries(){
       var on=0; DSP_DEFS.forEach(function(d){ if(dspOn[d.id]) on++; });
       setCatSum("sumDsp",on===0?"all off":on+" of "+DSP_DEFS.length+" on");
     }
+    if(typeof paSummaryText==="function") setCatSum("sumPoweramp",paSummaryText());
     if(typeof roomState!=="undefined"&&roomState){
       var n=roomState.speakers.filter(function(x){return !x.dying;}).length;
       setCatSum("sumSpeakers",n+" speaker"+(n===1?"":"s")+(roomState.on?"":" \u00b7 plain"));
       setCatSum("sumEnv",roomEnv(roomState.env).name);
     }
     if(typeof viz!=="undefined"&&viz&&typeof VIZ_PRESETS!=="undefined")
-      setCatSum("sumMilkdrop",viz.on?VIZ_PRESETS[viz.preset].name:"off \u00b7 "+VIZ_PRESETS.length+" presets");
+      setCatSum("sumMilkdrop",viz.on?VIZ_PRESETS[viz.preset].name:"off \u00b7 "+VIZ_PRESETS.length+" presets \u00b7 HDR");
     if(typeof trackOrder!=="undefined"&&typeof playlists!=="undefined"){
       var songs=trackOrder.length;
       setCatSum("sumQueue",songs===0?"demo disc":
@@ -2059,27 +2107,22 @@ function computeParams(m,specs,values){
 function modellingNotes(m,specs){
   var notes=[], enh=enhOf(m);
   if(m.model==="Magnavox AZ8440"){
-    notes.push("The Magnavox-badged twin of the Philips AZ8440 — same control-board circuit from the Philips service manual (free copy: philips_az8440_sm_si on Jabse; the manual itself was supplied by the user): DBB calibrated to the printed <b>+8 dB at 100 Hz</b> with its loudness-tap fade, TONE as the 470Ω + 33n treble-cut shunt, SPATIAL as the emitter cross-coupling curve heard through speaker crosstalk.");
-    notes.push("The Philips version was ear-verified by the user; this Magnavox cabinet was not separately tested. The set once searched as Magnavox F911 was identified by the user as the Philips FR911 receiver and is now listed separately.");
+    notes.push("Magnavox twin of the Philips AZ8440 — same manual circuit. DBB <b>+8 dB at 100 Hz</b>.");
+    notes.push("Philips version ear-verified; this cabinet not separately tested.");
   } else if(m.model==="Philips AZ8340 / AZ8440"){
-    notes.push("Built from the supplied 65-page service manual's control-board circuit: DBB calibrated to the printed <b>+8 dB at 100 Hz</b> with its loudness-tap fade, TONE as the 470Ω + 33n treble-cut shunt, SPATIAL as the emitter cross-coupling curve (about +12.8 dB difference gain at high frequencies) heard through speaker crosstalk.");
-    notes.push("The manual does not state pot tapers, tap position or speaker slope beyond 100 Hz–8 kHz (−3 dB); those are modelled and disclosed, not presented as exact.");
+    notes.push("From the supplied 65-page service manual. DBB <b>+8 dB at 100 Hz</b>.");
+    notes.push("Pot tapers / speaker slope: modelled.");
   } else if(m.manual_found){
-    notes.push("A manual was found"+(m.manual_source_url?" (<b>"+esc(hostOf(m.manual_source_url))+"</b>)":"")+
-      " and this set's controls and printed numbers are taken from it. Where the manual prints no dB figure for "+
-      (enh?"<b>"+esc(enh)+"</b>":"the sound controls")+
-      ", the strength here is modelled to be clearly audible and comparable between sets — not a printed spec.");
+    notes.push("Manual found"+(m.manual_source_url?" (<b>"+esc(hostOf(m.manual_source_url))+"</b>)":"")+". No printed dB figure = modelled amount.");
   } else if(enh){
-    notes.push("No manual was found for this set. <b>"+esc(enh)+"</b> is documented"+
-      (m.sound_source_url?" by <b>"+esc(hostOf(m.sound_source_url))+"</b>":" in the sources found")+
-      "; its amount and curve here are modelled from that documented feature, not measured from the hardware.");
+    notes.push("No manual found. <b>"+esc(enh)+"</b> documented; amount modelled.");
   } else {
-    notes.push("No manual and no named sound enhancement were found for this set in the sources searched. It plays through a modelled cabinet response with its documented controls only — nothing has been invented for it.");
+    notes.push("No manual, no named enhancement found. Modelled cabinet only.");
   }
   var eqSpec=specs.filter(function(s){return s.role==="eq";})[0];
   if(eqSpec) notes.push("Equalizer: "+esc(eqSpec.sub)+".");
   notes.push(esc(speakerInfo(m).reason));
-  notes.push("Volume is normalised between sets so you compare sound character, not wattage; a safety limiter only catches digital clipping.");
+  notes.push("Volume matched between sets.");
   return notes;
 }
 /* ================= audio graph ================= */
@@ -2342,9 +2385,10 @@ function ensureCtx(){
   });
   outTrim.connect(dspStageList[0].input);
   var roomIn=buildRoomAudio(limiter);
+  var paIn=(typeof paBuildStage==="function")?paBuildStage(roomIn):roomIn;
   dspStageList.forEach(function(st,i){
     st.input.connect(st.dry);
-    var nxt=(i+1<dspStageList.length)?dspStageList[i+1].input:roomIn;
+    var nxt=(i+1<dspStageList.length)?dspStageList[i+1].input:paIn;
     st.dry.connect(nxt); st.wet.connect(nxt);
   });
   limiter.connect(analyser);analyser.connect(ctx.destination);
@@ -2405,13 +2449,13 @@ function applyParams(p){
 var OUTPUT_PROFILES={
   headphones:{mid:1,side:1,hp:10,bassDb:0,bassFreq:150,lowMidDb:0,lowMidFreq:320,
     trebleDb:0,trebleFreq:7500,trim:1,
-    note:"<b>Reference — no correction.</b> What you hear is the boombox modelling exactly as built. Judge 1:1 sound on headphones; the other profiles only compensate for what a small speaker does to it afterwards."},
+    note:"<b>Reference.</b> No correction."},
   phone:{mid:1,side:0.35,hp:170,bassDb:-6,bassFreq:160,lowMidDb:2.5,lowMidFreq:500,
     trebleDb:-1.5,trebleFreq:7000,trim:0.9,
-    note:"<b>Phone speaker.</b> A phone's built-in speaker is tiny and effectively mono, with no real bass — feeding it sub-bass only makes it distort. This profile sums towards mono, trims the bass it cannot reproduce, and lifts the mids so voices and the Spatial effect stay audible. It cannot give back the bass or stereo width of the original sets — headphones remain the reference."},
+    note:"<b>Phone speaker.</b> Mono-ish, bass trimmed."},
   bose:{mid:1,side:1.5,hp:35,bassDb:-3.5,bassFreq:150,lowMidDb:1.8,lowMidFreq:320,
     trebleDb:2.5,trebleFreq:7500,trim:0.78,
-    note:"<b>Bose SoundLink Color — yes, it changes the sound.</b> That speaker adds its own boosted bass (Bose DSP and passive radiators), recessed lower mids and rolled-off treble, and its two drivers sit only inches apart, so Spatial/stereo width largely collapses before it reaches you. This profile compensates, modelled from the speaker's published character rather than a measured curve: it trims the Bose bass hump so DBB and loudness don't double up, lifts the lower mids and treble gently, drives extra stereo width to offset the narrow driver spacing (mono-compatible — the centre stays put), and leaves headroom so Bluetooth doesn't clip. Headphones are still the reference for judging 1:1."}
+    note:"<b>Bose SoundLink Color.</b> Compensates its boosted bass."}
 };
 function applyOutputProfile(){
   var p=OUTPUT_PROFILES[outputProfile]||OUTPUT_PROFILES.headphones;
@@ -2731,8 +2775,7 @@ function renderDSPPanel(){
       +'<button class="tbtn dsp-onbtn" type="button" data-dsp-on aria-pressed="false" '
       +'aria-label="Turn the '+esc(def.name)+' DSP on or off"></button></div>'
       +'<p class="pe-status" data-dsp-status aria-live="polite"></p>'
-      +'<p class="pe-note">'+esc(def.note)+' Edit any value below — it changes '
-      +'this DSP only, live, whether it is on or off.</p>';
+      +'<p class="pe-note">'+esc(def.note)+'</p>';
     if(def.toggles.length){
       h+='<div class="pe-toggles" role="group" aria-label="'+esc(def.name)+' switches">';
       def.toggles.forEach(function(t){
@@ -2869,7 +2912,7 @@ function syncHapticsBtn(){
 var ROOM_ENVS=[
  {id:"living",name:"Living Room",w:11,d:9.5,h:3.6,listenerZ:2.7,boomZ:-3.1,spkScale:1,
   sky:"linear-gradient(180deg,#3a4353 0%,#232a33 55%,#171b20 100%)",fog:[0.16,0.18,0.21],
-  desc:"<b>Living room.</b> Sofa, rug and soft furnishings soak up the top end; a short, warm room tail and gentle early reflections off the walls. The everyday reference.",
+  desc:"<b>Living room.</b> Sofa, rug and soft furnishings soak up the top end; a short, warm room tail and gentle early reflections off the walls.",
   ac:{decay:0.85,wet:0.16,damp:5200,early:0.10,earlyMs:38,bassDb:1.2,trebleDb:-0.6,trim:1}},
  {id:"bedroom",name:"Bedroom",w:8.5,d:8,h:3.1,listenerZ:2.2,boomZ:-2.6,spkScale:0.92,
   sky:"linear-gradient(180deg,#33304a 0%,#211e33 55%,#14121f 100%)",fog:[0.13,0.12,0.18],
@@ -2881,17 +2924,17 @@ var ROOM_ENVS=[
   ac:{decay:1.15,wet:0.24,damp:7600,early:0.20,earlyMs:46,bassDb:0.6,trebleDb:0.8,trim:0.97}},
  {id:"beach",name:"Beach",w:17,d:15,h:6,listenerZ:3.4,boomZ:-3.6,spkScale:1.05,
   sky:"linear-gradient(180deg,#7fc4e8 0%,#bfe3f2 42%,#f6e3bb 78%,#eed9ae 100%)",fog:[0.78,0.86,0.9],
-  desc:"<b>Beach.</b> Open air: almost no reflections at all, so speakers sound dry and direct and distance eats level fast. Spread them wide.",
+  desc:"<b>Beach.</b> Open air: almost no reflections at all, so speakers sound dry and direct and distance eats level fast.",
   ac:{decay:0.3,wet:0.025,damp:9000,early:0.015,earlyMs:60,bassDb:-0.8,trebleDb:0.4,trim:1.02}},
  {id:"viewpoint",name:"Calle Aventura Viewpoint",short:"Calle Aventura",w:26,d:26,h:9,listenerZ:-0.9,boomZ:-2.7,spkScale:1,
   spkMaxY:3.4,fogRange:[20,110],
   sky:"radial-gradient(ellipse 40% 32% at 94% 34%,rgba(255,190,110,.85),rgba(255,150,80,.3) 42%,transparent 72%),linear-gradient(180deg,#0d1c3e 0%,#24406e 13%,#6d5f8c 22%,#e08a52 30%,#f6c07e 37%,#9a6a4c 50%,#4c3d34 100%)",
   fog:[0.62,0.55,0.58],
-  desc:"<b>Calle Aventura viewpoint.</b> Right after the dead end, the street gives up and Deane Dana Friendship Park takes over: ranch houses behind you, lawn, trails and switchback, picnic tables, playground and Nature Center on the land in front, the harbours and Catalina all the way off to the right. <b>Walk</b> with the joystick (or tap the ground, or WASD), <b>sit on the bench</b>, drag to look around, and take it <b>fullscreen immersive</b>. Open-air acoustics — almost no reflections, just distance and evening air. Modelled from the place, not a photo replica.",
+  desc:"<b>Calle Aventura viewpoint.</b> Right after the dead end, the street gives up and Deane Dana Friendship Park takes over: ranch houses behind you, lawn, trails and switchback, picnic tables, playground and Nature Center on the land in front, the harbours and Catalina all the way off to the right.",
   ac:{decay:0.42,wet:0.035,damp:8600,early:0.02,earlyMs:70,bassDb:-0.6,trebleDb:0.3,trim:1.02}},
  {id:"hall",name:"Concert Hall",w:16,d:15,h:7.5,listenerZ:4.2,boomZ:-4.6,spkScale:1.3,
   sky:"linear-gradient(180deg,#2e2438 0%,#1d1728 55%,#120e1a 100%)",fog:[0.11,0.09,0.15],
-  desc:"<b>Concert hall.</b> A long, smooth three-second tail wraps every note; early reflections arrive late and wide. Big, grand, and forgiving.",
+  desc:"<b>Concert hall.</b> A long, smooth three-second tail wraps every note; early reflections arrive late and wide.",
   ac:{decay:3.1,wet:0.42,damp:6200,early:0.12,earlyMs:95,bassDb:1.0,trebleDb:-0.4,trim:0.94}},
  {id:"car",name:"Car Interior",w:3.6,d:5.2,h:1.9,listenerZ:0.9,boomZ:-1.8,spkScale:0.52,
   sky:"linear-gradient(180deg,#5d7d99 0%,#39536b 55%,#22303d 100%)",fog:[0.2,0.27,0.34],
@@ -2899,7 +2942,7 @@ var ROOM_ENVS=[
   ac:{decay:0.32,wet:0.10,damp:4200,early:0.16,earlyMs:11,bassDb:4.2,trebleDb:-1.2,trim:0.92}},
  {id:"club",name:"Club",w:14,d:12,h:5.2,listenerZ:3.4,boomZ:-4.0,spkScale:1.2,
   sky:"linear-gradient(180deg,#1b1030 0%,#120a24 55%,#0a0616 100%)",fog:[0.07,0.05,0.13],
-  desc:"<b>Club.</b> Dark room, heavy low end, a dense bouncing tail off hard walls. Stack speakers around the floor and feel the room push back.",
+  desc:"<b>Club.</b> Dark room, heavy low end, a dense bouncing tail off hard walls.",
   ac:{decay:1.6,wet:0.30,damp:4800,early:0.16,earlyMs:58,bassDb:3.4,trebleDb:-0.8,trim:0.95}},
  {id:"studio",name:"Neutral Studio",w:10,d:9,h:3.4,listenerZ:2.6,boomZ:-3.0,spkScale:1,
   sky:"linear-gradient(180deg,#2c3138 0%,#1d2126 55%,#121519 100%)",fog:[0.12,0.13,0.15],
@@ -5904,9 +5947,9 @@ function syncRoomUI(){
     hint.className="room-hint"+(roomState.hintSeen?" gone":"");
     var hp=hint.querySelector("p");
     if(hp&&e.id==="viewpoint")
-      hp.innerHTML="<b>The viewpoint:</b> walk with the <b>joystick</b> or tap the ground, <b>sit on the bench</b>, drag to look around — then go <b>immersive</b> fullscreen.";
+      hp.innerHTML="Joystick to walk. <b>Sit on the bench.</b> Drag to look.";
     else if(hp)
-      hp.innerHTML="<b>Try it:</b> press play, tap <b>+ ADD SPEAKER</b>, then drag it around you. Pick a different room below and hear the walls change.";
+      hp.innerHTML="Press play. <b>+ ADD SPEAKER</b>. Drag it.";
   }
   document.querySelectorAll("#roomEnvs .envbtn").forEach(function(b){
     b.setAttribute("aria-pressed",b.getAttribute("data-env")===roomState.env?"true":"false");
@@ -5929,7 +5972,7 @@ function renderSpeakerPanel(){
   var sp=roomSelected();
   if(!sp||sp.dying){
     panel.innerHTML="<h3>No speaker selected</h3><p class=\"spk-pos\">"+
-      "Tap + ADD SPEAKER and one appears in the room, already sounding.</p>";
+      "Tap + ADD SPEAKER.</p>";
     return;
   }
   var mode=speakerChannelGains(sp).mode;
@@ -6584,6 +6627,323 @@ function initRoom(){
   window.addEventListener("resize",roomResize);
 }
 
+
+/* ================= Poweramp EQ presets =================
+   16 classic built-ins + 6 community presets, each its own card,
+   own switch, ALL START OFF, editable bands, reset. Importer for
+   Poweramp preset JSON (incl. update-ix.json headphone packs) and
+   AutoEQ Parametric / FixedBand / Graphic txt. Imported presets
+   and edits persist on this device; switches start off each load.
+   Active presets run in series after the .eel DSPs, before the
+   room + limiter. */
+var PA_BUILTIN=[["Poweramp Bass",-2.97,[[31,5.85,null,2],[62,5.85,null,2],[125,3.0,null,2],[250,0.0,null,2],[500,-1.5,null,2],[1000,-1.5,null,2],[2000,0,null,2],[4000,0,null,2],[8000,0,null,2],[16000,0,null,2]],"built-in","medium","https://pastebin.com/XiKczuq2"],["Poweramp Bass Extreme",-10.17,[[31,13.8,null,2],[62,12.6,null,2],[125,6.3,null,2],[250,0.0,null,2],[500,-1.5,null,2],[1000,-1.5,null,2],[2000,0,null,2],[4000,0,null,2],[8000,0,null,2],[16000,0,null,2]],"built-in","medium","https://pastebin.com/XiKczuq2"],["Poweramp Bass & Treble",-2.97,[[31,5.85,null,2],[62,5.85,null,2],[125,3.0,null,2],[250,0.0,null,2],[500,-1.5,null,2],[1000,-1.5,null,2],[2000,0,null,2],[4000,1.5,null,2],[8000,5.85,null,2],[16000,5.85,null,2]],"built-in","medium","https://pastebin.com/XiKczuq2"],["Poweramp Treble",-2.97,[[31,-3.0,null,2],[62,-3.0,null,2],[125,-3.0,null,2],[250,-3.0,null,2],[500,-1.5,null,2],[1000,-1.5,null,2],[2000,0,null,2],[4000,6.3,null,2],[8000,9.6,null,2],[16000,12.3,null,2]],"built-in","medium","https://pastebin.com/XiKczuq2"],["Poweramp Flat",-2.97,[[31,0,null,2],[62,0,null,2],[125,0,null,2],[250,0,null,2],[500,0,null,2],[1000,0,null,2],[2000,0,null,2],[4000,0,null,2],[8000,0,null,2],[16000,0,null,2]],"built-in","medium","https://pastebin.com/XiKczuq2"],["Poweramp Classical",-2.97,[[31,0,null,2],[62,0,null,2],[125,0,null,2],[250,0,null,2],[500,0,null,2],[1000,0,null,2],[2000,-3.0,null,2],[4000,-3.0,null,2],[8000,-3.0,null,2],[16000,-4.5,null,2]],"built-in","medium","https://pastebin.com/XiKczuq2"],["Poweramp Dance",-2.97,[[31,5.85,null,2],[62,3.15,null,2],[125,2.11,null,2],[250,0,null,2],[500,0,null,2],[1000,-2.67,null,2],[2000,-1.98,null,2],[4000,-2.19,null,2],[8000,-0.6,null,2],[16000,0.1,null,2]],"built-in","medium","https://pastebin.com/XiKczuq2"],["Poweramp Rock",-2.97,[[31,5.85,null,2],[62,3.19,null,2],[125,1.29,null,2],[250,-2.99,null,2],[500,-2.25,null,2],[1000,2.25,null,2],[2000,3.6,null,2],[4000,5.85,null,2],[8000,5.85,null,2],[16000,5.85,null,2]],"built-in","medium","https://pastebin.com/XiKczuq2"],["Poweramp Techno",-2.97,[[31,5.85,null,2],[62,5.85,null,2],[125,0,null,2],[250,-2.85,null,2],[500,-2.15,null,2],[1000,0,null,2],[2000,3.6,null,2],[4000,7.38,null,2],[8000,7.74,null,2],[16000,7.49,null,2]],"built-in","medium","https://pastebin.com/XiKczuq2"],["Poweramp Loud (Speaker)",1.44,[[31,-2.85,null,2],[62,-2.85,null,2],[125,2.54,null,2],[250,3.61,null,2],[500,4.75,null,2],[1000,4.68,null,2],[2000,5.99,null,2],[4000,6.0,null,2],[8000,3.0,null,2],[16000,3.0,null,2]],"built-in","medium","https://pastebin.com/XiKczuq2"],["Poweramp Live",-2.97,[[31,-4.5,null,2],[62,-3.75,null,2],[125,2.25,null,2],[250,2.25,null,2],[500,2.25,null,2],[1000,2.25,null,2],[2000,2.1,null,2],[4000,1.5,null,2],[8000,1.5,null,2],[16000,1.5,null,2]],"built-in","medium","https://pastebin.com/XiKczuq2"],["Poweramp Middle",-2.97,[[31,-4.5,null,2],[62,-4.5,null,2],[125,-1.5,null,2],[250,1.5,null,2],[500,4.5,null,2],[1000,4.5,null,2],[2000,1.5,null,2],[4000,0,null,2],[8000,-4.5,null,2],[16000,-6.0,null,2]],"built-in","medium","https://pastebin.com/XiKczuq2"],["Poweramp Pop",-2.97,[[31,1.5,null,2],[62,4.5,null,2],[125,5.85,null,2],[250,3.0,null,2],[500,1.5,null,2],[1000,0.0,null,2],[2000,0.0,null,2],[4000,0.0,null,2],[8000,1.5,null,2],[16000,3.0,null,2]],"built-in","medium","https://pastebin.com/XiKczuq2"],["Poweramp Soft",-2.97,[[31,5.54,null,2],[62,2.48,null,2],[125,0.88,null,2],[250,-2.64,null,2],[500,-4.96,null,2],[1000,-10.58,null,2],[2000,-12.44,null,2],[4000,-13.34,null,2],[8000,-10.57,null,2],[16000,-6.72,null,2]],"built-in","medium","https://pastebin.com/XiKczuq2"],["Poweramp Soft Bass",-2.97,[[31,3.0,null,2],[62,3.0,null,2],[125,3.0,null,2],[250,0.0,null,2],[500,-3.0,null,2],[1000,-3.0,null,2],[2000,0,null,2],[4000,0,null,2],[8000,0,null,2],[16000,0,null,2]],"built-in","medium","https://pastebin.com/XiKczuq2"],["Poweramp Soft Treble",-2.97,[[31,0.0,null,2],[62,0.0,null,2],[125,-4.5,null,2],[250,-4.5,null,2],[500,-4.5,null,2],[1000,-4.5,null,2],[2000,-3.0,null,2],[4000,0.0,null,2],[8000,4.5,null,2],[16000,4.5,null,2]],"built-in","medium","https://pastebin.com/XiKczuq2"],["Rich Premium (Find X9 Pro speakers)",2.0,[[31,2,null,2],[62,4,null,2],[125,5.5,null,2],[250,1.5,null,2],[500,-2,null,2],[1000,0,null,2],[2000,-3.5,null,2],[4000,-1,null,2],[8000,2,null,2],[16000,4,null,2]],"community","exact","https://communityin.oppo.com/thread/2053229009369563141"],["Froilan (JBL-mimic, Brudo speaker)",-3.0,[[31,1.5,null,2],[62,3.5,null,2],[125,2.5,null,2],[250,-1.5,null,2],[500,-2,null,2],[1000,0,null,2],[2000,1.5,null,2],[4000,2.5,null,2],[8000,3,null,2],[16000,2,null,2]],"community","medium","https://www.facebook.com/groups/755021156493839/permalink/1536725928323354/"],["IEM-to-over-ear simulation offset",0,[[31,5,null,2],[62,2.5,null,2],[125,1.0,null,2],[250,0.5,null,2],[500,0,null,2],[1000,0,null,2],[2000,0,null,2],[4000,0.5,null,2],[8000,0.5,null,2],[16000,0,null,2]],"community","exact","https://xdaforums.com/t/headphone-fr-simulation-in-poweramp-parametric-eq-settings-wavelet.4366433/"],["Over-ear-to-IEM simulation offset (Wavelet)",0,[[62.5,2.5,null,2],[125,1.0,null,2],[250,-0.2,null,2],[500,-0.3,null,2],[1000,0.2,null,2],[2000,1.5,null,2],[4000,1.0,null,2],[8000,3.0,null,2],[16000,-6.0,null,2]],"community","exact","https://forum.powerampapp.com/topic/22585-headphone-fr-simulation-in-poweramp-parametric-eq-settings-wavelet/"],["YA-AmigaMOD v1.0",0,[[28,-2.5,0.7,2],[50,-1.5,0.8,2],[120,1.8,1.0,2],[250,2.5,1.0,2],[400,1.2,1.0,2],[700,-1.5,0.9,2],[1000,-1.8,0.8,2],[1600,1.2,0.9,2],[2800,-3.0,1.0,2],[5000,-2.0,1.0,2],[7500,-1.5,0.9,2],[12000,-2.0,0.8,5]],"community","exact","https://forum.powerampapp.com/profile/146667-md-younus-ali-akondo/content/?type=forums_topic_post"],["Golf Variant MK7.5 road-noise (summary)",-12.0,[[31,0.5,null,2],[62,-2.4,null,2],[125,-1.4,null,2],[250,-3.0,null,2],[500,1.5,null,2],[1000,2.9,null,2],[2000,2.6,null,2],[4000,2.4,null,2],[8000,1.0,null,2],[16000,1.0,null,2]],"community","medium","https://forum.powerampapp.com/topic/31543-%F0%9F%9A%97%F0%9F%92%A8-from-muddy-to-studio-quality-how-i-tamed-road-noise-in-my-golf-variant-mk75/"]];
+var paPresets=[], paOn={}, paEdits={}, paImported=[], paExpanded=null, paNodes=null, paLive={}, paFadeTok=0;
+function paClamp(v,lo,hi){ v=parseFloat(v); if(!isFinite(v)) return 0; return Math.max(lo,Math.min(hi,v)); }
+function paSanitizePreset(raw,kind){
+  if(!raw||typeof raw!=="object") return null;
+  var name=String(raw.name||"Imported preset").slice(0,120);
+  var bands=[];
+  (raw.bands||[]).slice(0,64).forEach(function(b){
+    if(!b) return;
+    var f=paClamp(b.f!==undefined?b.f:b.frequency,10,20000);
+    var g=paClamp(b.g!==undefined?b.g:b.gain,-24,24);
+    var q=b.q===null||b.q===undefined?null:paClamp(b.q,0.1,20);
+    var t=(b.t!==undefined?b.t:b.type)|0;
+    if((t===0||t===1)&&g===0) return; /* silent tone knobs */
+    bands.push({f:f,g:g,q:q,t:t});
+  });
+  if(!bands.length) return null;
+  var safeId=(typeof raw.id==="string"&&/^pa-[a-z0-9-]{1,40}$/.test(raw.id))
+    ?raw.id:("pa-"+Math.random().toString(36).slice(2,10));
+  var safeSrc=(typeof raw.src==="string"&&/^https?:\/\//i.test(raw.src))?raw.src:"";
+  return {id:safeId,name:name,
+    preamp:paClamp(raw.preamp,-24,24),bands:bands,kind:kind||raw.kind||"imported",
+    conf:String(raw.conf||"").slice(0,40),src:safeSrc};
+}
+PA_BUILTIN.forEach(function(r,i){
+  paPresets.push(paSanitizePreset({id:"pa-b"+i,name:r[0],preamp:r[1],
+    bands:r[2].map(function(b){return {f:b[0],g:b[1],q:b[2],t:b[3]};}),
+    kind:r[3],conf:(r[3]==="community"&&r[4]==="medium"?"approx.":r[4]),src:r[5]},r[3]));
+});
+function paAll(){ return paPresets.concat(paImported); }
+function paById(id){ var a=paAll(); for(var i=0;i<a.length;i++) if(a[i].id===id) return a[i]; return null; }
+function paEff(p){
+  var e=paEdits[p.id]; if(!e) return p;
+  return {id:p.id,name:p.name,kind:p.kind,conf:p.conf,src:p.src,
+    preamp:(e.preamp!==undefined?e.preamp:p.preamp),
+    bands:p.bands.map(function(b,i){ return {f:b.f,q:b.q,t:b.t,
+      g:(e.gains&&e.gains[i]!==undefined?e.gains[i]:b.g)}; })};
+}
+function paSave(){
+  try{ window.localStorage.setItem("bbt-poweramp-v1",
+    JSON.stringify({edits:paEdits,imported:paImported})); }catch(e){}
+}
+function paLoad(){
+  try{
+    var raw=window.localStorage.getItem("bbt-poweramp-v1"); if(!raw) return;
+    var d=JSON.parse(raw);
+    if(d.edits&&typeof d.edits==="object") paEdits=d.edits;
+    if(Array.isArray(d.imported))
+      paImported=d.imported.slice(0,2000).map(function(r){return paSanitizePreset(r,"imported");})
+        .filter(function(x){return !!x;});
+  }catch(e){}
+}
+function paSummaryText(){
+  var on=0; paAll().forEach(function(p){ if(paOn[p.id]) on++; });
+  return on?on+" on · "+paAll().length+" presets":"all off · "+paAll().length+" presets";
+}
+/* ---- audio ---- */
+function paBuildStage(dest){
+  var input=ctx.createGain(), fade=ctx.createGain(), output=ctx.createGain();
+  input.connect(fade); fade.connect(output); output.connect(dest);
+  paNodes={input:input,fade:fade,output:output};
+  paRebuild(true);
+  return input;
+}
+function paBandType(t){ return (t===0||t===4)?"lowshelf":((t===1||t===5)?"highshelf":"peaking"); }
+function paRebuildNow(){
+  if(!paNodes||!ctx) return;
+  try{ paNodes.input.disconnect(); }catch(e){}
+  paLive={};
+  var prev=paNodes.input, any=false;
+  paAll().forEach(function(p){
+    if(!paOn[p.id]) return;
+    any=true;
+    var eff=paEff(p), live={bands:[]};
+    var pre=ctx.createGain(); pre.gain.value=Math.pow(10,eff.preamp/20);
+    prev.connect(pre); prev=pre; live.pre=pre;
+    eff.bands.forEach(function(b){
+      var f=ctx.createBiquadFilter();
+      f.type=paBandType(b.t);
+      f.frequency.value=Math.min(b.f,ctx.sampleRate*0.45);
+      f.Q.value=(b.q&&b.q>0)?b.q:(b.t===2?1.2:0.7);
+      f.gain.value=b.g;
+      prev.connect(f); prev=f; live.bands.push(f);
+    });
+    paLive[p.id]=live;
+  });
+  prev.connect(paNodes.fade);
+}
+function paRebuild(instant){
+  if(!paNodes||!ctx) return;
+  if(instant){ paRebuildNow(); return; }
+  var tok=++paFadeTok, t=ctx.currentTime;
+  paNodes.fade.gain.cancelScheduledValues(t);
+  paNodes.fade.gain.setTargetAtTime(0,t,0.012);
+  setTimeout(function(){
+    if(tok!==paFadeTok) return;
+    paRebuildNow();
+    paNodes.fade.gain.setTargetAtTime(1,ctx.currentTime,0.012);
+  },45);
+}
+function paLiveEdit(p){
+  var live=paLive[p.id]; if(!live||!ctx) return;
+  var eff=paEff(p), t=ctx.currentTime;
+  live.pre.gain.setTargetAtTime(Math.pow(10,eff.preamp/20),t,0.02);
+  eff.bands.forEach(function(b,i){
+    if(live.bands[i]) live.bands[i].gain.setTargetAtTime(b.g,t,0.02);
+  });
+}
+/* ---- import parsers ---- */
+function paParseJSON(text){
+  var d=JSON.parse(text);
+  var arr=Array.isArray(d)?d:(Array.isArray(d.presets)?d.presets:[d]);
+  return arr.map(function(r){ return paSanitizePreset(r,"imported"); })
+    .filter(function(x){ return !!x; });
+}
+function paParseAutoEQ(text,name){
+  var pre=0,m=text.match(/Preamp:\s*(-?[\d.]+)\s*dB/i);
+  if(m) pre=parseFloat(m[1]);
+  var g=text.match(/GraphicEQ:\s*([^\n\r]+)/i);
+  if(g){
+    var pts=[];
+    g[1].split(";").forEach(function(part){
+      var kv=part.trim().split(/\s+/);
+      if(kv.length>=2&&isFinite(parseFloat(kv[0])))
+        pts.push([parseFloat(kv[0]),parseFloat(kv[1])]);
+    });
+    if(pts.length<2) return [];
+    pts.sort(function(a,b){return a[0]-b[0];});
+    var bands=[];
+    for(var i=0;i<31;i++){
+      var f=25*Math.pow(640,i/30), gain=pts[pts.length-1][1];
+      for(var j=0;j<pts.length;j++){
+        if(f<=pts[j][0]){
+          if(j===0) gain=pts[0][1];
+          else{
+            var a=pts[j-1],b=pts[j],
+                fr=(Math.log(f)-Math.log(a[0]))/(Math.log(b[0])-Math.log(a[0]));
+            gain=a[1]+(b[1]-a[1])*fr;
+          }
+          break;
+        }
+      }
+      bands.push({f:Math.round(f),g:Math.round(gain*10)/10,q:2.2,t:2});
+    }
+    var gp=paSanitizePreset({name:name||"AutoEQ Graphic",preamp:pre,bands:bands},"imported");
+    return gp?[gp]:[];
+  }
+  var bands=[],re=/Filter\s*\d+:\s*ON\s+(PK|LS|HS|LSC|HSC)\s+Fc\s+([\d.]+)\s*Hz\s+Gain\s+(-?[\d.]+)\s*dB\s+Q\s+([\d.]+)/gi;
+  while((m=re.exec(text))!==null){
+    var code=m[1].toUpperCase();
+    bands.push({f:parseFloat(m[2]),g:parseFloat(m[3]),q:parseFloat(m[4]),
+      t:(code==="LS"||code==="LSC")?4:((code==="HS"||code==="HSC")?5:2)});
+  }
+  if(!bands.length) return [];
+  var p=paSanitizePreset({name:name||"AutoEQ preset",preamp:pre,bands:bands},"imported");
+  return p?[p]:[];
+}
+function paParseAny(text,name){
+  var t=String(text||"").trim();
+  if(!t) return [];
+  if(t.charAt(0)==="["||t.charAt(0)==="{"){
+    try{ var j=paParseJSON(t); if(j.length) return j; }catch(e){}
+  }
+  return paParseAutoEQ(t,name);
+}
+function paImport(list,statusEl){
+  if(!list.length){
+    if(statusEl) statusEl.textContent="Couldn't read that — Poweramp JSON or AutoEQ txt.";
+    return 0;
+  }
+  list.forEach(function(p){
+    var ex=null;
+    paImported.forEach(function(x){ if(x.name===p.name) ex=x; });
+    if(ex){ p.id=ex.id; paImported[paImported.indexOf(ex)]=p; }
+    else paImported.push(p);
+  });
+  paSave(); paRender();
+  if(statusEl) statusEl.textContent="Imported "+list.length+" preset"+
+    (list.length===1?"":"s")+" — "+paImported.length+" imported total. All start OFF.";
+  return list.length;
+}
+/* ---- UI ---- */
+function paFmtF(f){ return f>=1000?(Math.round(f/100)/10)+"k":Math.round(f)+""; }
+function paFmtDb(v){ return (v>0?"+":"")+(Math.round(v*10)/10)+" dB"; }
+function paRender(){
+  var box=$("paCards"); if(!box) return;
+  var q=(($("paSearch")||{}).value||"").toLowerCase();
+  var all=paAll().filter(function(p){
+    return !q||p.name.toLowerCase().indexOf(q)>=0||p.kind.indexOf(q)>=0;
+  });
+  var show=all.slice(0,40), h="";
+  show.forEach(function(p){
+    var eff=paEff(p), on=!!paOn[p.id], edited=!!paEdits[p.id];
+    h+='<div class="dsp-card pa-card'+(on?" on":"")+'" data-pa-card="'+esc(p.id)+'">'
+      +'<div class="dsp-card-head"><div><div class="dsp-name">'+esc(p.name)+'</div>'
+      +'<span class="dsp-tag">'+esc(p.kind)+(p.conf?" · "+esc(p.conf):"")
+      +(edited?" · edited":"")+' · '+p.bands.length+' bands</span></div>'
+      +'<button class="tbtn dsp-onbtn" type="button" data-pa-on="'+esc(p.id)+'" aria-pressed="'+on+'">'
+      +(on?"ON":"OFF")+'</button></div>'
+      +'<div class="pa-actions"><button class="tbtn" type="button" data-pa-edit="'+esc(p.id)+'">'
+      +(paExpanded===p.id?"CLOSE":"EDIT BANDS")+'</button>'
+      +(p.src?'<a class="pa-src" href="'+esc(p.src)+'" target="_blank" rel="noopener noreferrer">source</a>':"")
+      +(p.kind==="imported"?'<button class="tbtn" type="button" data-pa-del="'+esc(p.id)+'">REMOVE</button>':"")
+      +'</div>';
+    if(paExpanded===p.id){
+      h+='<div class="pe-group"><div class="pe-grid">'
+        +'<div class="pe-ctl"><label><span>Preamp</span><span class="pe-val" data-pa-val="pre">'
+        +paFmtDb(eff.preamp)+'</span></label>'
+        +'<input type="range" data-pa-pre="'+esc(p.id)+'" min="-18" max="18" step="0.1" value="'+eff.preamp
+        +'" aria-label="'+esc(p.name)+' preamp dB" /></div>';
+      eff.bands.forEach(function(b,i){
+        h+='<div class="pe-ctl"><label><span>'+paFmtF(b.f)+' Hz'
+          +(b.t===4||b.t===0?" shelf":(b.t===5||b.t===1?" shelf":""))
+          +'</span><span class="pe-val" data-pa-val="'+i+'">'+paFmtDb(b.g)+'</span></label>'
+          +'<input type="range" data-pa-band="'+esc(p.id)+'" data-pa-i="'+i
+          +'" min="-18" max="18" step="0.1" value="'+b.g
+          +'" aria-label="'+esc(p.name)+' '+paFmtF(b.f)+' hertz dB" /></div>';
+      });
+      h+='</div></div><button class="tbtn dsp-reset" type="button" data-pa-reset="'+esc(p.id)
+        +'">RESET TO PRESET VALUES</button>';
+    }
+    h+='</div>';
+  });
+  if(all.length>show.length)
+    h+='<p class="pe-note">Showing '+show.length+' of '+all.length+' — search to narrow.</p>';
+  if(!all.length) h='<p class="pe-note">No presets match.</p>';
+  box.innerHTML=h;
+  var sum=$("sumPoweramp"); if(sum) sum.textContent=paSummaryText();
+}
+function paInit(){
+  paLoad();
+  var box=$("paCards"); if(!box) return;
+  paRender();
+  $("paSearch").addEventListener("input",paRender);
+  box.addEventListener("click",function(ev){
+    var b=ev.target.closest?ev.target.closest("button"):null; if(!b) return;
+    var id;
+    if(b.hasAttribute("data-pa-on")){
+      id=b.getAttribute("data-pa-on");
+      if(typeof haptic==="function") haptic("toggle",b);
+      if(typeof unlockAudio==="function") unlockAudio();
+      paOn[id]=!paOn[id];
+      if(ctx&&!paNodes) ensureCtx();
+      paRebuild(false); paRender(); updateCatSummaries();
+    }else if(b.hasAttribute("data-pa-edit")){
+      id=b.getAttribute("data-pa-edit");
+      paExpanded=(paExpanded===id?null:id); paRender();
+    }else if(b.hasAttribute("data-pa-reset")){
+      id=b.getAttribute("data-pa-reset");
+      delete paEdits[id]; paSave();
+      var p=paById(id); if(p) paLiveEdit(p);
+      paRender();
+    }else if(b.hasAttribute("data-pa-del")){
+      id=b.getAttribute("data-pa-del");
+      paImported=paImported.filter(function(x){return x.id!==id;});
+      delete paOn[id]; delete paEdits[id];
+      if(paExpanded===id) paExpanded=null;
+      paSave(); paRebuild(false); paRender(); updateCatSummaries();
+    }
+  });
+  box.addEventListener("input",function(ev){
+    var el=ev.target, id, p;
+    if(el.hasAttribute("data-pa-pre")){
+      id=el.getAttribute("data-pa-pre"); p=paById(id); if(!p) return;
+      paEdits[id]=paEdits[id]||{}; paEdits[id].preamp=parseFloat(el.value);
+    }else if(el.hasAttribute("data-pa-band")){
+      id=el.getAttribute("data-pa-band"); p=paById(id); if(!p) return;
+      paEdits[id]=paEdits[id]||{}; paEdits[id].gains=paEdits[id].gains||{};
+      paEdits[id].gains[el.getAttribute("data-pa-i")]=parseFloat(el.value);
+    }else return;
+    var card=el.closest("[data-pa-card]");
+    var key=el.hasAttribute("data-pa-pre")?"pre":el.getAttribute("data-pa-i");
+    var val=card?card.querySelector('[data-pa-val="'+key+'"]'):null;
+    if(val) val.textContent=paFmtDb(parseFloat(el.value));
+    paLiveEdit(p); paSave();
+  });
+  var status=$("paStatus");
+  $("paImportBtn").addEventListener("click",function(){
+    var t=$("paPaste").value;
+    if(paImport(paParseAny(t,"Pasted preset"),status)) $("paPaste").value="";
+  });
+  function readFiles(files){
+    Array.prototype.forEach.call(files,function(file){
+      var r=new FileReader();
+      r.onload=function(){
+        var name=file.name.replace(/\.(json|txt)$/i,"");
+        paImport(paParseAny(String(r.result||""),name),status);
+      };
+      r.readAsText(file);
+    });
+  }
+  $("paFile").addEventListener("change",function(){
+    if(this.files&&this.files.length) readFiles(this.files);
+    this.value="";
+  });
+  var drop=$("paDrop");
+  ["dragenter","dragover"].forEach(function(evn){
+    drop.addEventListener(evn,function(ev){ ev.preventDefault(); drop.classList.add("pa-over"); });
+  });
+  ["dragleave","drop"].forEach(function(evn){
+    drop.addEventListener(evn,function(ev){ ev.preventDefault(); drop.classList.remove("pa-over"); });
+  });
+  drop.addEventListener("drop",function(ev){
+    if(ev.dataTransfer&&ev.dataTransfer.files.length) readFiles(ev.dataTransfer.files);
+  });
+}
+paInit();
+
 /* ================= MilkDrop-style visualizer =================
    A real preset-driven feedback renderer in the MilkDrop tradition:
    the previous frame is warped (zoom / rotate / sinusoidal warp),
@@ -6617,10 +6977,32 @@ var VIZ_PRESETS=[
  {name:"Starfield Pulse",zoom:0.955,rot:0.0018,warp:0.003,freq:10,decay:0.962,mode:"ring",
   c1:[0.25,0.55,1.0],c2:[0.85,0.97,1.0],bg:[0.004,0.012,0.045]},
  {name:"Ultraviolet Sea",zoom:0.982,rot:-0.0034,warp:0.016,freq:7,decay:0.96,mode:"circle",
-  c1:[0.5,0.25,1.0],c2:[0.1,0.9,0.95],bg:[0.015,0.008,0.06]}
+  c1:[0.5,0.25,1.0],c2:[0.1,0.9,0.95],bg:[0.015,0.008,0.06]},
+ /* 3.40-inspired set: hdr = wave HDR gain, bloom, buf = shader-buffer
+    pass (1 kaleidoscope, 2 mirror, 3 echo, 4 ripple) */
+ {name:"HDR Kaleido Bloom",zoom:0.978,rot:0.0024,warp:0.014,freq:8,decay:0.962,mode:"circle",
+  c1:[0.1,0.5,1.4],c2:[0.2,1.3,1.1],bg:[0.006,0.014,0.05],hdr:1.7,bloom:0.85,buf:1},
+ {name:"Mirror Reactor HDR",zoom:1.014,rot:-0.0038,warp:0.01,freq:11,decay:0.95,mode:"ring",
+  c1:[0.0,1.1,1.3],c2:[0.7,0.5,1.5],bg:[0.004,0.02,0.055],hdr:1.6,bloom:0.7,buf:2},
+ {name:"Echo Chamber",zoom:0.988,rot:0.0014,warp:0.008,freq:5,decay:0.97,mode:"wave",
+  c1:[0.15,0.7,1.5],c2:[0.9,1.2,1.4],bg:[0.008,0.016,0.06],hdr:1.45,bloom:0.6,buf:3},
+ {name:"Ripple Glass",zoom:0.984,rot:-0.002,warp:0.012,freq:9,decay:0.958,mode:"spiral",
+  c1:[0.05,0.9,1.2],c2:[0.45,0.35,1.5],bg:[0.006,0.012,0.055],hdr:1.55,bloom:0.75,buf:4},
+ {name:"Beat Cathedral",zoom:0.972,rot:0.0048,warp:0.018,freq:7,decay:0.96,mode:"ring",
+  c1:[0.35,0.25,1.5],c2:[0.1,1.25,1.0],bg:[0.012,0.008,0.06],hdr:1.8,bloom:0.95,buf:1},
+ {name:"Solar Wind HDR",zoom:1.022,rot:0.003,warp:0.022,freq:6,decay:0.948,mode:"wave",
+  c1:[0.2,0.6,1.5],c2:[0.15,1.4,0.9],bg:[0.01,0.02,0.06],hdr:1.65,bloom:0.8,buf:3},
+ {name:"Quad Mirror Sea",zoom:0.99,rot:-0.0016,warp:0.007,freq:4,decay:0.974,mode:"circle",
+  c1:[0.05,0.65,1.35],c2:[0.6,1.1,1.45],bg:[0.006,0.018,0.065],hdr:1.5,bloom:0.65,buf:2},
+ {name:"Pulse Nebula",zoom:0.964,rot:0.0056,warp:0.016,freq:10,decay:0.955,mode:"spiral",
+  c1:[0.55,0.3,1.5],c2:[0.1,1.0,1.3],bg:[0.014,0.008,0.06],hdr:1.75,bloom:0.9,buf:4}
 ];
+var VIZ_BUF_DEFAULT=[0,1,0,2,3,0,4,1,0,3,2,4];
 var viz={on:false,preset:0,auto:false,quality:0.55,gl:null,lastSwitch:0,mix:0,
   tex:[null,null],fbo:[null,null],cur:0,w:0,h:0,progWarp:null,progWave:null,progBlit:null,
+  progBuf:null,bufTex:null,bufFbo:null,texType:0,hdrTargets:false,
+  brightness:1.35,bpm:0,beatPulse:0,lastBeat:0,lastOnset:0,lastEnergy:0,avgFlux:0,
+  intervals:[],pendingAuto:0,prevPreset:null,transStart:0,lastFrame:0,
   buf:null,quad:null,failed:false};
 function vizShader(gl,type,src){
   var s=gl.createShader(type); gl.shaderSource(s,src); gl.compileShader(s);
@@ -6653,7 +7035,7 @@ function vizInit(){
     "r*=uZoom;vec2 p=vec2(cos(a),sin(a))*r;"+
     "p.x+=sin(p.y*uFreq+uTime*0.7)*uWarp*(0.4+uBass);"+
     "p.y+=cos(p.x*uFreq-uTime*0.6)*uWarp*(0.4+uBass);"+
-    "p.x/=uAspect.x;vec3 col=texture2D(uTex,p+0.5).rgb*uDecay;col=col/(1.0+col*0.42);"+
+    "p.x/=uAspect.x;vec3 col=texture2D(uTex,p+0.5).rgb*uDecay;col=col/(1.0+col*0.16);"+
     "col+=uBg*0.035;"+
     "float vig=smoothstep(0.95,0.25,length(vUv-0.5));"+
     "gl_FragColor=vec4(col*(0.75+0.35*vig),1.0);}");
@@ -6662,16 +7044,49 @@ function vizInit(){
     "void main(){vC=aC;gl_Position=vec4(aP,0.0,1.0);gl_PointSize=3.0;}",
     "precision mediump float;varying vec3 vC;uniform float uAlpha;"+
     "void main(){gl_FragColor=vec4(vC,uAlpha);}");
+  /* shader-buffer pass (3.40 style): kaleidoscope / mirror / echo / ripple */
+  viz.progBuf=vizProgram(gl,quadVs,
+    "precision mediump float;varying vec2 vUv;uniform sampler2D uTex;"+
+    "uniform float uMode;uniform float uTime;uniform float uBass;uniform vec2 uAspect;"+
+    "vec3 samp(vec2 uv){return texture2D(uTex,clamp(uv,0.001,0.999)).rgb;}"+
+    "void main(){vec2 uv=vUv;vec3 col;"+
+    "if(uMode>0.5&&uMode<1.5){vec2 p=vUv-0.5;p.x*=uAspect.x;"+
+    "float r=length(p);float a=atan(p.y,p.x);float seg=1.0471976;"+
+    "a=abs(mod(a,seg*2.0)-seg);vec2 q=vec2(cos(a),sin(a))*r;q.x/=uAspect.x;col=samp(q+0.5);}"+
+    "else if(uMode>1.5&&uMode<2.5){vec2 p=abs(vUv-0.5)*2.0;col=samp(p*0.5+0.25);}"+
+    "else if(uMode>2.5&&uMode<3.5){vec2 p=vUv-0.5;col=samp(vUv)"+
+    "+0.5*samp(p*0.78+0.5)+0.32*samp(p*0.58+0.5);}"+
+    "else if(uMode>3.5){vec2 p=vUv-0.5;float r=length(p)+0.0001;"+
+    "uv=vUv+(p/r)*sin(r*42.0-uTime*3.2)*0.0045*(0.4+uBass);col=samp(uv);}"+
+    "else col=samp(uv);"+
+    "gl_FragColor=vec4(col,1.0);}");
+  /* HDR blit: chromatic edge, bloom, ACES tone mapping, exposure */
   viz.progBlit=vizProgram(gl,quadVs,
     "precision mediump float;varying vec2 vUv;uniform sampler2D uTex;"+
-    "uniform float uBass;"+
+    "uniform float uBass;uniform float uExposure;uniform float uBloom;"+
+    "vec3 bright(vec3 c){return max(c-0.62,0.0);}"+
     "void main(){vec2 d=vec2(0.0016+uBass*0.002,0.0);"+
-    "float r=texture2D(uTex,vUv+d).r;"+
-    "float g=texture2D(uTex,vUv).g;"+
-    "float b=texture2D(uTex,vUv-d).b;"+
-    "gl_FragColor=vec4(vec3(r,g,b)*1.02,1.0);}");
-  if(!viz.progWarp||!viz.progWave||!viz.progBlit){ viz.failed=true; return false; }
+    "vec3 col=vec3(texture2D(uTex,vUv+d).r,texture2D(uTex,vUv).g,texture2D(uTex,vUv-d).b);"+
+    "vec3 bl=vec3(0.0);float rad=0.006;"+
+    "bl+=bright(texture2D(uTex,vUv+vec2(rad,0.0)).rgb);"+
+    "bl+=bright(texture2D(uTex,vUv-vec2(rad,0.0)).rgb);"+
+    "bl+=bright(texture2D(uTex,vUv+vec2(0.0,rad)).rgb);"+
+    "bl+=bright(texture2D(uTex,vUv-vec2(0.0,rad)).rgb);"+
+    "bl+=bright(texture2D(uTex,vUv+vec2(rad,rad)*1.7).rgb);"+
+    "bl+=bright(texture2D(uTex,vUv-vec2(rad,rad)*1.7).rgb);"+
+    "bl+=bright(texture2D(uTex,vUv+vec2(rad,-rad)*1.7).rgb);"+
+    "bl+=bright(texture2D(uTex,vUv+vec2(-rad,rad)*1.7).rgb);"+
+    "col+=bl*0.125*uBloom;col*=uExposure;"+
+    "col=clamp((col*(2.51*col+0.03))/(col*(2.43*col+0.59)+0.14),0.0,1.0);"+
+    "gl_FragColor=vec4(col,1.0);}");
+  if(!viz.progWarp||!viz.progWave||!viz.progBlit||!viz.progBuf){ viz.failed=true; return false; }
   viz.gl=gl;
+  viz.texType=gl.UNSIGNED_BYTE;
+  try{
+    var hf=gl.getExtension("OES_texture_half_float"),
+        hfl=gl.getExtension("OES_texture_half_float_linear");
+    if(hf&&hfl){ viz.texType=hf.HALF_FLOAT_OES; viz.hdrTargets=true; }
+  }catch(e){}
   viz.quad=gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER,viz.quad);
   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
@@ -6686,10 +7101,16 @@ function vizMakeTarget(gl,w,h){
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,viz.texType||gl.UNSIGNED_BYTE,null);
   var fbo=gl.createFramebuffer();
   gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);
   gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);
+  if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE&&
+     viz.texType!==gl.UNSIGNED_BYTE){
+    viz.texType=gl.UNSIGNED_BYTE; viz.hdrTargets=false;
+    gl.deleteTexture(tex); gl.deleteFramebuffer(fbo);
+    return vizMakeTarget(gl,w,h);
+  }
   gl.clearColor(0.004,0.012,0.045,1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);
   return {tex:tex,fbo:fbo};
@@ -6706,6 +7127,8 @@ function vizResize(force){
     if(viz.tex[i]){ gl.deleteTexture(viz.tex[i]); gl.deleteFramebuffer(viz.fbo[i]); }
     var t=vizMakeTarget(gl,w,h); viz.tex[i]=t.tex; viz.fbo[i]=t.fbo;
   }
+  if(viz.bufTex){ gl.deleteTexture(viz.bufTex); gl.deleteFramebuffer(viz.bufFbo); }
+  var bt=vizMakeTarget(gl,w,h); viz.bufTex=bt.tex; viz.bufFbo=bt.fbo;
 }
 function vizAudio(){
   var out={wave:null,freq:null,bass:0,mid:0,treble:0,level:0};
@@ -6728,10 +7151,11 @@ function vizAudio(){
 }
 function vizWaveVerts(preset,audio,time){
   var verts=[],N=180,i,t,x,y,c;
+  var hdrGain=preset.hdr||1.3;
   function col(f){
-    return [preset.c1[0]+(preset.c2[0]-preset.c1[0])*f,
-            preset.c1[1]+(preset.c2[1]-preset.c1[1])*f,
-            preset.c1[2]+(preset.c2[2]-preset.c1[2])*f];
+    return [(preset.c1[0]+(preset.c2[0]-preset.c1[0])*f)*hdrGain,
+            (preset.c1[1]+(preset.c2[1]-preset.c1[1])*f)*hdrGain,
+            (preset.c1[2]+(preset.c2[2]-preset.c1[2])*f)*hdrGain];
   }
   function waveAt(f){
     if(audio.wave){
@@ -6774,14 +7198,81 @@ function vizWaveVerts(preset,audio,time){
   }
   return {data:new Float32Array(verts),mode:"strip"};
 }
+function vizBeatFlash(){
+  var el=$("vizBpm"); if(!el) return;
+  el.classList.add("beat");
+  setTimeout(function(){ el.classList.remove("beat"); },130);
+}
+function vizBeat(audio,time){
+  var dt=viz.lastFrame?Math.min(100,time-viz.lastFrame):16;
+  viz.lastFrame=time;
+  viz.beatPulse*=Math.exp(-dt/150);
+  if(audio.level>0.04){
+    var energy=audio.bass*1.25+audio.mid*0.45;
+    var flux=Math.max(0,energy-viz.lastEnergy);
+    viz.lastEnergy=energy;
+    var onset=flux>Math.max(0.04,viz.avgFlux*2.4)&&time-viz.lastOnset>250;
+    viz.avgFlux=viz.avgFlux*0.92+flux*0.08;
+    if(onset){
+      if(viz.lastOnset){
+        var iv=time-viz.lastOnset;
+        if(iv>300&&iv<1600){
+          viz.intervals.push(iv);
+          if(viz.intervals.length>12) viz.intervals.shift();
+          var sorted=viz.intervals.slice().sort(function(a,b){return a-b;});
+          var med=sorted[Math.floor(sorted.length/2)], bpm=60000/med;
+          while(bpm<70) bpm*=2;
+          while(bpm>180) bpm/=2;
+          viz.bpm=Math.round(bpm);
+          var bt=$("vizBpmText");
+          if(bt) bt.textContent=viz.bpm+" BPM";
+        }
+      }
+      viz.lastOnset=time; viz.lastBeat=time; viz.beatPulse=1;
+      vizBeatFlash();
+      if(viz.pendingAuto){ viz.pendingAuto=0; vizSetPreset(viz.preset+1,true); }
+      return;
+    }
+  }else viz.lastEnergy*=0.9;
+  /* predicted beat keeps the pulse (and auto-switch) on grid */
+  if(viz.bpm&&viz.lastBeat){
+    var beatMs=60000/viz.bpm;
+    if(time-viz.lastBeat>=beatMs){
+      viz.lastBeat=(time-viz.lastBeat>beatMs*2)?time:viz.lastBeat+beatMs;
+      viz.beatPulse=Math.max(viz.beatPulse,0.72);
+      vizBeatFlash();
+      if(viz.pendingAuto){ viz.pendingAuto=0; vizSetPreset(viz.preset+1,true); }
+    }
+  }
+}
+function vizEffPreset(time){
+  var cur=VIZ_PRESETS[viz.preset];
+  if(!viz.prevPreset||time-viz.transStart>1500) return cur;
+  var f=(time-viz.transStart)/1500;
+  f=f*f*(3-2*f); /* smoothstep crossfade of every parameter */
+  var a=viz.prevPreset,out={name:cur.name,mode:cur.mode,buf:cur.buf};
+  ["zoom","rot","warp","freq","decay","hdr","bloom"].forEach(function(k){
+    var av=(a[k]!==undefined?a[k]:(k==="hdr"?1.3:(k==="bloom"?0.55:0))),
+        bv=(cur[k]!==undefined?cur[k]:(k==="hdr"?1.3:(k==="bloom"?0.55:0)));
+    out[k]=av+(bv-av)*f;
+  });
+  ["c1","c2","bg"].forEach(function(k){
+    out[k]=[0,1,2].map(function(i){ return a[k][i]+(cur[k][i]-a[k][i])*f; });
+  });
+  return out;
+}
 function vizFrame(time){
   requestAnimationFrame(vizFrame);
   if(!viz.on||!viz.gl||document.hidden) return;
-  if(viz.auto&&time-viz.lastSwitch>12000){
-    viz.lastSwitch=time; vizSetPreset(viz.preset+1,true);
+  if(viz.auto&&!viz.pendingAuto&&time-viz.lastSwitch>12000)
+    viz.pendingAuto=time; /* switch lands on the next beat */
+  if(viz.pendingAuto&&time-viz.pendingAuto>2600){
+    viz.pendingAuto=0; vizSetPreset(viz.preset+1,true);
   }
   vizResize(false);
-  var gl=viz.gl,preset=VIZ_PRESETS[viz.preset],audio=vizAudio();
+  var gl=viz.gl,audio=vizAudio();
+  vizBeat(audio,time);
+  var preset=vizEffPreset(time);
   var src=viz.cur,dst=1-viz.cur;
   /* warp previous frame into dst */
   gl.bindFramebuffer(gl.FRAMEBUFFER,viz.fbo[dst]);
@@ -6795,7 +7286,7 @@ function vizFrame(time){
   gl.bindTexture(gl.TEXTURE_2D,viz.tex[src]);
   gl.uniform1i(gl.getUniformLocation(viz.progWarp,"uTex"),0);
   gl.uniform1f(gl.getUniformLocation(viz.progWarp,"uZoom"),
-    preset.zoom-audio.bass*0.006);
+    preset.zoom-audio.bass*0.006-viz.beatPulse*0.009);
   gl.uniform1f(gl.getUniformLocation(viz.progWarp,"uRot"),
     preset.rot*(1+audio.mid*1.6));
   gl.uniform1f(gl.getUniformLocation(viz.progWarp,"uWarp"),preset.warp);
@@ -6826,21 +7317,46 @@ function vizFrame(time){
   gl.uniform1f(uA,0.68);
   gl.drawArrays(wave.mode==="lines"?gl.POINTS:gl.POINTS,0,wave.data.length/5);
   gl.disable(gl.BLEND);
-  /* blit to screen */
+  /* shader-buffer pass: dst -> buf */
+  gl.bindFramebuffer(gl.FRAMEBUFFER,viz.bufFbo);
+  gl.viewport(0,0,viz.w,viz.h);
+  gl.useProgram(viz.progBuf);
+  gl.bindBuffer(gl.ARRAY_BUFFER,viz.quad);
+  var fP=gl.getAttribLocation(viz.progBuf,"aP");
+  gl.enableVertexAttribArray(fP); gl.vertexAttribPointer(fP,2,gl.FLOAT,false,0,0);
+  gl.bindTexture(gl.TEXTURE_2D,viz.tex[dst]);
+  gl.uniform1i(gl.getUniformLocation(viz.progBuf,"uTex"),0);
+  var bufMode=(preset.buf!==undefined?preset.buf:
+    (VIZ_BUF_DEFAULT[viz.preset]||0));
+  gl.uniform1f(gl.getUniformLocation(viz.progBuf,"uMode"),bufMode);
+  gl.uniform1f(gl.getUniformLocation(viz.progBuf,"uTime"),time*0.001);
+  gl.uniform1f(gl.getUniformLocation(viz.progBuf,"uBass"),audio.bass);
+  gl.uniform2f(gl.getUniformLocation(viz.progBuf,"uAspect"),viz.w/Math.max(viz.h,1),1);
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  /* HDR blit to screen: bloom + tone mapping */
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);
   gl.viewport(0,0,viz.w,viz.h);
   gl.useProgram(viz.progBlit);
   gl.bindBuffer(gl.ARRAY_BUFFER,viz.quad);
   var bP=gl.getAttribLocation(viz.progBlit,"aP");
   gl.enableVertexAttribArray(bP); gl.vertexAttribPointer(bP,2,gl.FLOAT,false,0,0);
-  gl.bindTexture(gl.TEXTURE_2D,viz.tex[dst]);
+  gl.bindTexture(gl.TEXTURE_2D,viz.bufTex);
   gl.uniform1i(gl.getUniformLocation(viz.progBlit,"uTex"),0);
   gl.uniform1f(gl.getUniformLocation(viz.progBlit,"uBass"),audio.bass);
+  gl.uniform1f(gl.getUniformLocation(viz.progBlit,"uExposure"),
+    viz.brightness*(1+viz.beatPulse*0.1));
+  gl.uniform1f(gl.getUniformLocation(viz.progBlit,"uBloom"),
+    preset.bloom!==undefined?preset.bloom:0.55);
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
   viz.cur=dst;
 }
 function vizSetPreset(i,quiet){
-  viz.preset=((i%VIZ_PRESETS.length)+VIZ_PRESETS.length)%VIZ_PRESETS.length;
+  var next=((i%VIZ_PRESETS.length)+VIZ_PRESETS.length)%VIZ_PRESETS.length;
+  if(viz.on&&next!==viz.preset){
+    viz.prevPreset=vizEffPreset(performance.now?performance.now():Date.now());
+    viz.transStart=performance.now?performance.now():Date.now();
+  }
+  viz.preset=next;
   viz.lastSwitch=performance.now?performance.now():Date.now();
   var el=$("vizPresetName");
   if(el) el.textContent=VIZ_PRESETS[viz.preset].name+" · "+
@@ -6854,7 +7370,7 @@ function vizSetOn(on){
   if(on){
     ensureCtx(); resumeCtx();
     if(!vizInit()){
-      roomStatus("This browser could not start the visualizer — music and the 3D room are unaffected.");
+      roomStatus("Visualizer couldn't start here — music unaffected.");
       return;
     }
   }
@@ -6869,8 +7385,7 @@ function vizSetOn(on){
   if(btn){ btn.setAttribute("aria-pressed",on?"true":"false");
     btn.textContent=on?"MILKDROP ON":"MILKDROP OFF"; }
   if(on){ vizResize(true); vizSetPreset(viz.preset,true);
-    roomStatus("MilkDrop on — "+VIZ_PRESETS[viz.preset].name+
-      ". The room itself becomes the visualization, with you still sitting in it. Drag to orbit inside it; preset controls are on the room, fullscreen in the MilkDrop category.");
+    roomStatus("MilkDrop on — "+VIZ_PRESETS[viz.preset].name+". The room becomes the visualization.");
     if(stage){
       var r=stage.getBoundingClientRect();
       if(r.bottom<80||r.top>window.innerHeight-120)
@@ -6895,6 +7410,10 @@ function initViz(){
     this.setAttribute("aria-pressed",viz.auto?"true":"false");
     this.textContent=viz.auto?"AUTO-CYCLE ON":"AUTO-CYCLE";
     if(viz.auto&&!viz.on) vizSetOn(true);
+  });
+  var bright=$("vizBright");
+  if(bright) bright.addEventListener("input",function(){
+    viz.brightness=parseFloat(this.value)||1.35;
   });
   $("vizQuality").addEventListener("change",function(){
     viz.quality=parseFloat(this.value)||0.55;
@@ -7960,14 +8479,12 @@ function renderDetail(){
   var m=current, enh=enhOf(m);
   $("detailTitle").textContent=m.model;
   var badge=$("detailBadge"); badge.className="badge "+m._badge.cls; badge.textContent=m._badge.text;
-  $("detailEnh").innerHTML="<p>"+(enh?"<b>"+esc(enh)+"</b> — ":"No named sound enhancement was found for this set. ")+
-    esc(m.brand)+", "+esc(m._decade.toLowerCase())+(m.sound_type?", "+esc(m.sound_type.toLowerCase())+" sound type":"")+
-    ". Switch sets while the music plays to compare it against the others.</p>";
+  $("detailEnh").innerHTML="<p>"+(enh?"<b>"+esc(enh)+"</b>":"No named enhancement documented.")+"</p>";
   $("detailModel").innerHTML=modellingNotes(m,currentSpecs).map(function(n){return "<li>"+n+"</li>";}).join("");
   $("detailControls").innerHTML=(m.controls&&m.controls.length)
     ? "<ul>"+m.controls.map(function(c){return "<li>"+esc(c)+"</li>";}).join("")+"</ul>"+
-      "<p>Playback sound controls are on the panel above; tuning, recording, mic and remote items stay listed here.</p>"
-    : "<p>No controls are documented in the sources found for this set, so the panel gives you volume"+(enh?" and the documented enhancement":"")+" only.</p>";
+""
+    : "<p>No controls documented.</p>";
   var rows=[];
   rows.push(["Brand",m.brand]);
   rows.push(["Decade",m._decade]);
@@ -8538,11 +9055,11 @@ function renderGrid(){
 (function init(){
   var manualCount=MODELS.filter(function(m){return m.manual_found;}).length;
   $("stats").innerHTML=
-    '<span class="stat"><b>'+MODELS.length+'</b> sets listed, 1970s–2000s</span>'+
-    '<span class="stat"><b>'+manualCount+'</b> manuals found (incl. your Philips)</span>'+
-    '<span class="stat"><b>'+(MODELS.length-manualCount)+'</b> manuals not found — badged honestly</span>'+
+    '<span class="stat"><b>'+MODELS.length+'</b> sets</span>'+
+    '<span class="stat"><b>'+manualCount+'</b> manuals found</span>'+
+    '<span class="stat"><b>'+(MODELS.length-manualCount)+'</b> modelled</span>'+
     '<span class="stat">Music player: queue, playlists, shuffle, repeat, hold FF/REW</span>'+
-    '<span class="stat"><b>3D room</b> · unlimited movable speakers · 9 environments</span>';
+    '<span class="stat"><b>3D room</b> · unlimited speakers</span>';
   var featuredNames=["Philips AZ8340 / AZ8440","Magnavox AZ8440","Philips FR911","JVC RC-838","JVC RV-NB1","Sharp GF-767","Aiwa CS-880"];
   var featuredBox=$("featured");
   featuredNames.forEach(function(name){
@@ -8557,22 +9074,10 @@ function renderGrid(){
   chipRow("typeFilters",["All","Spatial/3D","Bass/Subwoofer","Acoustic/Resonance","EQ/Shaping"],"type");
   chipRow("manualFilters",["All","Manual found","Manual not found"],"manual");
   $("search").addEventListener("input",function(){ filterState.search=this.value; renderGrid(); });
-  $("footer").innerHTML="<b>Honest limits.</b> This collection began as a 100-model research shortlist, deduplicated to "+
-    MODELS.length+" listed sets — including regional-name variants of the same set kept under both names (for example Sanyo PH-WCD950 / MCD-950), "+
-    "so people can find the name they remember. It is not "+MODELS.length+" individually verified DSP models, and not every set is surround-capable: "+
-    "some have documented EQ, loudness or speaker-design features rather than a spatial processor. "+
-    manualCount+" manuals were found in free sources (including the supplied Philips service manual); "+
-    (MODELS.length-manualCount)+" were not — several exist behind captcha/JS-gated manual sites and could not be downloaded, "+
-    "which the research notes on each set record. Where a manual prints no dB figure for an enhancement, the amount you hear is modelled and the set says so. "+
-    "MP3s must be in the Files app. Apple Music works through the Apple Music category with your own MusicKit developer token: 30-second previews play through the boombox sound, full songs play clean through Apple because DRM keeps them out of Web Audio — volume knob only there. "+
-    "Manual hunt, 2026-12-22: free service manuals were found and read for the JVC RC-828, Sharp GF-800 and Panasonic RX-DT690 (archive.org), the Sharp GF-767H/E (Elektrotanya), and located for the Panasonic RX-DT680 and Sony CFS-1000L; the JVC RV-NB1 Kaboom and Magnavox AZ8440 were added from their operating/platform manuals. "+
-    "Searched with no free service manual found this time: JVC RC-M70 (instruction book only, service manual login-gated), Sharp GF-999/GF-909, Aiwa CA-W2, Hitachi CX-W800 (paid only), Panasonic RX-DT9, Sony CFS-99, National Panasonic RQ-4370 and RX-5080, Sony ZS-7, A&D TA-W57W — those badges stay as they were. "+
-    "Spatial hunt, 2026-12-22 — the set remembered as 'Magnavox F911 / FR911C Philips' is the Philips FR911 receiver (no FR911C variant could be documented, so none was invented). "+
-    "Added from the full Philips/Magnavox/sub-brand sweep: Philips FR911, Magnavox AZ8140, Philips D8254, D8854 (Aristona/Schneider TR 8845 noted in its entry), D8614, Magnavox D8443 Power Player, Magnavox D1530, Magnavox FW392C and FW650C, Philips D8210, D8514, D8418 (Radiola 8419 noted in its entry), Philips 584 and 508, Philips D8088 Le Cube, Magnavox D8300, Philips AW7112, Hornyphon TR-6841, Philips AZ1202, FW530C and FW-C380; the Philips D8007 Roller stereo-width control was corrected from its operating manual. "+
-    "Found but not added, with reasons: Philips D8101 Spatial Stereo (name/year only, no verified photo, controls or manual); Magnavox FW20/37 (only source contradictory, no manual); Philips D8201 and D8110 Spatial Stereo (photos/names only, controls not documented well enough); Philips D8082 Le Cube cooler variant and D8137/D8138/D8139 Swing Stereo (documented, held for a later pass rather than guessed); Philips D6606 Moving Sound walkman (no speaker or EQ to model); modern Philips FWM/FWT Incredible Surround systems and Incredible Surround TVs (dozens of later models outside this era collection). "+
-    "Sound quality was upgraded from documentation only — no recording required: circuit-style biquad tone/DBB/loudness with volume-tap fade, cabinet/driver modelling from documented specs, anti-phase Spatial cross-coupling, log pot tapers, and gentle near-maximum amplifier saturation scaled by documented power. A recording of a real unit could refine a set further, but it is not required and modelled values are never presented as measured. "+
-    "The 3D listening room sits after the boombox and DSP chain: every added speaker is a real spatial-audio source (no cap on adding them; a slower phone may eventually stutter with dozens sounding at once), environments are modelled acoustics rather than measured rooms, and plain listening bypasses the room at unity gain. "+
-    "The user's .eel/.eel2 files are six separate DSPs (Point Echo, Point Echo Optimized, Enhanced Audio Effects, Full Audio Settings, Ambiophonics Enhanced Audio, UpStereo Effects), never merged into one preset: each runs only its own file's settings, has its own ON/OFF switch and editable values starting at the exact file preset, and all six off returns each boombox to exactly its previous sound. The files held settings only, no DSP code, so each value is mapped to Web Audio processing as described on its card.";
+  $("footer").innerHTML="<b>Honest limits.</b> Badge says it: manual 1:1, modelled, or manual not found. "+
+    manualCount+" of "+MODELS.length+" manuals found. Modelled amounts are never presented as measured. "+
+    "Apple full songs play via Apple (DRM); previews through the boombox. "+
+    "Your .eel DSPs stay six separate units, all off until you switch them on.";
   var philips=MODELS.filter(function(m){return m.model==="Philips AZ8340 / AZ8440";})[0];
   renderGrid();
   selectModel(philips?philips._i:0,false);
