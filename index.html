@@ -690,6 +690,19 @@
   .pa-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
   .pa-actions .tbtn{padding:11px 14px;font-size:12.5px}
   .pa-src{color:#7fe7ff;font-size:12.5px}
+  .aq-lib{border:1px solid #2b4470;border-radius:14px;padding:14px;margin-top:12px;
+    background:rgba(7,12,24,.55)}
+  .aq-head{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between}
+  .aq-head b{color:#eaf4ff;font-size:15px}
+  .aq-head span{color:#7fe7ff;font-size:12.5px;font-weight:700}
+  .aq-lib .search{margin-top:10px}
+  .aq-row{display:flex;gap:10px;align-items:center;justify-content:space-between;
+    padding:9px 2px;border-bottom:1px solid rgba(43,68,112,.55)}
+  .aq-row:last-child{border-bottom:0}
+  .aq-name{color:#eaf4ff;font-size:14px;font-weight:600;min-width:0;overflow-wrap:anywhere}
+  .aq-src{color:#7e93b5;font-size:12px;margin-top:2px}
+  .aq-row .tbtn{flex:0 0 auto;padding:10px 14px;font-size:12.5px}
+  .aq-row .tbtn[disabled]{opacity:.55}
   .viz-bpm{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:#7fe7ff;
     border:1px solid #2b4470;border-radius:999px;padding:9px 13px;white-space:nowrap}
   .viz-bpm .beat-dot{display:inline-block;width:9px;height:9px;border-radius:50%;
@@ -1162,12 +1175,19 @@
 <div class="cat" data-cat="poweramp">
       <button class="cat-head" type="button" id="cat-poweramp-head" aria-expanded="false" aria-controls="cat-poweramp-body">
         <span class="cat-dot" aria-hidden="true"></span><span class="cat-title">Poweramp EQ presets</span>
-        <span class="cat-sum" id="sumPoweramp">all off &middot; 22 presets</span><span class="cat-chev" aria-hidden="true"></span>
+        <span class="cat-sum" id="sumPoweramp">all off &middot; 22 + 17,698 AutoEQ</span><span class="cat-chev" aria-hidden="true"></span>
       </button>
       <div class="cat-body" id="cat-poweramp-body" role="region" aria-labelledby="cat-poweramp-head" hidden><div class="cat-inner"><div class="cat-pad">
 <section class="eeldsp" aria-label="Poweramp EQ presets">
       <div class="pe-head"><span class="pe-badge2">EACH ITS OWN DSP &middot; ALL START OFF</span></div>
-      <p class="pe-note">16 built-ins + 6 community (2 approx.). Own switch, editable bands. Built-ins: medium confidence (&plusmn;15 dB scale).</p>
+      <p class="pe-note">16 built-ins + 6 community (2 approx.), plus the full AutoEQ headphone library below. Own switch, editable bands, all start OFF.</p>
+      <div class="aq-lib" id="aqLib">
+        <div class="aq-head"><b>AutoEQ headphone / IEM library</b><span id="aqCount">17,698 presets</span></div>
+        <label class="search"><span aria-hidden="true">&#128269;</span><input type="search" id="aqSearch" placeholder="Search brand or model — e.g. Sennheiser HD 600" aria-label="Search AutoEQ headphone presets" /></label>
+        <p class="pe-note" id="aqStatus" role="status" aria-live="polite">Search to browse the library. LOAD adds a preset card below — it starts OFF, bands editable.</p>
+        <div id="aqResults"></div>
+        <p class="pe-note">Preset data: <a class="pa-src" href="https://github.com/jaakkopasanen/AutoEq" target="_blank" rel="noopener noreferrer">AutoEq</a> by Jaakko Pasanen (MIT License); measurements by oratory1990, crinacle, Rtings &amp; others.</p>
+      </div>
       <div class="pa-tools">
         <label class="search"><span aria-hidden="true">&#128269;</span><input type="search" id="paSearch" placeholder="Search presets" aria-label="Search Poweramp presets" /></label>
       </div>
@@ -6931,8 +6951,12 @@ function initRoom(){
 
 
 /* ================= Poweramp EQ presets =================
-   16 classic built-ins + 6 community presets, each its own card,
-   own switch, ALL START OFF, editable bands, reset. Importer for
+   16 classic built-ins + 6 community presets + the full AutoEQ
+   headphone/IEM library (17,698 parametric presets, data:
+   AutoEq by Jaakko Pasanen, MIT License, lazy-loaded from
+   assets/autoeq-db.js, searchable, capped results). Each loaded
+   preset is its own card, own switch, ALL START OFF, editable
+   bands, reset. Importer for
    Poweramp preset JSON (incl. update-ix.json headphone packs) and
    AutoEQ Parametric / FixedBand / Graphic txt. Imported presets
    and edits persist on this device; switches start off each load.
@@ -6986,13 +7010,16 @@ function paLoad(){
     var d=JSON.parse(raw);
     if(d.edits&&typeof d.edits==="object") paEdits=d.edits;
     if(Array.isArray(d.imported))
-      paImported=d.imported.slice(0,2000).map(function(r){return paSanitizePreset(r,"imported");})
+      paImported=d.imported.slice(0,2000).map(function(r){
+        return paSanitizePreset(r,(r&&r.kind==="autoeq")?"autoeq":"imported");})
         .filter(function(x){return !!x;});
   }catch(e){}
 }
+var AQ_TOTAL=17698;
 function paSummaryText(){
   var on=0; paAll().forEach(function(p){ if(paOn[p.id]) on++; });
-  return on?on+" on · "+paAll().length+" presets":"all off · "+paAll().length+" presets";
+  var total="22 + "+AQ_TOTAL.toLocaleString("en-US")+" AutoEQ";
+  return on?on+" on · "+total:"all off · "+total;
 }
 /* ---- audio ---- */
 function paBuildStage(dest){
@@ -7125,7 +7152,9 @@ function paFmtDb(v){ return (v>0?"+":"")+(Math.round(v*10)/10)+" dB"; }
 function paRender(){
   var box=$("paCards"); if(!box) return;
   var q=(($("paSearch")||{}).value||"").toLowerCase();
-  var all=paAll().filter(function(p){
+  /* loaded/imported first (newest first), then the 22 built-in/community */
+  var ordered=paImported.slice().reverse().concat(paPresets);
+  var all=ordered.filter(function(p){
     return !q||p.name.toLowerCase().indexOf(q)>=0||p.kind.indexOf(q)>=0;
   });
   var show=all.slice(0,40), h="";
@@ -7140,7 +7169,7 @@ function paRender(){
       +'<div class="pa-actions"><button class="tbtn" type="button" data-pa-edit="'+esc(p.id)+'">'
       +(paExpanded===p.id?"CLOSE":"EDIT BANDS")+'</button>'
       +(p.src?'<a class="pa-src" href="'+esc(p.src)+'" target="_blank" rel="noopener noreferrer">source</a>':"")
-      +(p.kind==="imported"?'<button class="tbtn" type="button" data-pa-del="'+esc(p.id)+'">REMOVE</button>':"")
+      +((p.kind==="imported"||p.kind==="autoeq")?'<button class="tbtn" type="button" data-pa-del="'+esc(p.id)+'">REMOVE</button>':"")
       +'</div>';
     if(paExpanded===p.id){
       h+='<div class="pe-group"><div class="pe-grid">'
@@ -7167,11 +7196,123 @@ function paRender(){
   box.innerHTML=h;
   var sum=$("sumPoweramp"); if(sum) sum.textContent=paSummaryText();
 }
+/* ---- AutoEQ library (lazy: assets/autoeq-db.js loads on first use) ---- */
+var aqState={loading:false,loaded:false,rows:null,sources:null,timer:0};
+function aqEnsure(){
+  if(aqState.loaded||aqState.loading) return;
+  aqState.loading=true;
+  var st=$("aqStatus"); if(st) st.textContent="Loading the AutoEQ library…";
+  var s=document.createElement("script");
+  s.src="assets/autoeq-db.js";
+  s.onload=function(){
+    aqState.loading=false;
+    if(!window.AQ_DB||!window.AQ_DB.rows){ aqFail(); return; }
+    aqState.sources=window.AQ_DB.sources||[];
+    aqState.rows=[];
+    window.AQ_DB.rows.forEach(function(r){
+      var src=aqState.sources[r[1]]||"";
+      aqState.rows.push({name:r[0],src:src,pre:r[2],bands:r[3],fmt:"Parametric",
+        hay:(r[0]+" "+src+" parametric").toLowerCase()});
+      aqState.rows.push({name:r[0],src:src,pre:r[4],bands:r[5],fmt:"Fixed band",
+        hay:(r[0]+" "+src+" fixed band").toLowerCase()});
+    });
+    aqState.loaded=true;
+    var c=$("aqCount");
+    if(c) c.textContent=aqState.rows.length.toLocaleString("en-US")+" presets";
+    aqRender();
+  };
+  s.onerror=function(){ aqState.loading=false; aqFail(); };
+  document.head.appendChild(s);
+}
+function aqFail(){
+  var st=$("aqStatus");
+  if(st) st.textContent="Library file didn't load — check your connection, then tap search to retry.";
+}
+function aqRender(){
+  var box=$("aqResults"), st=$("aqStatus"); if(!box) return;
+  if(!aqState.loaded){ box.innerHTML=""; return; }
+  var q=(($("aqSearch")||{}).value||"").trim().toLowerCase();
+  if(!q){
+    box.innerHTML="";
+    if(st) st.textContent=aqState.rows.length.toLocaleString("en-US")+
+      " presets ready — type a brand or model. LOAD adds a card below, starting OFF.";
+    return;
+  }
+  var toks=q.split(/\s+/), hits=[];
+  for(var i=0;i<aqState.rows.length;i++){
+    var r=aqState.rows[i], ok=true;
+    for(var j=0;j<toks.length;j++)
+      if(r.hay.indexOf(toks[j])<0){ ok=false; break; }
+    if(ok){ hits.push(i); if(hits.length>=400) break; }
+  }
+  var show=hits.slice(0,40), h="";
+  show.forEach(function(idx){
+    var r=aqState.rows[idx], loaded=!!paById("pa-aq"+idx);
+    h+='<div class="aq-row"><div><div class="aq-name">'+esc(r.name)+'</div>'
+      +'<div class="aq-src">'+esc(r.fmt)+' · '+esc(r.src)+'</div></div>'
+      +'<button class="tbtn" type="button" data-aq-load="'+idx+'"'
+      +(loaded?" disabled":"")+'>'+(loaded?"LOADED":"LOAD")+'</button></div>';
+  });
+  box.innerHTML=h||'<p class="pe-note">No headphones match that.</p>';
+  if(st) st.textContent=hits.length>=400
+    ?"400+ matches — keep typing to narrow. Showing first 40."
+    :hits.length+" match"+(hits.length===1?"":"es")+
+      (hits.length>show.length?" — showing first "+show.length+".":".");
+}
+function aqLoadPreset(idx){
+  if(!aqState.loaded) return;
+  var r=aqState.rows[idx]; if(!r) return;
+  var id="pa-aq"+idx;
+  if(paById(id)){ aqRender(); return; }
+  var bands;
+  if(r.bands.indexOf(";")>=0){
+    bands=r.bands.split(";").map(function(b){
+      var p=b.split(",");
+      return {f:parseFloat(p[0]),g:parseFloat(p[1]),q:parseFloat(p[2]),
+        t:p[3]==="L"?4:(p[3]==="H"?5:2)};
+    });
+  }else{ /* fixed-band: gains only, standard 10 bands Q 1.41 */
+    var ff=[31,62,125,250,500,1000,2000,4000,8000,16000];
+    bands=r.bands.split(",").map(function(g,i){
+      return {f:ff[i]||1000,g:parseFloat(g),q:1.41,t:2};
+    });
+  }
+  var preset=paSanitizePreset({id:id,name:r.name+" ("+r.fmt+")",
+    preamp:parseFloat(r.pre),
+    bands:bands,kind:"autoeq",conf:r.src,
+    src:"https://github.com/jaakkopasanen/AutoEq"},"autoeq");
+  if(!preset) return;
+  paImported.push(preset);
+  paOn[id]=false; /* starts OFF like every other DSP card */
+  paSave(); paRender(); aqRender(); updateCatSummaries();
+  var st=$("aqStatus");
+  if(st) st.textContent="Loaded "+r.name+" — card below, OFF. Tap ON to hear it.";
+  var card=document.querySelector('[data-pa-card="'+id+'"]');
+  if(card&&card.scrollIntoView) card.scrollIntoView({behavior:"smooth",block:"center"});
+}
 function paInit(){
   paLoad();
   var box=$("paCards"); if(!box) return;
   paRender();
   $("paSearch").addEventListener("input",paRender);
+  var aqHead=$("cat-poweramp-head");
+  if(aqHead) aqHead.addEventListener("click",aqEnsure);
+  var aqSearch=$("aqSearch");
+  if(aqSearch){
+    aqSearch.addEventListener("focus",aqEnsure);
+    aqSearch.addEventListener("input",function(){
+      aqEnsure();
+      clearTimeout(aqState.timer);
+      aqState.timer=setTimeout(aqRender,120);
+    });
+  }
+  var aqBox=$("aqResults");
+  if(aqBox) aqBox.addEventListener("click",function(ev){
+    var b=ev.target.closest?ev.target.closest("[data-aq-load]"):null;
+    if(!b||b.disabled) return;
+    if(typeof haptic==="function") haptic("toggle",b);
+    aqLoadPreset(parseInt(b.getAttribute("data-aq-load"),10));
+  });
   box.addEventListener("click",function(ev){
     var b=ev.target.closest?ev.target.closest("button"):null; if(!b) return;
     var id;
