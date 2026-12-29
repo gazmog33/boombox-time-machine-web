@@ -297,6 +297,14 @@
   .receiver-mid{display:flex;flex-direction:column;gap:10px;min-width:0}
   .receiver-keys{display:flex;flex-wrap:wrap;gap:6px}
   .receiver-keys span{font-size:9px;font-weight:800;letter-spacing:.1em;padding:5px 7px;border:1px solid rgba(255,255,255,.35);border-radius:4px;color:var(--panel-ink)}
+  .az-keys{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+  .az-keys b{font-size:9px;letter-spacing:.14em;color:var(--panel-ink);opacity:.75;width:100%}
+  .az-keys button{appearance:none;cursor:pointer;font:inherit;font-size:9px;font-weight:800;letter-spacing:.08em;padding:8px 9px;min-height:36px;border:1px solid rgba(255,255,255,.4);border-radius:5px;background:linear-gradient(180deg,#45484c,#1d1e20);color:#f2f3f4;box-shadow:0 3px 0 rgba(0,0,0,.5)}
+  .az-keys button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.5)}
+  .audit-row{padding:9px 0;border-bottom:1px solid var(--line);font-size:13px;line-height:1.55;color:var(--muted)}
+  .audit-row b{color:var(--ink)} .audit-row:last-child{border-bottom:0}
+  .circuit-list{margin:8px 0;padding-left:18px;font-size:13px;line-height:1.6;color:var(--muted)}
+  .circuit-list b{color:var(--ink)}
   .lcd-blue{background:#0a1a33;color:#7fd0ff;border-radius:6px;padding:10px 12px;font-family:ui-monospace,monospace;font-size:20px;letter-spacing:.14em;text-align:center}
   .portable-front{display:grid;grid-template-columns:1fr;gap:12px}
   .portable-grille{min-height:150px;border-radius:12px;background:linear-gradient(180deg,color-mix(in srgb,var(--grille) 88%,#fff),var(--grille));border:1px solid rgba(0,0,0,.6);position:relative;display:flex;align-items:center;justify-content:center}
@@ -1193,6 +1201,8 @@
       <details class="info"><summary>? Sound</summary><ul id="detailModel"></ul></details>
       <h2 style="margin-top:16px">Original design</h2><div id="detailDesign"></div><h2 style="margin-top:16px">Controls</h2>
       <div id="detailControls"></div>
+      <h2 style="margin-top:16px">Circuit extraction</h2><div id="detailCircuit"></div>
+      <details class="info" id="auditAll"><summary>Circuit audit — all 66 sets</summary><div id="auditAllBody"></div></details>
     </div>
     <div class="panel">
       <h2>Specs &amp; sources</h2>
@@ -2127,7 +2137,12 @@ function ensureCtx(){
   if(ctx) return ctx;
   var AC=window.AudioContext||window.webkitAudioContext;
   if(!AC) return null;
-  try{ ctx=new AC(); }catch(e){ ctx=null; return null; }
+  /* latencyHint playback = larger render buffer: fewer underruns /
+     garbled stutter on older iOS + Bluetooth speakers, at the cost
+     of a little control latency. Fall back if unsupported. */
+  try{ ctx=new AC({latencyHint:"playback"}); }catch(e){
+    try{ ctx=new AC(); }catch(e2){ ctx=null; return null; }
+  }
   var input=ctx.createGain(); input.gain.value=1;
   /* mid/side spatial stage */
   var splitter=ctx.createChannelSplitter(2), merger=ctx.createChannelMerger(2);
@@ -2304,9 +2319,9 @@ var OUTPUT_PROFILES={
   phone:{mid:1,side:0.35,hp:170,bassDb:-6,bassFreq:160,lowMidDb:2.5,lowMidFreq:500,
     trebleDb:-1.5,trebleFreq:7000,trim:0.9,
     note:"<b>Phone speaker.</b> Mono-ish, bass trimmed."},
-  bose:{mid:1,side:1.5,hp:35,bassDb:-3.5,bassFreq:150,lowMidDb:1.8,lowMidFreq:320,
+  bose:{mid:1,side:1.1,hp:35,bassDb:-3.5,bassFreq:150,lowMidDb:1.8,lowMidFreq:320,
     trebleDb:2.5,trebleFreq:7500,trim:0.78,
-    note:"<b>Bose SoundLink Color.</b> Compensates its boosted bass."}
+    note:"<b>Bose SoundLink Color.</b> Compensates its boosted bass; side kept near unity because one mono-ish speaker sums L+R and boosted side cancels centre vocals (garbled/hollow). "}
 };
 function applyOutputProfile(){
   var p=OUTPUT_PROFILES[outputProfile]||OUTPUT_PROFILES.headphones;
@@ -2951,7 +2966,7 @@ function buildRoomAudio(dest){
   return input;
 }
 function attachSpeakerAudio(sp){
-  if(!ctx||!roomAudio||sp.audio) return;
+  if(!ctx||!roomAudio||sp.audio||!roomState.on) return; /* room off = no HRTF panners rendering at all */
   var gL=ctx.createGain(),gR=ctx.createGain(),gL2=ctx.createGain(),gR2=ctx.createGain(),
       merge=ctx.createChannelMerger(2);
   var vol=ctx.createGain(),panner=null;
@@ -6406,9 +6421,9 @@ function addSpeakerAt(x,y,z,name,channel){
   var sp=roomSpeaker(name||("Speaker "+(n+1)),x,y,z,channel||"auto");
   roomClampSpeaker(sp); sp.rx=sp.x; sp.ry=sp.y; sp.rz=sp.z;
   roomState.speakers.push(sp);
-  if(ctx&&roomAudio) attachSpeakerAudio(sp);
   roomState.selectedId=sp.id;
   if(!roomState.on){ roomState.on=true; }
+  if(ctx&&roomAudio) roomState.speakers.forEach(attachSpeakerAudio);
   applyRoomAudio(); syncRoomUI(); roomPersist();
   roomStatus(sp.name+" added — "+speakerWhere(sp)+". Drag it anywhere; there is no limit.");
   return sp;
@@ -6498,6 +6513,7 @@ function setRoomEnv(id){
     setTimeout(function(){ fade.className="room-fade"; },300);
   }
   roomState.env=id; roomState.on=true;
+  if(ctx&&roomAudio) roomState.speakers.forEach(attachSpeakerAudio);
   roomState.speakers.forEach(roomClampSpeaker);
   roomFitCamera(id!=="viewpoint");
   applyRoomAudio(); syncRoomUI(); roomPersist();
@@ -6526,6 +6542,7 @@ function setMode(mode,fromUser){
 function setRoomOn(on){
   ensureCtx(); resumeCtx();
   roomState.on=on;
+  if(on&&roomAudio) roomState.speakers.forEach(attachSpeakerAudio);
   applyRoomAudio(); syncRoomUI(); roomPersist();
   roomStatus(on?"3D room on — "+roomEnv(roomState.env).name+", "+
     roomState.speakers.length+" speakers around you.":
@@ -7715,6 +7732,7 @@ function probeDuration(id){
   if(probing) return;
   probing=true;
   (function next(){
+    if(playing){ setTimeout(next,2000); return; } /* never decode-probe during playback: CPU spikes garble/stutter the song */
     var pid=probeQueue.shift();
     if(!pid){ probing=false; return; }
     var tr=tracksById[pid];
@@ -8147,7 +8165,7 @@ function updateLCD(){
   if(!current) return;
   var vol=currentValues.volL!==undefined?(currentValues.volL+currentValues.volR)/2:(currentValues.volume!==undefined?currentValues.volume:0.6);
   $("lcdVol").textContent="VOL "+bars10(vol);
-  if(current.model==="Philips AZ8340 / AZ8440"||current.model==="Magnavox AZ8440"){
+  if(current.model==="Philips AZ8340 / AZ8440"||current.model==="Magnavox AZ8440"||current.model==="Philips AZ8357"){
     $("lcdSrc").textContent=["TAPE/OFF","RADIO","CD"][currentValues.power||0];
   } else {
     $("lcdSrc").textContent=current.model.toUpperCase();
@@ -8560,7 +8578,7 @@ function archetypeFor(m){
   if(n==="Aiwa CS-880"||n==="Aiwa CS-J88") return "cs880";
   if(n==="JVC RC-838") return "rc838";
   if(n==="Sony ZS-7") return "zs7";
-  if(n==="Philips AZ8340 / AZ8440"||n==="Magnavox AZ8440") return "philips";
+  if(n==="Philips AZ8340 / AZ8440"||n==="Magnavox AZ8440"||n==="Philips AZ8357") return "philips";
   if(n==="JVC RV-NB1") return "kaboom";
   if(n==="ITT Super-Touring 350"||n==="Graetz Super Profi 430") return "itt";
   if(n==="Pioneer SK-909 Runaway") return "sk909";
@@ -8657,12 +8675,140 @@ function applyDesignStage(m){
     stage.innerHTML=displayStrip(m)+'<div class="front"><div class="spkbox ribs"><div class="driver"></div><div class="spklabel">PERFORATED MESH</div></div>'+
       '<div class="centre"><div class="module"><span>6-BAND EQ</span><span>▥▥▥▥▥▥</span></div>'+centreDeck(m)+'</div>'+
       '<div class="spkbox ribs"><div class="driver"></div><div class="spklabel">PERFORATED MESH</div></div></div>'+note;
+  }else if(arch==="philips"&&m.model==="Philips AZ8357"){
+    /* AZ8357 top/front panel from its user manual (Controls and
+       Connections, p.5) + photo listing: same family layout as the
+       AZ8440 — VOLUME buttons, TONE, SPATIAL, DYNAMIC BASS BOOST,
+       POWER ON Tape/Off-Radio-CD, BAND, TUNING knob, HI SPEED
+       DUBBING, CD buttons/display, Deck 1 + Deck 2 keyboards. */
+    function azKeys(title,keys){
+      return '<div class="az-keys"><b>'+title+'</b>'+keys.map(function(k){
+        return '<button type="button" data-azkey="'+k[0]+'">'+k[1]+'</button>';}).join("")+'</div>';
+    }
+    stage.innerHTML=displayStrip(m)+'<div class="front">'+speakerBox(m,"L")+centreDeck(m)+speakerBox(m,"R")+'</div>'+
+      azKeys("CD CONTROLS",[["prev","◂◂ PREVIOUS"],["next","NEXT ▸▸"],["program","PROGRAM"],["shuffle","SHUFFLE"],["display","DISPLAY"],["open","OPEN-CLOSE"],["playpause","PLAY-PAUSE ▸❚❚"],["stop","STOP ■"]])+
+      azKeys("DECK 1 · RECORD / PLAYBACK",[["record","RECORD ●"],["play","PLAY ▸"],["rew","REWIND ◂◂"],["ff","F.FWD ▸▸"],["stop","STOP ■"],["pause","PAUSE ❚❚"]])+
+      azKeys("DECK 2 · PLAYBACK",[["play","PLAY ▸"],["rew","REWIND ◂◂"],["ff","F.FWD ▸▸"],["stop","STOP ■"],["pause","PAUSE ❚❚"]])+
+      '<p class="stage-note">Black CD radio dual-cassette recorder (user-manual diagram + photo listing). Full panel below: VOLUME ▲▼ buttons, TONE, SPATIAL, DYNAMIC BASS BOOST, POWER ON Tape/Off–Radio–CD, BAND, TUNING knob and HI SPEED DUBBING — like the AZ8440, plus BAND/TUNING/dubbing. CD and deck keys above drive the player; RECORD / PROGRAM / DISPLAY / OPEN-CLOSE are shown as on the set and do not record or programme here.</p>';
+    stage.querySelectorAll("[data-azkey]").forEach(function(btn){
+      btn.addEventListener("click",function(){
+        var k=btn.getAttribute("data-azkey");
+        if(typeof haptic==="function")haptic("tick",btn);
+        if(k==="playpause"||k==="play"){ ensurePowerOn(); if(playing)pause(); else play(); renderPlayer(); }
+        else if(k==="pause"){ pause(); renderPlayer(); }
+        else if(k==="stop"){ pause(); seekTo(0); updateTransport(); renderPlayer(); }
+        else if(k==="rew")seekBy(-10);
+        else if(k==="ff")seekBy(10);
+        else if(k==="prev"){ ensurePowerOn(); playQueueAt(prevIndex(),true); }
+        else if(k==="next"){ ensurePowerOn(); var nx=nextIndex(false); if(nx>=0)playQueueAt(nx,true); }
+        else if(k==="shuffle")$("shuffleBtn").click();
+        else $("lcdFlags").textContent=btn.textContent.trim()+" — on the set; not a player function here";
+      });
+    });
   }else if(arch==="philips"){
     stage.innerHTML=displayStrip(m)+'<div class="front">'+speakerBox(m,"L")+centreDeck(m)+speakerBox(m,"R")+'</div><p class="stage-note">Black dual-cassette CD radio recorder, 560 × 187 × 215 mm. TONE and SPATIAL are AZ8440-only; DBB is on both.</p>';
   }else{
     var fc=arch==="detachable"?"front detachable":arch==="low"?"front low":"front";
     stage.innerHTML=displayStrip(m)+'<div class="'+fc+'">'+speakerBox(m,"L")+centreDeck(m)+speakerBox(m,"R")+'</div>'+note;
   }
+}
+/* ---- Philips AZ8357: full panel from its user manual + photo ----
+   Sources read 2026-12-28: AZ8357/05 user manual, Controls and
+   Connections p.5 (archive.org PDF + ManualsLib/Manualzilla copies):
+   headphone socket, Deck 1 keyboard, IR remote sensor, VOLUME
+   button, DYNAMIC BASS BOOST, HI SPEED DUBBING, POWER ON
+   Tape/Off-Radio-CD, TONE, SPATIAL button, BAND selector, TUNING
+   knob, CD buttons/display, Deck 2 keyboard. Photo listing
+   (Facebook vintage hi-fi group): black unit, dual speakers, LCD,
+   remote, CD + cassette compartments, SEARCH/SHUFFLE/PROGRAM/
+   PLAY-PAUSE/STOP keys. No AZ8357 service manual/schematic was
+   found in search (only the user manual and a 2001 Philips service
+   newsletter noting potentiometer 3563 for AZ8352/AZ8357/AZ8562/
+   AZ8567), so no circuit values are claimed: controls are 1:1
+   from the manual diagram, sound amounts are modelled and badged. */
+(function(){
+  var m=MODELS.filter(function(x){return x.model==="Philips AZ8357";})[0];
+  if(!m)return;
+  m.decade="1990s"; m._decade="1990s";
+  if(m.numbers&&!m.numbers.speakers)m.numbers.speakers="Dual speakers (photo listing; size not printed)";
+  m.manual_source_url="https://ia600903.us.archive.org/1/items/manualsbase-id-370374/370374_text.pdf";
+  m.controls=["VOLUME button ▲▼","TONE control","SPATIAL button","DYNAMIC BASS BOOST button",
+    "POWER ON selector: Tape/Off - Radio - CD","BAND selector (LW/SW not on all versions)","TUNING knob",
+    "HI SPEED DUBBING button","CD controls: Previous/Next, Program, Shuffle, Display, Open-Close, Play-Pause, Stop",
+    "Deck 1 keys: Record / Play / Rewind / Fast-forward / Stop / Pause",
+    "Deck 2 keys: Play / Rewind / Fast-forward / Stop / Pause",
+    "Stereo headphone socket","Infrared remote sensor"];
+  m._search=(m.model+" "+m.brand+" "+(m.enhancement||"")+" "+m.controls.join(" ")).toLowerCase();
+  m._badge={cls:"modelled",text:"User manual only — full panel from manual, sound modelled, not 1:1"};
+  m.notes="Controls checked against the Philips AZ8357/05 user manual, Controls and Connections p.5 (archive.org PDF; also ManualsLib/Manualzilla): VOLUME button, TONE control, SPATIAL button, DYNAMIC BASS BOOST button, POWER ON selector Tape/Off-Radio-CD, BAND selector (LW/SW not on all versions), TUNING knob, HI SPEED DUBBING, CD buttons/display (Previous/Next, Program, Shuffle, Display, Open-Close, Play-Pause, Stop), Deck 1 keyboard (Record/Play/Rewind/F.Fwd/Stop/Pause), Deck 2 keyboard (Play/Rewind/F.Fwd/Stop/Pause), headphone socket and infrared remote sensor. Photo listing confirms a black dual-speaker unit with LCD, remote and CD/cassette compartments. No AZ8357 service manual or schematic was found, so there are no circuit/component values to implement 1:1 — the panel is complete like the AZ8440, but TONE/SPATIAL/DBB amounts are modelled, not claimed 1:1. Cabinet dimensions are not printed in the sources read.";
+  DESIGN_AUDIO["Philips AZ8357"]={
+    audio:{fidelity:"user manual only — panel 1:1 from manual diagram, sound amounts modelled (no service-manual circuit values found)",
+      disclosure:"User manual gives no dB, frequency, pot or component values for VOLUME/TONE/SPATIAL/DBB, and no service manual was found, so amounts are modelled: DBB +7 dB bass shelf fading with volume, TONE treble shelf, SPATIAL anti-phase cross-coupling. Do not read these as AZ8440 circuit values — that transfer function belongs to the AZ8340/AZ8440 manual only.",
+      knobs:[
+        {name:"VOLUME button ▲▼",pot:"not stated (user manual only)",taper:"not stated",range:"up/down buttons",detents:"stepped buttons",effect:"Volume up/down buttons on the set and remote (manual p.5)."},
+        {name:"TONE control",pot:"not stated (user manual only)",taper:"not stated",range:"not printed",detents:"not stated",effect:"Single tone control (manual p.5); range modelled."},
+        {name:"SPATIAL button",pot:"switch",taper:"n/a",range:"on/off",detents:"push button",effect:"Spatial sound effect, stereo sources only (manual p.5); amount modelled."},
+        {name:"DYNAMIC BASS BOOST button",pot:"switch",taper:"n/a",range:"on/off",detents:"push button",effect:"Boosts bass response (manual p.5); amount modelled, no dB printed."},
+        {name:"POWER ON selector",pot:"slide selector",taper:"n/a",range:"Tape/Off - Radio - CD",detents:"3 positions",effect:"Selects sound source; Tape/Off with recorder keys released switches the set off (manual)."},
+        {name:"BAND selector + TUNING knob",pot:"not stated (user manual only)",taper:"not stated",range:"wave band + tuning",detents:"not stated",effect:"BAND selects wave band (LW/SW not on all versions); TUNING knob tunes the station (manual pp.5-6)."},
+        {name:"HI SPEED DUBBING button",pot:"switch",taper:"n/a",range:"on/off",detents:"push button",effect:"Copies a cassette at high speed, Deck 2 to Deck 1 (manual p.5)."}]},
+    design:{confidence:"manual diagram",colours:"Black body (photo listing)",
+      shape:"Wide rectangular CD radio dual-cassette recorder; dual speakers, top CD door, dual cassette decks, LCD display (user-manual diagram + photo listing). Dimensions not printed in sources read.",
+      grille:"Speaker grilles at left and right ends (photo listing)",
+      handle:"unverified — not described in the manual text read",
+      display:"CD display (TRACK / MIN-SEC, PAUSE) plus tuner scale (user manual)",
+      branding:"PHILIPS · AZ8357 · DYNAMIC BASS BOOST",
+      distinctive:"SPATIAL + Dynamic Bass Boost + TONE, infrared remote sensor, hi-speed dubbing — same control family as the AZ8440, with BAND/TUNING and dubbing added.",
+      layout:"Top/front panel per user manual p.5: headphone socket, Deck 1 keyboard, IR sensor, VOLUME ▲▼, DYNAMIC BASS BOOST, HI SPEED DUBBING, POWER ON Tape/Off-Radio-CD, TONE, SPATIAL, BAND, TUNING knob, CD controls/display, Deck 2 keyboard.",
+      materials:"Plastic body (photo listing)",
+      sources:["https://ia600903.us.archive.org/1/items/manualsbase-id-370374/370374_text.pdf",
+        "https://manualzilla.com/doc/6995400/philips-az-8357-05-user-s-manual",
+        "https://www.facebook.com/groups/848904783150253/permalink/1749151963125526/"]}};
+})();
+/* AZ8340/AZ8440 + Magnavox twin: circuit entries from the supplied
+   65-page service manual (control board p.6), as already implemented */
+(function(){
+  var knobs=[
+    {name:"VOLUME knob (3509)",pot:"50 kΩ dual pot",taper:"as printed in manual",range:"rotary",detents:"none",effect:"Master volume; implemented with the manual pot taper."},
+    {name:"TONE knob (3512, AZ8440 only)",pot:"470 Ω + 33 nF shunt network",taper:"treble-cut shunt",range:"rotary",detents:"none",effect:"Tone transfer derived from the 470 Ω + 33 nF shunt in the control-board circuit."},
+    {name:"DYNAMIC BASS BOOST button",pot:"loudness-tap network",taper:"fades with volume position",range:"on/off latch",detents:"push-in latch",effect:"DBB +8 dB at 100 Hz (±2 dB, manual spec), loudness-tap fade as volume rises."},
+    {name:"SPATIAL button (AZ8440 only)",pot:"emitter cross-coupling network",taper:"n/a",range:"on/off latch",detents:"push-in latch",effect:"Spatial from the manual's emitter cross-coupling circuit, not generic width gain."},
+    {name:"POWER slider",pot:"slide selector",taper:"n/a",range:"Tape/Off - Radio - CD",detents:"3 positions",effect:"Source selector as on the set."},
+    {name:"Amplifier / speakers",pot:"2 × 2.2 W, 2 × 4 Ω",taper:"n/a",range:"100 Hz–8 kHz (−3 dB) amp/speaker; CD 30 Hz–16 kHz",detents:"n/a",effect:"Manual spec sets the chain bandwidth and cabinet colour."}];
+  ["Philips AZ8340 / AZ8440","Magnavox AZ8440"].forEach(function(name){
+    if(DESIGN_AUDIO[name]&&DESIGN_AUDIO[name].audio&&!(DESIGN_AUDIO[name].audio.knobs||[]).length)
+      DESIGN_AUDIO[name].audio.knobs=knobs;
+  });
+  if(DESIGN_AUDIO["Philips AZ8340 / AZ8440"].audio&&!DESIGN_AUDIO["Philips AZ8340 / AZ8440"].audio.fidelity){
+    DESIGN_AUDIO["Philips AZ8340 / AZ8440"].audio.fidelity="1:1 from service manual · user-verified";
+    DESIGN_AUDIO["Philips AZ8340 / AZ8440"].audio.disclosure="Sound modelled from the supplied 65-page service manual control-board circuit p.6: DBB loudness-tap network (+8 dB at 100 Hz), TONE 470 Ω + 33 nF shunt, SPATIAL emitter cross-coupling. User confirmed it sounds just like the real radio.";
+  }
+})();
+/* ---- circuit audit helpers (all 66) ---- */
+function circuitStatus(m){
+  var da=daOf(m),fid=(da.audio&&da.audio.fidelity)||"";
+  if(m.model==="Philips AZ8340 / AZ8440")return "1:1 from service manual · user-verified";
+  if(/circuit-verified 1:1/.test(fid))return "Circuit-verified 1:1 (printed/component values)";
+  if(/1:1 from service manual/.test(fid))return "1:1 circuit — platform service manual";
+  if(/derived from component values/.test(fid))return "Derived from component values — unprinted amounts modelled";
+  if(/printed figures used/.test(fid))return "Printed figures used — rest modelled";
+  if(m.manual_kind==="service-verified")return "Controls verified from service manual — sound amounts modelled (no dB printed in extraction)";
+  if(m.manual_kind==="user-manual")return "User manual only — panel complete, no circuit values, sound modelled";
+  if(m.manual_kind==="service-info")return "GAP: service info sheet only — no manual, controls/circuit unverified";
+  if(m.manual_kind==="repair-info")return "GAP: repair info only — no manual opened, controls/circuit unverified";
+  if(m.manual_kind==="service-unverified")return "Service manual found — circuit values not verified, modelled";
+  if(/cannot be modelled faithfully/.test(fid))return "Manual found — cannot be modelled faithfully, approximation disclosed";
+  if(fid)return fid.charAt(0).toUpperCase()+fid.slice(1);
+  return m.manual_found?"Manual found — amounts modelled":"GAP: no manual found — modelled";
+}
+function circuitGap(m){
+  var da=daOf(m),knobs=(da.audio&&da.audio.knobs)||[];
+  if(m.manual_kind==="service-info")return "Missing: service/user manual itself — the info sheet lists no controls or component values.";
+  if(m.manual_kind==="repair-info")return "Missing: any openable manual — no controls, values or schematic verified.";
+  if(m.manual_kind==="user-manual")return "Missing: service manual/schematic — no pot, filter-network or amp/speaker values published in sources found.";
+  if(!knobs.length&&m.manual_kind==="service-verified")return "Missing in extraction: component values (pots/filter networks) — controls and selectors verified, dB amounts modelled where the manual prints none.";
+  if(!knobs.length)return "Missing in extraction: per-control component values — documented feature/printed figures only, amounts modelled.";
+  return "Component/control values extracted below are implemented where they define a transfer (frequencies, dB, taper, detents); anything the manual does not print stays modelled and is disclosed, not faked.";
 }
 /* ---- control-spec enrichment / corrections ---- */
 var buildControlsBase=buildControls;
@@ -8701,9 +8847,28 @@ buildControls=function(m){
     "Philips D8958":"Power switch SK300 (service manual)"};
   if(PWR[n]&&!hasRole("power"))
     specs.push({role:"power",kind:"seg",wide:true,label:"Power",sub:PWR[n],options:["Off","On"],def:1});
-  if(n==="Philips AZ8357"&&!hasRole("power"))
-    specs.push({role:"power",kind:"seg",wide:true,label:"Power",
-      sub:"POWER ON source selector Tape/Off-Radio-CD (user manual)",options:["Tape/Off","Radio","CD"],def:2});
+  if(n==="Philips AZ8357"){
+    /* full real panel, manual p.5 — same family as AZ8440 plus
+       BAND / TUNING / HI SPEED DUBBING */
+    if(!hasRole("power"))
+      specs.push({role:"power",kind:"seg",wide:true,label:"Power On",
+        sub:"POWER ON selector Tape/Off - Radio - CD (user manual) · Tape/Off = tape character, Radio = tuner character, CD = clean",options:["Tape/Off","Radio","CD"],def:2});
+    if(!hasRole("band"))
+      specs.push({role:"band",kind:"seg",wide:true,label:"Band",
+        sub:"BAND selector (user manual; LW/SW not on all versions) · only acts in Radio",options:["FM","MW","LW","SW"],def:0});
+    if(!hasRole("tuning"))
+      specs.push({role:"tuning",kind:"knob",label:"Tuning",
+        sub:"TUNING knob (user manual) · centre = on station, off-centre narrows/dips in Radio · modelled",def:0.5,min:"◂",max:"▸"});
+    if(!hasRole("dubbing"))
+      specs.push({role:"dubbing",kind:"toggle",label:"Hi Speed Dubbing",
+        sub:"HI SPEED DUBBING button (user manual) · modelled as high-speed-copy tape character",def:false});
+    var order={volume:0,tone:1,bassBoost:2,spatial:3,power:4,band:5,tuning:6,dubbing:7};
+    specs.sort(function(a,b){return (order[a.role]!==undefined?order[a.role]:9)-(order[b.role]!==undefined?order[b.role]:9);});
+    specs.forEach(function(x){
+      if(x.role==="volume"){x.kind="stepper";x.big=false;x.label="Volume ▲▼";x.sub="VOLUME button ▲▼ (user manual) · up/down buttons, not a knob";}
+      if(x.role==="spatial")x.sub="SPATIAL button (user manual, stereo sources) · amount modelled, no service-manual values";
+    });
+  }
   specs.forEach(function(x){
     if(x.role==="bass"&&/D8634|D8734|D8714/.test(n))x.sub="Bass control (service manual) · range modelled, no dB printed";
     if(x.role==="treble"&&/D8634|D8734|D8714/.test(n))x.sub="Treble control (service manual) · range modelled, no dB printed";
@@ -8820,6 +8985,11 @@ computeParams=function(m,specs,values){
   if(spatialFamily&&spatialActive){
     p.reverbWet=has("vecPreset")?p.reverbWet:0;
     p.crossDb=-11; p.crossSign=-1; p.crossDelay=0.00025; p.crossHp=400; p.crossLp=7000; /* anti-phase cross-coupling, modelled */
+    /* do not stack full side-boost + anti-phase crossfeed: together
+       they comb-filter and cancel centre vocals, worst summed to
+       mono on a single Bluetooth speaker — heard as garbling */
+    p.sideGain=Math.min(p.sideGain,1.12);
+    p.sideShelfDb=Math.min(p.sideShelfDb,3);
   }
   if(n==="Philips FR911"){
     if(has("bass")){p.bassDb=(val("bass",0.5)-0.5)*20;p.bassFreq=100;}
@@ -8964,7 +9134,23 @@ computeParams=function(m,specs,values){
     else if(src==="phono"){p.bassDb+=3;p.trebleDb-=2;p.lp=Math.min(p.lp,12000);}
     else if(src==="tape"){p.lp=Math.min(p.lp,11000);}
   }
-  if(has("power")&&val("power",1)===0)p.volumeGain=0;
+  if(n==="Philips AZ8357"){
+    /* POWER ON Tape/Off-Radio-CD (user manual): Tape/Off is tape
+       playback here (deck key pressed), not mute. Amounts modelled
+       — no service-manual values exist in sources found. */
+    var srcPos=val("power",2), vol8357=val("volume",0.6);
+    p.volumeGain=vol8357<=0.001?0:Math.min(0.92,Math.pow(vol8357,1.75)*0.92);
+    if(srcPos===0){ p.lp=Math.min(p.lp,11000); p.hp=Math.max(p.hp,70); } /* tape */
+    if(srcPos===1){ /* radio: BAND + TUNING act only here */
+      var band=has("band")?specs.filter(function(x){return x.role==="band";})[0].options[val("band",0)]:"FM";
+      if(band==="FM"){ p.lp=Math.min(p.lp,12000); p.hp=Math.max(p.hp,60); }
+      else if(band==="SW"){ p.lp=Math.min(p.lp,6000); p.hp=Math.max(p.hp,120); p.sideGain=0; p.crossDb=null; }
+      else { p.lp=Math.min(p.lp,4500); p.hp=Math.max(p.hp,100); p.sideGain=0; p.crossDb=null; } /* MW/LW mono */
+      var off=Math.abs(val("tuning",0.5)-0.5)*2; /* 0 on station .. 1 far off */
+      if(off>0.08){ p.lp=Math.min(p.lp,12000-off*7000); p.volumeGain*=1-off*0.35; }
+    }
+    if(has("dubbing")&&val("dubbing",false)){ p.lp=Math.min(p.lp,8000); p.trebleDb-=2; } /* hi-speed copy character, modelled */
+  }else if(has("power")&&val("power",1)===0)p.volumeGain=0;
   p.bassDb=Math.max(-20,Math.min(22,p.bassDb));
   p.trebleDb=Math.max(-18,Math.min(16,p.trebleDb));
   return p;
@@ -9008,6 +9194,19 @@ var applyParamsBase=applyParams;
 applyParams=function(p){
   lastParams=p;applyParamsBase(p);
   if(nodes&&p.loudFreq)ramp(nodes.loudShelf.frequency,p.loudFreq);
+  /* boost-aware gain staging (not a limiter — no dynamics, just a
+     static trim): stacked DBB/EQ/sub/side-shelf boosts otherwise
+     push peaks past unity and clip, heard as garbling. EQ shape is
+     untouched; only overall level eases when total boost is high. */
+  if(nodes&&p.volumeGain>0){
+    var boostDb=Math.max(0,p.bassDb||0)+Math.max(0,p.subDb||0)*0.7+
+      Math.max(0,p.trebleDb||0)*0.5+Math.max(0,p.sideShelfDb||0)*0.4+
+      Math.max(0,p.cabDb||0)+Math.max(0,p.loudTrebleDb||0)*0.4;
+    if(boostDb>7){
+      var trimDb=Math.min(6,(boostDb-7)*0.5);
+      ramp(nodes.vol.gain,p.volumeGain*Math.pow(10,-trimDb/20));
+    }
+  }
   if(ampNodes){
     var drv=1+(p.ampDrive||0)*1.2;
     ramp(ampNodes.drive.gain,drv); ramp(ampNodes.makeup.gain,1/Math.pow(drv,0.75));
@@ -9081,6 +9280,36 @@ renderDetail=function(){
   if(d.sources&&d.sources.length)html+='<div class="srclinks">'+d.sources.map(function(u){
     return '<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">Design source — '+esc(hostOf(u))+'</a>';}).join("")+'</div>';
   $("detailDesign").innerHTML=html;
+  /* circuit extraction for the selected set + audit of all 66 */
+  var da=daOf(m),knobs=(da.audio&&da.audio.knobs)||[],nums=m.numbers||{};
+  var ch='<p style="font-size:13.5px;line-height:1.6;color:var(--muted)"><b style="color:var(--ink)">'+esc(circuitStatus(m))+'.</b> '+esc(circuitGap(m))+'</p>';
+  if(da.audio&&da.audio.disclosure)ch+='<p style="font-size:13.5px;line-height:1.6;color:var(--muted)">'+esc(da.audio.disclosure)+'</p>';
+  var numRows=[["dB figures",nums.db],["Frequencies",nums.frequencies],["Power",nums.power],["Response",nums.response],["Speakers",nums.speakers],["ICs",nums.ics]]
+    .filter(function(r){return r[1];});
+  if(numRows.length)ch+='<table class="spec">'+numRows.map(function(r){
+    return '<tr><td>'+esc(r[0])+'</td><td>'+esc(Array.isArray(r[1])?r[1].join("; "):String(r[1]))+'</td></tr>';}).join("")+'</table>';
+  if(knobs.length)ch+='<ul class="circuit-list">'+knobs.map(function(k){
+    var bits=[k.pot,k.taper,k.range,k.detents].filter(function(x){return x;}).join(" · ");
+    return '<li><b>'+esc(k.name)+'</b>'+(bits?' — '+esc(bits):'')+(k.effect?'<br>'+esc(k.effect):'')+'</li>';}).join("")+'</ul>';
+  else if(m.controls&&m.controls.length)ch+='<p style="font-size:13.5px;line-height:1.6;color:var(--muted)">Documented controls extracted from the manual/source (part numbers as printed); per-control component values beyond these are the gap above — nothing is invented to fill it:</p><ul class="circuit-list">'+m.controls.map(function(c){return '<li>'+esc(c)+'</li>';}).join("")+'</ul>';
+  else ch+='<p style="font-size:13.5px;line-height:1.6;color:var(--muted)">No documented controls or component values extracted for this set — see the gap above. Nothing is invented to fill it.</p>';
+  if(m.manual_source_url)ch+='<div class="srclinks"><a href="'+esc(m.manual_source_url)+'" target="_blank" rel="noopener noreferrer">Manual source — '+esc(hostOf(m.manual_source_url))+'</a></div>';
+  var dc=$("detailCircuit"); if(dc)dc.innerHTML=ch;
+  var ab=$("auditAllBody");
+  if(ab&&!ab.innerHTML){
+    var counts={};
+    MODELS.forEach(function(x){var s=circuitStatus(x);counts[s]=(counts[s]||0)+1;});
+    ab.innerHTML='<p style="font-size:13.5px;line-height:1.6;color:var(--muted)">'+MODELS.length+' sets audited against the manuals/sources linked per set. '+
+      Object.keys(counts).map(function(k){return counts[k]+" × "+esc(k);}).join("; ")+
+      '. 1:1 is claimed only where a service manual prints the circuit/figures; every other amount is modelled and labelled. Select a set to see its extracted component values and its exact gap.</p>'+
+      MODELS.map(function(x){
+        var kk=(daOf(x).audio&&daOf(x).audio.knobs)||[];
+        return '<div class="audit-row"><b>'+esc(x.model)+'</b> — '+esc(circuitStatus(x))+
+          ' · '+(x.controls?x.controls.length:0)+' documented controls · '+kk.length+' extracted component/control entries'+
+          (x.manual_source_url?' · <a href="'+esc(x.manual_source_url)+'" target="_blank" rel="noopener noreferrer">'+esc(hostOf(x.manual_source_url))+'</a>':' · no manual link')+
+          '<br>'+esc(circuitGap(x))+'</div>';
+      }).join("");
+  }
 };
 var selectModelBase=selectModel;
 selectModel=function(index,scroll){
@@ -9126,6 +9355,7 @@ function renderGrid(){
   $("footer").innerHTML="<b>Honest limits.</b> Every set here has a manual or manual info behind it — sets with none were removed. Badge says it: "+
     manualCount+" of "+MODELS.length+" with manuals found ("+verifiedCount+" of those with controls checked against the service manual in Dec 2026)"+(infoOnly?", and "+infoOnly+" badged repair-info / user-manual / service-info-sheet only, controls unverified":"")+
     ". A found manual is not a 1:1 claim unless the badge says the circuit was verified. Modelled amounts are never presented as measured. "+
+    "Circuit audit (About → Circuit audit — all 66 sets): every set lists its extracted component/control values, its manual source and its exact gap; where no service manual prints values, that gap is stated plainly instead of faked. "+
     "Your .eel DSPs stay six separate units, all off until you switch them on.";
   var philips=MODELS.filter(function(m){return m.model==="Philips AZ8340 / AZ8440";})[0];
   renderGrid();
