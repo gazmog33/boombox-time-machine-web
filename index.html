@@ -1021,10 +1021,12 @@
         <button class="tbtn" id="shuffleBtn" aria-pressed="false">&#128256; SHUFFLE</button>
         <button class="tbtn" id="repeatBtn" aria-pressed="false">&#128257; REPEAT OFF</button>
         <button class="tbtn" id="stopBtn">&#9632; STOP</button>
+        <button class="tbtn" id="castBtn" aria-label="Cast or AirPlay to a speaker or TV">&#128225; CAST / AIRPLAY</button>
         <label class="tbtn filebtn" id="loadBtn"><span>+ LOAD SONGS</span><input type="file" id="fileInput" multiple accept="audio/*,.mp3,.m4a,.m4b,.aac,.wav,.flac,.ogg,.oga,.opus,.aif,.aiff,.caf,.mp4" aria-label="Load MP3 or other audio files" /></label>
         <label class="tbtn filebtn" id="loadAnyBtn" title="Use this if your songs are greyed out in the picker"><span>SONGS GREYED OUT? PICK ANY FILE</span><input type="file" id="fileInputAny" multiple aria-label="Load songs with no file-type filter" /></label>
       </div>
       <p class="load-status" id="loadStatus" role="status" aria-live="polite"></p>
+      <p class="load-status" id="castStatus" role="status" aria-live="polite"></p>
       <p id="bootMsg" role="status" style="margin:12px 4px 2px;font-size:14px;line-height:1.5;color:var(--label-dim)">Loading the boomboxes&hellip;</p>
     </div>
   </section>
@@ -1348,7 +1350,7 @@ function updateCatSummaries(){
       setCatSum("sumMilkdrop",viz.on?VIZ_PRESETS[viz.preset].name:"off \u00b7 "+VIZ_PRESETS.length+" presets \u00b7 HDR");
     if(typeof trackOrder!=="undefined"&&typeof playlists!=="undefined"){
       var songs=trackOrder.length;
-      setCatSum("sumQueue",songs===0?"Demo \u00b7 9 riffs":
+      setCatSum("sumQueue",songs===0?"Demo \u00b7 10 riffs":
         songs+" song"+(songs===1?"":"s")+
         (playlists.length?" \u00b7 "+playlists.length+" playlist"+(playlists.length===1?"":"s"):""));
     }
@@ -2128,6 +2130,7 @@ function dspEdited(id){
 var startedAt=0, pausedAt=0, rafId=null, mode="file", isDemo=true;
 var audioEl=new Audio(), mediaSource=null, objectUrl=null, fileLabel="", currentFile=null, triedFallback=false;
 audioEl.preload="auto"; audioEl.setAttribute("playsinline",""); audioEl.loop=false;
+audioEl.setAttribute("x-webkit-airplay","allow"); /* Safari AirPlay picker target */
 audioEl.playbackRate=1; audioEl.defaultPlaybackRate=1;
 /* playbackRate pinned to 1 always: any drift (browser, extension,
    restored state) is corrected the moment it appears */
@@ -7523,7 +7526,7 @@ initViz();
 
 
 /* ================= demo tracks + transport =================
-   Demo list: top guitar riffs, "The Unforgiven" first.
+   Demo list: top guitar riffs, "The Unforgiven" first, "Stairway to Heaven" second starting at its guitar-solo entry (startAt seconds into the preview).
    first. Every demo plays Apple's official 30-second iTunes preview
    stream only (previewUrl from the iTunes Search API); no full song
    file is embedded or hosted here. If a preview cannot load, a plain
@@ -7532,6 +7535,10 @@ var DEMO_SOURCE="Demo \u00b7 top guitar riffs";
 var DEMO_TRACKS=[
  {id:"__demo__",title:"The Unforgiven \u2014 Metallica",artist:"Metallica",
   previewUrl:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/e1/40/05/e140059b-26a0-c172-971d-36729e592efb/mzaf_18093629255421562770.plus.aac.p.m4a"},
+ {id:"__demo10__",title:"Stairway to Heaven (guitar solo) \u2014 Led Zeppelin",artist:"Led Zeppelin",
+  startAt:6,duration:24,
+  note:"starts at the guitar-solo entry \u2014 6s into Apple\u2019s 30-second preview, so you hear the fanfare into the solo, not the full song",
+  previewUrl:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a2/e9/c8/a2e9c8fb-e282-9e9d-b5f9-d44fadb07e1e/mzaf_13939222705716798166.plus.aac.p.m4a"},
  {id:"__demo2__",title:"Smoke on the Water \u2014 Deep Purple",artist:"Deep Purple",
   previewUrl:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/2a/94/17/2a941713-19fc-1f9c-05ac-ed94771785db/mzaf_15446383104230611946.plus.aac.p.m4a"},
  {id:"__demo3__",title:"Back in Black \u2014 AC/DC",artist:"AC/DC",
@@ -7556,13 +7563,21 @@ function demoUnavailable(){
   var msg="The \u201c"+(fileLabel||DEMO_TITLE)+"\u201d demo preview is unavailable right now \u2014 try the next demo track, or load your own songs with + LOAD SONGS.";
   $("npSub").textContent=msg; setLoadStatus(msg,true); updateTransport();
 }
+var pendingDemoSeek=null; /* startAt to apply once metadata loads (solo entry) */
+function applyPendingDemoSeek(){
+  if(pendingDemoSeek==null) return;
+  var at=pendingDemoSeek; pendingDemoSeek=null;
+  try{ if(Math.abs((audioEl.currentTime||0)-at)>0.25) audioEl.currentTime=at; }catch(e){}
+}
 function ensureDemoSrc(){
   var tr=(typeof tracksById!=="undefined")?tracksById[currentTrackId]:null;
   if(!tr||!tr.demo) tr=DEMO_TRACKS[0];
   fileLabel=tr.title; currentFile=null;
   if(audioEl.src!==tr.previewUrl){
     audioEl.crossOrigin="anonymous"; /* Apple serves CORS *, so previews run through the boombox chain, not silent */
+    pendingDemoSeek=tr.startAt||0;
     audioEl.src=tr.previewUrl; audioEl.load();
+    if(audioEl.readyState>=1) applyPendingDemoSeek();
   }
 }
 function fmtTime(s){ s=Math.max(0,Math.floor(s||0)); return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2); }
@@ -7588,7 +7603,7 @@ function setNowPlaying(){
   $("trackName").textContent=tr?tr.title:DEMO_TITLE;
   var sub=[];
   if(tr&&tr.artist) sub.push(tr.artist);
-  if(tr&&tr.demo) sub.push("30-second iTunes preview");
+  if(tr&&tr.demo) sub.push("30-second iTunes preview"+(tr.note?" \u00b7 "+tr.note:""));
   if(tr&&tr.streamUrl) sub.push(tr.live?"live stream \u00b7 through the boombox DSP":"stream \u00b7 through the boombox DSP");
   if(queue.length>1&&queueIndex>=0) sub.push("Track "+(queueIndex+1)+" of "+queue.length+(queueSource?" · "+queueSource:""));
   if(current) sub.push("through the "+current.model+(enhOf(current)?" · "+enhOf(current):""));
@@ -7610,7 +7625,7 @@ function play(){
   if(isDemo) ensureDemoSrc();
   curEl().preload="auto";
   connectMedia();
-  if(curEl().ended) curEl().currentTime=0;
+  if(curEl().ended){ var _tr=tracksById[currentTrackId]; curEl().currentTime=(isDemo&&_tr&&_tr.startAt)?_tr.startAt:0; }
   try{ curEl().playbackRate=1; curEl().defaultPlaybackRate=1; }catch(e){}
   var pr;
   try{ pr=curEl().play(); }catch(err){ pr=null; }
@@ -7646,7 +7661,8 @@ var playlists=[], currentTrackId=null, shuffleOn=false, repeatMode=0; /* 0 off, 
 var DEMO_ID="__demo__";
 DEMO_TRACKS.forEach(function(d){
   tracksById[d.id]={id:d.id,title:d.title,artist:d.artist,previewUrl:d.previewUrl,
-    album:"Demo \u00b7 top guitar riffs \u00b7 30-second iTunes preview",demo:true,duration:30};
+    startAt:d.startAt||0,note:d.note||"",
+    album:"Demo \u00b7 top guitar riffs \u00b7 30-second iTunes preview",demo:true,duration:d.duration||30};
 });
 queue=DEMO_IDS.slice(); queueIndex=0; currentTrackId=DEMO_ID; queueSource=DEMO_SOURCE;
 audioEl.preload="metadata"; ensureDemoSrc();
@@ -7667,7 +7683,9 @@ function playQueueAt(index,autoplay){
   if(tr.demo){
     mode="file"; isDemo=true;
     connectMedia(); ensureDemoSrc();
-    try{audioEl.currentTime=0;}catch(e){}
+    pendingDemoSeek=tr.startAt||0;
+    try{audioEl.currentTime=tr.startAt||0;}catch(e){}
+    if(audioEl.readyState>=1) applyPendingDemoSeek();
   } else if(tr.streamUrl){
     mode="file"; isDemo=false; fileLabel=tr.title; currentFile=null;
     connectMedia();
@@ -8100,12 +8118,14 @@ function restorePlayer(){
 }
 audioEl.addEventListener("loadedmetadata",function(){
   if(mode!=="file") return;
+  applyPendingDemoSeek();
   var tr=tracksById[currentTrackId];
   if(tr&&isFinite(audioEl.duration)&&audioEl.duration>0&&(!tr.duration||tr.demo)){
-    tr.duration=audioEl.duration; renderPlayer(); persistSoon();
+    tr.duration=Math.max(1,audioEl.duration-(tr.startAt||0)); renderPlayer(); persistSoon();
   }
   updateSeekUI();
 });
+audioEl.addEventListener("canplay",function(){ applyPendingDemoSeek(); });
 audioEl.addEventListener("playing",function(){ if(mode==="file"){playing=true;updateTransport();renderPlayer();} });
 audioEl.addEventListener("pause",function(){ if(mode==="file"&&!audioEl.ended){playing=false;updateTransport();} });
 audioEl.addEventListener("ended",function(){ if(mode==="file") onTrackEnded(); });
@@ -9672,7 +9692,8 @@ $("playBtn").addEventListener("click",function(){
   renderPlayer();
 });
 $("stopBtn").addEventListener("click",function(){
-  pause(); seekTo(0); updateTransport(); renderPlayer();
+  pause(); var tr=tracksById[currentTrackId];
+  seekTo((isDemo&&tr&&tr.startAt)?tr.startAt:0); updateTransport(); renderPlayer();
 });
 $("prevBtn").addEventListener("click",function(){ ensurePowerOn(); playQueueAt(prevIndex(),true); });
 $("nextBtn").addEventListener("click",function(){ ensurePowerOn(); var n=nextIndex(false); if(n>=0)playQueueAt(n,true); });
@@ -9709,6 +9730,52 @@ $("shuffleBtn").addEventListener("click",function(){
 $("repeatBtn").addEventListener("click",function(){
   repeatMode=(repeatMode+1)%3; updateTransport(); persistSoon();
 });
+/* Cast / AirPlay. Preference order keeps the processed boombox sound:
+   1) Safari AirPlay picker (webkitShowPlaybackTargetPicker) and system
+      AirPlay/Bluetooth output carry this device's audio, WebAudio DSP
+      included, where the OS routes it that way.
+   2) Remote Playback API (Chromecast in Chrome) hands the plain media
+      URL to the receiver \u2014 that BYPASSES the boombox knobs/DSP, and
+      local files (blob:) cannot be cast that way at all.
+   3) No picker in this browser: honest fallback instructions. */
+function castStatusMsg(msg){ var el=$("castStatus"); if(el) el.textContent=msg; setLoadStatus(msg,false); }
+$("castBtn").addEventListener("click",function(){
+  haptic("toggle",this);
+  ensurePowerOn();
+  if(typeof audioEl.webkitShowPlaybackTargetPicker==="function"){
+    try{
+      audioEl.webkitShowPlaybackTargetPicker();
+      castStatusMsg("AirPlay picker opened \u2014 pick your speaker/TV. Tip: AirPlay or Bluetooth from Control Center sends the full boombox sound (knobs + DSP) from this device; that is the processed-output route.");
+      return;
+    }catch(e){ /* fall through */ }
+  }
+  if(audioEl.remote&&typeof audioEl.remote["prompt"]==="function"){
+    var src=audioEl.src||"";
+    if(!src||src.indexOf("blob:")===0){
+      castStatusMsg("Chromecast here can only cast a stream/preview link, not a song file loaded on this device \u2014 and it plays the plain track on the TV, bypassing the boombox knobs/DSP. For processed sound, play locally and send this device's output via AirPlay/Bluetooth instead.");
+      return;
+    }
+    castStatusMsg("Opening the cast picker \u2026 note: Chromecast (Remote Playback) plays the plain track on the receiver and bypasses the boombox knobs/DSP. Local playback + AirPlay/Bluetooth keeps the processed sound.");
+    try{
+      var pr=audioEl.remote["prompt"](); /* Remote Playback API picker, not a page dialog */
+      if(pr&&pr.catch) pr.catch(function(err){
+        castStatusMsg("No cast device picked"+(err&&err.name?" ("+err.name+")":"")+" \u2014 playback stays here with the full boombox sound. Chromecast would bypass the knobs/DSP anyway; AirPlay/Bluetooth from this device keeps them.");
+      });
+    }catch(e){
+      castStatusMsg("This browser would not open a cast picker \u2014 playback stays here with the full boombox sound. Try AirPlay/Bluetooth from your device settings to send the processed output to a speaker.");
+    }
+    return;
+  }
+  castStatusMsg("No in-page cast picker in this browser (iOS Safari limits this). Use AirPlay or Bluetooth from Control Center / device settings \u2014 that sends this device's full boombox sound, knobs + DSP included, to your speaker or TV.");
+});
+if(audioEl.remote&&typeof audioEl.remote.addEventListener==="function"){
+  audioEl.remote.addEventListener("connect",function(){
+    castStatusMsg("Casting to the receiver \u2014 plain track only there; the boombox knobs/DSP are bypassed on Chromecast. Disconnect to return to processed local sound.");
+  });
+  audioEl.remote.addEventListener("disconnect",function(){
+    castStatusMsg("Cast disconnected \u2014 back to this device, full boombox sound.");
+  });
+}
 $("seekBar").addEventListener("pointerdown",function(){ scrubbing=true; });
 $("seekBar").addEventListener("input",function(){
   scrubbing=true;
