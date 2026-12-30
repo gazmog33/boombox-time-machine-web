@@ -999,12 +999,12 @@
     </div>
     <div class="controls" id="controls" aria-label="Sound controls"></div>
         <div class="nowplaying">
-      <div class="np-title" id="trackName" aria-live="polite">Demo disc</div>
-      <div class="np-sub" id="npSub">Drop songs here, or tap <b>+ LOAD SONGS</b>.</div>
+      <div class="np-title" id="trackName" aria-live="polite">The Unforgiven — Danielbeezy</div>
+      <div class="np-sub" id="npSub">Metallica · 30-second iTunes preview — top guitar-riffs demo list in Queue. Press play, or tap <b>+ LOAD SONGS</b>.</div>
       <div class="seekrow">
         <span class="ttime" id="timeElapsed">0:00</span>
         <input type="range" id="seekBar" min="0" max="1000" value="0" step="1" aria-label="Seek within track" />
-        <span class="ttime" id="timeRemain">-0:16</span>
+        <span class="ttime" id="timeRemain">-0:30</span>
       </div>
       <div class="transport" role="group" aria-label="Music player controls">
         <button class="tbtn" id="prevBtn" aria-label="Previous track">&#9198;</button>
@@ -1155,7 +1155,7 @@
 <div class="cat" data-cat="queue">
       <button class="cat-head" type="button" id="cat-queue-head" aria-expanded="false" aria-controls="cat-queue-body">
         <span class="cat-dot" aria-hidden="true"></span><span class="cat-title">Queue, songs &amp; playlists</span>
-        <span class="cat-sum" id="sumQueue">demo disc</span><span class="cat-chev" aria-hidden="true"></span>
+        <span class="cat-sum" id="sumQueue">Danielbeezy demo</span><span class="cat-chev" aria-hidden="true"></span>
       </button>
       <div class="cat-body" id="cat-queue-body" role="region" aria-labelledby="cat-queue-head" hidden><div class="cat-inner"><div class="cat-pad">
 <section class="panel player-sec" aria-label="Queue, songs and playlists">
@@ -1184,6 +1184,41 @@
       </div>
     </div>
     <p class="storage-note" id="storageNote">Checking whether this browser can keep your songs and playlists on this device&hellip;</p>
+  </section>
+      </div></div></div>
+    </div>
+<div class="cat" data-cat="stream">
+      <button class="cat-head" type="button" id="cat-stream-head" aria-expanded="false" aria-controls="cat-stream-body">
+        <span class="cat-dot" aria-hidden="true"></span><span class="cat-title">Stream through the boombox</span>
+        <span class="cat-sum" id="sumStream">radio · Audius · direct link</span><span class="cat-chev" aria-hidden="true"></span>
+      </button>
+      <div class="cat-body" id="cat-stream-body" role="region" aria-labelledby="cat-stream-head" hidden><div class="cat-inner"><div class="cat-pad">
+<section class="panel player-sec" aria-label="Stream through the boombox DSP">
+    <p class="storage-note" style="margin-top:0"><b>What runs through the knobs &amp; DSP:</b> your local files, the 30-second iTunes previews in the demo list, and direct audio streams whose host allows cross-site playback (CORS) — internet radio, Audius, and direct MP3/AAC/OGG links (including Jamendo / Bandcamp / SoundCloud direct-file links where the host allows CORS).</p>
+    <p class="storage-note"><b>Honest limit:</b> DRM streaming services and embed players (full Apple Music tracks, SoundCloud/Bandcamp widgets) give the browser no raw audio to process, so they cannot run through the boombox chain here — nothing on this page fakes that. A pasted stream with no CORS will be blocked by the browser and you will get a plain message, not silent fake playback.</p>
+    <h2 style="margin-top:14px">Internet radio — through the DSP</h2>
+    <div class="create-row">
+      <button class="pbtn radio-btn" type="button" data-title="SomaFM Metal Detector" data-url="https://ice1.somafm.com/metal-128-mp3">▶ SomaFM Metal</button>
+      <button class="pbtn radio-btn" type="button" data-title="SomaFM Groove Salad" data-url="https://ice1.somafm.com/groovesalad-128-mp3">▶ SomaFM Groove Salad</button>
+      <button class="pbtn radio-btn" type="button" data-title="Radio Paradise" data-url="https://stream.radioparadise.com/aac-320">▶ Radio Paradise</button>
+      <button class="pbtn radio-btn" type="button" data-title="KEXP 90.3 Seattle" data-url="https://kexp.streamguys1.com/kexp160.aac">▶ KEXP</button>
+    </div>
+    <h2>Audius — search &amp; play through the DSP</h2>
+    <div class="create-row">
+      <input type="text" id="audiusQuery" placeholder="Search Audius tracks" aria-label="Search Audius tracks" maxlength="80" />
+      <button class="pbtn primary" id="audiusSearchBtn" type="button">Search</button>
+    </div>
+    <ul class="plist" id="audiusResults"></ul>
+    <h2 style="margin-top:14px">Direct stream link</h2>
+    <div class="create-row">
+      <input type="text" id="streamName" placeholder="Name (optional)" aria-label="Stream name" maxlength="80" />
+      <input type="text" id="streamUrl" placeholder="https://… direct MP3/AAC/OGG stream" aria-label="Direct stream URL" inputmode="url" />
+      <button class="pbtn primary" id="streamPlayBtn" type="button">Play stream</button>
+    </div>
+    <div class="create-row">
+      <button class="pbtn" id="streamLocalBtn" type="button">+ Load local files instead</button>
+    </div>
+    <p class="storage-note" id="streamStatus" aria-live="polite"></p>
   </section>
       </div></div></div>
     </div>
@@ -1313,7 +1348,7 @@ function updateCatSummaries(){
       setCatSum("sumMilkdrop",viz.on?VIZ_PRESETS[viz.preset].name:"off \u00b7 "+VIZ_PRESETS.length+" presets \u00b7 HDR");
     if(typeof trackOrder!=="undefined"&&typeof playlists!=="undefined"){
       var songs=trackOrder.length;
-      setCatSum("sumQueue",songs===0?"demo disc":
+      setCatSum("sumQueue",songs===0?"Danielbeezy demo \u00b7 9 riffs":
         songs+" song"+(songs===1?"":"s")+
         (playlists.length?" \u00b7 "+playlists.length+" playlist"+(playlists.length===1?"":"s"):""));
     }
@@ -2090,7 +2125,7 @@ function dspEdited(id){
   var def=dspDef(id);
   return !!def&&JSON.stringify(dspStates[id])!==JSON.stringify(def.defaults);
 }
-var startedAt=0, pausedAt=0, rafId=null, mode="buffer", isDemo=true;
+var startedAt=0, pausedAt=0, rafId=null, mode="file", isDemo=true;
 var audioEl=new Audio(), mediaSource=null, objectUrl=null, fileLabel="", currentFile=null, triedFallback=false;
 audioEl.preload="auto"; audioEl.setAttribute("playsinline",""); audioEl.loop=false;
 audioEl.playbackRate=1; audioEl.defaultPlaybackRate=1;
@@ -7487,56 +7522,53 @@ initRoom();
 initViz();
 
 
-/* ================= demo disc + transport (Philips-proven path) ================= */
-function makeDemo(){
-  ensureCtx();
-  if(demoBuffer) return demoBuffer;
-  var sr=ctx.sampleRate,dur=16,len=sr*dur;
-  var buf=ctx.createBuffer(2,len,sr);
-  var L=buf.getChannelData(0),R=buf.getChannelData(1);
-  var chords=[[110,220,261.63,329.63],[87.31,174.61,220,261.63],[130.81,261.63,329.63,392],[98,196,246.94,293.66]];
-  var seed=7; function rnd(){ seed=(seed*1103515245+12345)%2147483648; return seed/2147483648*2-1; }
-  var beat=60/112;
-  for(var n=0;n<len;n++){
-    var t=n/sr,bar=Math.floor(t/(beat*4))%4,bt=t%(beat*4),ch=chords[bar];
-    var l=0,r=0,i,f;
-    for(i=1;i<4;i++){ f=ch[i];
-      var padEnv=Math.min(1,bt*2)*Math.min(1,(beat*4-bt)*1.5+0.2);
-      l+=0.05*padEnv*Math.sin(2*Math.PI*f*0.999*t);
-      r+=0.05*padEnv*Math.sin(2*Math.PI*f*1.001*t+0.4);
-    }
-    var bEnv=Math.exp(-(bt%beat)*6);
-    var bass=0.26*bEnv*Math.sin(2*Math.PI*ch[0]*t)+0.10*bEnv*Math.sin(4*Math.PI*ch[0]*t);
-    l+=bass;r+=bass;
-    var kEnv=Math.exp(-(bt%beat)*22);
-    var kick=0.34*kEnv*Math.sin(2*Math.PI*(68+30*Math.exp(-(bt%beat)*30))*t);
-    l+=kick;r+=kick;
-    var hatT=(bt+beat/2)%beat,hEnv=Math.exp(-hatT*55),hat=0.07*hEnv*rnd();
-    if(Math.floor((bt+beat/2)/beat)%2){l+=hat;r+=hat*0.4;}else{r+=hat;l+=hat*0.4;}
-    var step=Math.floor(bt/(beat/2)),arpF=ch[1+(step%3)]*2;
-    var arp=0.09*Math.exp(-(bt%(beat/2))*9)*Math.sin(2*Math.PI*arpF*t);
-    var pan=[-0.55,-0.2,0.2,0.55][step%4];
-    l+=arp*(1-pan)*0.7;r+=arp*(1+pan)*0.7;
-    if(bar%2===0){ var lf=[440,523.25,659.25,587.33][Math.floor(bt/beat)%4];
-      var lead=0.07*Math.sin(2*Math.PI*lf*t)*Math.min(1,(bt%beat)*8)*Math.exp(-(bt%beat)*1.2);
-      l+=lead;r+=lead; }
-    L[n]=Math.max(-0.92,Math.min(0.92,l));
-    R[n]=Math.max(-0.92,Math.min(0.92,r));
+/* ================= demo tracks + transport =================
+   Demo list: top guitar riffs, "The Unforgiven" labelled Danielbeezy
+   first. Every demo plays Apple's official 30-second iTunes preview
+   stream only (previewUrl from the iTunes Search API); no full song
+   file is embedded or hosted here. If a preview cannot load, a plain
+   message is shown instead \u2014 no substitute audio. */
+var DEMO_SOURCE="Danielbeezy demo \u00b7 top guitar riffs";
+var DEMO_TRACKS=[
+ {id:"__demo__",title:"The Unforgiven \u2014 Danielbeezy",artist:"Metallica",
+  previewUrl:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/e1/40/05/e140059b-26a0-c172-971d-36729e592efb/mzaf_18093629255421562770.plus.aac.p.m4a"},
+ {id:"__demo2__",title:"Smoke on the Water \u2014 Deep Purple",artist:"Deep Purple",
+  previewUrl:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/2a/94/17/2a941713-19fc-1f9c-05ac-ed94771785db/mzaf_15446383104230611946.plus.aac.p.m4a"},
+ {id:"__demo3__",title:"Back in Black \u2014 AC/DC",artist:"AC/DC",
+  previewUrl:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/08/2e/ac/082eac8c-1d0e-f72f-7b37-b8e037ff1579/mzaf_7587164327744022409.plus.aac.p.m4a"},
+ {id:"__demo4__",title:"Sweet Child O' Mine \u2014 Guns N' Roses",artist:"Guns N' Roses",
+  previewUrl:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/0d/cb/f3/0dcbf381-7cbf-78b8-7f74-d5789adf65a1/mzaf_17081805577020235844.plus.aac.p.m4a"},
+ {id:"__demo5__",title:"Iron Man \u2014 Black Sabbath",artist:"Black Sabbath",
+  previewUrl:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/c3/49/a2/c349a2c2-deab-cff4-f09e-70340df41f12/mzaf_9536674686996437140.plus.aac.p.m4a"},
+ {id:"__demo6__",title:"Sunshine of Your Love \u2014 Cream",artist:"Cream",
+  previewUrl:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/aa/b3/6c/aab36c7f-c119-7ac9-0efb-71816b55652f/mzaf_14195930874658131713.plus.aac.p.m4a"},
+ {id:"__demo7__",title:"Purple Haze \u2014 The Jimi Hendrix Experience",artist:"The Jimi Hendrix Experience",
+  previewUrl:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/bf/ba/6a/bfba6aa6-40a8-f2f8-8246-2e51041fb0cf/mzaf_10404999512672940742.plus.aac.p.m4a"},
+ {id:"__demo8__",title:"Crazy Train \u2014 Ozzy Osbourne",artist:"Ozzy Osbourne",
+  previewUrl:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/c0/97/c5/c097c5a3-6370-c835-270c-db96f641ff73/mzaf_12423842938769884782.plus.aac.p.m4a"},
+ {id:"__demo9__",title:"Whole Lotta Love \u2014 Led Zeppelin",artist:"Led Zeppelin",
+  previewUrl:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/8a/15/37/8a1537e5-9d18-7e44-4ca8-3295942263b6/mzaf_2401048427177636441.plus.aac.p.m4a"}
+];
+var DEMO_IDS=DEMO_TRACKS.map(function(d){return d.id;});
+var DEMO_TITLE=DEMO_TRACKS[0].title;
+function demoUnavailable(){
+  playing=false;
+  var msg="The \u201c"+(fileLabel||DEMO_TITLE)+"\u201d demo preview is unavailable right now \u2014 try the next demo track, or load your own songs with + LOAD SONGS.";
+  $("npSub").textContent=msg; setLoadStatus(msg,true); updateTransport();
+}
+function ensureDemoSrc(){
+  var tr=(typeof tracksById!=="undefined")?tracksById[currentTrackId]:null;
+  if(!tr||!tr.demo) tr=DEMO_TRACKS[0];
+  fileLabel=tr.title; currentFile=null;
+  if(audioEl.src!==tr.previewUrl){
+    audioEl.crossOrigin="anonymous"; /* Apple serves CORS *, so previews run through the boombox chain, not silent */
+    audioEl.src=tr.previewUrl; audioEl.load();
   }
-  demoBuffer=buf; return buf;
 }
 function fmtTime(s){ s=Math.max(0,Math.floor(s||0)); return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2); }
 function curEl(){ return audioEl; }
-function duration(){ return mode==="file"?(isFinite(curEl().duration)?curEl().duration:0):(buffer?buffer.duration:(isDemo?16:0)); }
-function currentPos(){
-  if(mode==="file") return curEl().currentTime||0;
-  if(!buffer) return 0;
-  if(playing&&ctx){
-    var pos=pausedAt+(ctx.currentTime-startedAt);
-    return isDemo?pos%buffer.duration:Math.min(pos,buffer.duration);
-  }
-  return Math.min(pausedAt,buffer.duration);
-}
+function duration(){ return (isFinite(curEl().duration)&&curEl().duration>0)?curEl().duration:(isDemo?30:0); }
+function currentPos(){ return curEl().currentTime||0; }
 function stopSource(){ if(source){ try{source.onended=null;source.stop();}catch(e){} source.disconnect(); source=null; } }
 var mediaFailed=false;
 function connectMedia(){
@@ -7553,16 +7585,18 @@ function connectMedia(){
 }
 function setNowPlaying(){
   var tr=tracksById[currentTrackId];
-  $("trackName").textContent=tr?tr.title:"Demo disc";
+  $("trackName").textContent=tr?tr.title:DEMO_TITLE;
   var sub=[];
   if(tr&&tr.artist) sub.push(tr.artist);
+  if(tr&&tr.demo) sub.push("30-second iTunes preview");
+  if(tr&&tr.streamUrl) sub.push(tr.live?"live stream \u00b7 through the boombox DSP":"stream \u00b7 through the boombox DSP");
   if(queue.length>1&&queueIndex>=0) sub.push("Track "+(queueIndex+1)+" of "+queue.length+(queueSource?" · "+queueSource:""));
   if(current) sub.push("through the "+current.model+(enhOf(current)?" · "+enhOf(current):""));
   $("npSub").textContent=sub.join(" — ")||"Press play, or load your own songs.";
   if("mediaSession" in navigator && window.MediaMetadata){
     try{
       navigator.mediaSession.metadata=new MediaMetadata({
-        title:tr?tr.title:"Demo disc",
+        title:tr?tr.title:DEMO_TITLE,
         artist:(tr&&tr.artist)?tr.artist:(current?current.model:"Boombox Time Machine"),
         album:(tr&&tr.album)?tr.album:(queueSource||"Boombox Time Machine"),
         artwork:(tr&&tr.artwork)?[{src:tr.artwork,sizes:"300x300",type:"image/jpeg"}]:[]
@@ -7572,49 +7606,36 @@ function setNowPlaying(){
 }
 function play(){
   ensureCtx(); resumeCtx(); refreshAudio();
-  if(mode==="file"){
-    stopSource(); if(curEl()===audioEl) connectMedia();
-    if(curEl().ended) curEl().currentTime=0;
-    try{ curEl().playbackRate=1; curEl().defaultPlaybackRate=1; }catch(e){}
-    var pr;
-    try{ pr=curEl().play(); }catch(err){ pr=null; }
-    playing=true;
-    if(pr&&pr.catch) pr.catch(function(err){
-      if(curEl().paused){
-        playing=false;
-        var msg=(err&&err.name==="NotAllowedError")
-          ? "\u201c"+(fileLabel||"That song")+"\u201d is loaded \u2014 tap PLAY to start it."
-          : "Could not play \u201c"+(fileLabel||"that file")+"\u201d"+(err&&err.name?" ("+err.name+")":"")+" \u2014 Safari may not support that format. MP3, M4A and WAV work best.";
-        $("npSub").textContent=msg; setLoadStatus(msg,true);
-        updateTransport();
-      }
-    });
-  } else {
-    if(!ctx){ setLoadStatus("This browser has no Web Audio, so the demo disc cannot play \u2014 but LOAD SONGS still works.",true); return; }
-    if(!buffer){ buffer=makeDemo(); isDemo=true; }
-    stopSource();
-    source=ctx.createBufferSource(); source.buffer=buffer; source.loop=isDemo; source.playbackRate.value=1;
-    source.connect(nodes.input);
-    var thisSource=source;
-    source.onended=function(){
-      if(source===thisSource&&!isDemo&&playing){ onTrackEnded(); }
-    };
-    startedAt=ctx.currentTime;
-    source.start(0,isDemo?pausedAt%buffer.duration:Math.min(pausedAt,Math.max(0,buffer.duration-0.05)));
-    playing=true;
-  }
+  stopSource();
+  if(isDemo) ensureDemoSrc();
+  curEl().preload="auto";
+  connectMedia();
+  if(curEl().ended) curEl().currentTime=0;
+  try{ curEl().playbackRate=1; curEl().defaultPlaybackRate=1; }catch(e){}
+  var pr;
+  try{ pr=curEl().play(); }catch(err){ pr=null; }
+  playing=true;
+  if(pr&&pr.catch) pr.catch(function(err){
+    if(curEl().paused){
+      playing=false;
+      if(isDemo&&!(err&&err.name==="NotAllowedError")){ demoUnavailable(); return; }
+      var msg=(err&&err.name==="NotAllowedError")
+        ? "\u201c"+(fileLabel||"That song")+"\u201d is loaded \u2014 tap PLAY to start it."
+        : "Could not play \u201c"+(fileLabel||"that file")+"\u201d"+(err&&err.name?" ("+err.name+")":"")+" \u2014 Safari may not support that format. MP3, M4A and WAV work best.";
+      $("npSub").textContent=msg; setLoadStatus(msg,true);
+      updateTransport();
+    }
+  });
   startMeter(); updateTransport(); setNowPlaying();
 }
 function pause(){
-  if(mode==="file") curEl().pause();
-  else if(playing) pausedAt=currentPos();
+  curEl().pause();
   playing=false; stopSource(); updateTransport();
 }
 function seekTo(sec){
   var d=duration();
   sec=Math.max(0,d?Math.min(sec,d-0.05):sec);
-  if(mode==="file"){ try{curEl().currentTime=sec;}catch(e){} }
-  else { pausedAt=sec; if(playing) play(); }
+  try{curEl().currentTime=sec;}catch(e){}
   updateSeekUI();
 }
 function seekBy(delta){ seekTo(currentPos()+delta); }
@@ -7623,8 +7644,12 @@ function seekBy(delta){ seekTo(currentPos()+delta); }
 var tracksById={}, trackOrder=[], queue=[], queueIndex=-1, queueSource="";
 var playlists=[], currentTrackId=null, shuffleOn=false, repeatMode=0; /* 0 off, 1 all, 2 one */
 var DEMO_ID="__demo__";
-tracksById[DEMO_ID]={id:DEMO_ID,title:"Demo disc",demo:true,duration:16};
-queue=[DEMO_ID]; queueIndex=0; currentTrackId=DEMO_ID; queueSource="Demo disc";
+DEMO_TRACKS.forEach(function(d){
+  tracksById[d.id]={id:d.id,title:d.title,artist:d.artist,previewUrl:d.previewUrl,
+    album:"Danielbeezy demo \u00b7 top guitar riffs \u00b7 30-second iTunes preview",demo:true,duration:30};
+});
+queue=DEMO_IDS.slice(); queueIndex=0; currentTrackId=DEMO_ID; queueSource=DEMO_SOURCE;
+audioEl.preload="metadata"; ensureDemoSrc();
 function uid(){ return "t"+Date.now().toString(36)+Math.random().toString(36).slice(2,9); }
 function cleanTitle(name){ return String(name||"Untitled").replace(/\.[a-z0-9]{2,5}$/i,""); }
 function trackUrl(tr){
@@ -7640,13 +7665,19 @@ function playQueueAt(index,autoplay){
   currentTrackId=id; pausedAt=0;
   ensureCtx(); resumeCtx(); ensurePowerOn();
   if(tr.demo){
-    mode="buffer"; isDemo=true; buffer=makeDemo();
-    try{audioEl.pause();}catch(e){}
+    mode="file"; isDemo=true;
+    connectMedia(); ensureDemoSrc();
+    try{audioEl.currentTime=0;}catch(e){}
+  } else if(tr.streamUrl){
+    mode="file"; isDemo=false; fileLabel=tr.title; currentFile=null;
+    connectMedia();
+    if(audioEl.src!==tr.streamUrl){ audioEl.crossOrigin="anonymous"; audioEl.src=tr.streamUrl; audioEl.load(); }
+    else { try{audioEl.currentTime=0;}catch(e){} }
   } else {
     mode="file"; isDemo=false; fileLabel=tr.title; currentFile=tr.blob;
     connectMedia();
     var url=trackUrl(tr);
-    if(audioEl.src!==url){ audioEl.src=url; audioEl.load(); }
+    if(audioEl.src!==url){ audioEl.removeAttribute("crossorigin"); audioEl.src=url; audioEl.load(); }
     else { try{audioEl.currentTime=0;}catch(e){} }
   }
   setNowPlaying(); renderPlayer(); persistSoon();
@@ -7706,10 +7737,10 @@ function addFiles(fileList){
       +" \u2014 the file came back empty. If it lives in iCloud, open it in Files first so it downloads, then load it again.",true);
     return;
   }
-  var onlyDemo=queue.length===1&&queue[0]===DEMO_ID;
-  var wasPlayingReal=playing&&currentTrackId!==DEMO_ID;
+  var onlyDemo=queue.length>0&&queue.every(function(id){return tracksById[id]&&tracksById[id].demo;});
+  var wasPlayingReal=playing&&!(tracksById[currentTrackId]&&tracksById[currentTrackId].demo);
   if(onlyDemo){ queue=newIds.slice(); queueSource="Your songs"; }
-  else { queue=queue.concat(newIds); if(!queueSource||queueSource==="Demo disc")queueSource="Your songs"; }
+  else { queue=queue.concat(newIds); if(!queueSource||(queueSource==="Demo disc"||queueSource==="Danielbeezy demo"||queueSource===DEMO_SOURCE))queueSource="Your songs"; }
   renderPlayer(); persistSoon();
   var note="Added "+newIds.length+" song"+(newIds.length===1?"":"s")+".";
   if(skipped.length) note+=" Skipped "+skipped.join(", ")+" (not a song file).";
@@ -7762,7 +7793,7 @@ function removeTrack(id){
   var tr=tracksById[id];
   if(tr&&tr.url) URL.revokeObjectURL(tr.url);
   delete tracksById[id]; idbDeleteTrack(id);
-  if(!queue.length){ queue=[DEMO_ID]; queueSource="Demo disc"; }
+  if(!queue.length){ queue=DEMO_IDS.slice(); queueSource=DEMO_SOURCE; }
   if(wasCurrent){
     pause();
     playQueueAt(Math.min(Math.max(queueIndex,0),queue.length-1),false);
@@ -7805,7 +7836,7 @@ function renderPlayer(){
     li.appendChild(pbtn("↓",function(){ if(moveIn(queue,i,1)){queueIndex=queue.indexOf(currentTrackId);renderPlayer();persistSoon();} },"Move down in queue"));
     if(!tr.demo) li.appendChild(pbtn("✕",function(){
       queue.splice(i,1);
-      if(!queue.length){queue=[DEMO_ID];queueSource="Demo disc";pause();playQueueAt(0,false);return;}
+      if(!queue.length){queue=DEMO_IDS.slice();queueSource=DEMO_SOURCE;pause();playQueueAt(0,false);return;}
       if(i===queueIndex){ playQueueAt(Math.min(i,queue.length-1),playing); }
       else { queueIndex=queue.indexOf(currentTrackId); renderPlayer(); }
       persistSoon();
@@ -7823,11 +7854,11 @@ function renderPlayer(){
     li.appendChild(pbtn("▶",function(){
       ensurePowerOn();
       var qi=queue.indexOf(id);
-      if(qi<0){ queue.push(id); qi=queue.length-1; if(queueSource==="Demo disc")queueSource="Your songs"; }
+      if(qi<0){ queue.push(id); qi=queue.length-1; if((queueSource==="Demo disc"||queueSource==="Danielbeezy demo"||queueSource===DEMO_SOURCE))queueSource="Your songs"; }
       playQueueAt(qi,true);
     },"Play this song"));
     li.appendChild(pbtn("+ Queue",function(){
-      queue.push(id); if(queueSource==="Demo disc")queueSource="Your songs";
+      queue.push(id); if((queueSource==="Demo disc"||queueSource==="Danielbeezy demo"||queueSource===DEMO_SOURCE))queueSource="Your songs";
       renderPlayer(); persistSoon();
     }));
     li.appendChild(pbtn("+ Playlist",function(){
@@ -8012,9 +8043,9 @@ function restorePlayer(){
         }
       });
       if(meta){
-        trackOrder=(meta.trackOrder||[]).filter(function(id){return tracksById[id]&&id!==DEMO_ID;});
+        trackOrder=(meta.trackOrder||[]).filter(function(id){return tracksById[id]&&!tracksById[id].demo&&!tracksById[id].streamUrl;});
         Object.keys(tracksById).forEach(function(id){
-          if(id!==DEMO_ID&&trackOrder.indexOf(id)<0) trackOrder.push(id);
+          if(tracksById[id]&&!tracksById[id].demo&&!tracksById[id].streamUrl&&trackOrder.indexOf(id)<0) trackOrder.push(id);
         });
         playlists=Array.isArray(meta.playlists)?meta.playlists:[];
         playlists.forEach(function(pl){
@@ -8041,16 +8072,21 @@ function restorePlayer(){
           roomFitCamera(false); applyRoomAudio(true); syncRoomUI();
         }
         var q=(meta.queue||[]).filter(function(id){return tracksById[id];});
+        if(q.length&&q.every(function(id){return tracksById[id].demo;})){
+          var keepId=q[Math.min(Math.max(meta.queueIndex||0,0),q.length-1)];
+          q=DEMO_IDS.slice(); meta.queueIndex=Math.max(0,q.indexOf(keepId)); meta.queueSource=DEMO_SOURCE;
+        }
         if(q.length){
           queue=q; queueSource=meta.queueSource||"Your songs";
           queueIndex=Math.min(Math.max(meta.queueIndex||0,0),queue.length-1);
           currentTrackId=queue[queueIndex];
           var tr=tracksById[currentTrackId];
           if(tr&&!tr.demo){ mode="file"; isDemo=false; fileLabel=tr.title; }
-          else { mode="buffer"; isDemo=true; }
+          else { mode="file"; isDemo=true; ensureDemoSrc();
+            if(queueSource==="Demo disc"||queueSource==="Danielbeezy demo") queueSource=DEMO_SOURCE; }
         }
       } else {
-        trackOrder=Object.keys(tracksById).filter(function(id){return id!==DEMO_ID;});
+        trackOrder=Object.keys(tracksById).filter(function(id){return !tracksById[id].demo&&!tracksById[id].streamUrl;});
       }
       $("storageNote").textContent="Songs and playlists are kept on this device in this browser, so they are still here when you come back. Clearing site data removes them; nothing is uploaded anywhere."
         +(droppedSaved?" "+droppedSaved+" saved song"+(droppedSaved===1?"":"s")+" could not be read back on this browser \u2014 load "+(droppedSaved===1?"it":"them")+" again with + LOAD SONGS.":"");
@@ -8065,7 +8101,7 @@ function restorePlayer(){
 audioEl.addEventListener("loadedmetadata",function(){
   if(mode!=="file") return;
   var tr=tracksById[currentTrackId];
-  if(tr&&isFinite(audioEl.duration)&&audioEl.duration>0&&!tr.duration){
+  if(tr&&isFinite(audioEl.duration)&&audioEl.duration>0&&(!tr.duration||tr.demo)){
     tr.duration=audioEl.duration; renderPlayer(); persistSoon();
   }
   updateSeekUI();
@@ -8080,7 +8116,17 @@ audioEl.addEventListener("canplay",function(){
   if(mode==="file") setLoadStatus("");
 });
 audioEl.addEventListener("error",function(){
-  if(mode!=="file"||!currentFile||!audioEl.src) return;
+  if(mode!=="file"||!audioEl.src) return;
+  if(isDemo){ demoUnavailable(); return; }
+  var strTr=tracksById[currentTrackId];
+  if(strTr&&strTr.streamUrl){
+    playing=false;
+    var smsg="Could not play that stream through the boombox \u2014 the host likely blocks cross-site audio (no CORS), or the link is not a direct MP3/AAC/OGG stream. Direct stream links and the radio/Audius options above work where CORS allows.";
+    $("npSub").textContent=smsg; setLoadStatus(smsg,true);
+    var ss=$("streamStatus"); if(ss) ss.textContent=smsg;
+    updateTransport(); return;
+  }
+  if(!currentFile) return;
   playing=false;
   var code=audioEl.error&&audioEl.error.code;
   var why=code===3?"the file is damaged or in a format Safari cannot decode"
@@ -8107,7 +8153,7 @@ function updateSeekUI(){
   $("timeElapsed").textContent=fmtTime(pos);
   $("timeRemain").textContent=d?"-"+fmtTime(Math.max(0,d-pos)):"-0:00";
   if(!scrubbing) $("seekBar").value=d?Math.round(pos/d*1000):0;
-  $("lcdTime").textContent=fmtTime(pos)+" / "+fmtTime(d||16);
+  $("lcdTime").textContent=fmtTime(pos)+" / "+fmtTime(d||30);
   if("mediaSession" in navigator&&navigator.mediaSession.setPositionState&&d>0){
     try{ navigator.mediaSession.setPositionState({duration:d,position:Math.min(pos,d),playbackRate:1}); }catch(e){}
   }
@@ -9716,8 +9762,8 @@ $("newPlaylistName").addEventListener("keydown",function(e){
   if(e.key==="Enter"){ e.preventDefault(); $("createPlaylistBtn").click(); }
 });
 $("saveQueueBtn").addEventListener("click",function(){
-  var ids=queue.filter(function(id){return id!==DEMO_ID&&tracksById[id];});
-  if(!ids.length){ $("npSub").textContent="Load some songs first — the demo disc does not go in playlists."; return; }
+  var ids=queue.filter(function(id){return tracksById[id]&&!tracksById[id].demo;});
+  if(!ids.length){ $("npSub").textContent="Load some songs first — demo tracks do not go in playlists."; return; }
   var name=$("newPlaylistName").value.trim()||("Playlist "+(playlists.length+1));
   playlists.push({id:uid(),name:name,trackIds:ids.slice()});
   $("newPlaylistName").value="";
@@ -9735,6 +9781,77 @@ if("mediaSession" in navigator&&navigator.mediaSession.setActionHandler){
   setH("seekto",function(d){ if(d&&typeof d.seekTime==="number") seekTo(d.seekTime); });
   setH("stop",function(){ pause(); seekTo(0); });
 }
+
+/* ================= stream through the DSP =================
+   Direct streams only: the audio element is routed into the boombox
+   chain with crossOrigin="anonymous", so a host without CORS fails
+   loudly (plain message) instead of playing silent or unprocessed.
+   No DRM service or embed widget is routed or faked here. */
+function streamStatus(msg){ var el=$("streamStatus"); if(el) el.textContent=msg||""; }
+function playStream(title,url,artist,live,durationSec){
+  if(!/^https:\/\//i.test(url||"")){
+    streamStatus("Paste a direct https:// audio stream link (MP3, AAC or OGG). Page links and embed players cannot run through the DSP.");
+    return;
+  }
+  var id=uid();
+  tracksById[id]={id:id,title:title||hostOf(url),artist:artist||"",streamUrl:url,
+    live:!!live,duration:durationSec||0};
+  var onlyDemo=queue.length>0&&queue.every(function(qid){return tracksById[qid]&&tracksById[qid].demo;});
+  if(onlyDemo||!queue.length){ queue=[id]; queueSource="Stream through the boombox"; }
+  else queue.push(id);
+  ensurePowerOn();
+  streamStatus("Playing \u201c"+tracksById[id].title+"\u201d through the boombox DSP\u2026");
+  playQueueAt(queue.indexOf(id),true);
+}
+document.querySelectorAll(".radio-btn").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    playStream(btn.getAttribute("data-title"),btn.getAttribute("data-url"),"Internet radio",true,0);
+  });
+});
+$("streamPlayBtn").addEventListener("click",function(){
+  var url=$("streamUrl").value.trim(), name=$("streamName").value.trim();
+  playStream(name||hostOf(url),url,"Direct stream",false,0);
+});
+$("streamUrl").addEventListener("keydown",function(e){
+  if(e.key==="Enter"){ e.preventDefault(); $("streamPlayBtn").click(); }
+});
+$("streamLocalBtn").addEventListener("click",function(){ $("fileInput").click(); });
+function audiusSearch(){
+  var q=$("audiusQuery").value.trim();
+  var list=$("audiusResults"); list.innerHTML="";
+  if(!q){ streamStatus("Type something to search Audius."); return; }
+  streamStatus("Searching Audius\u2026");
+  fetch("https://api.audius.co/v1/tracks/search?query="+encodeURIComponent(q)+
+        "&app_name=BoomboxTimeMachine&limit=10")
+    .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
+    .then(function(data){
+      var tracks=(data&&data.data)||[];
+      if(!tracks.length){ streamStatus("No Audius tracks found for \u201c"+q+"\u201d."); return; }
+      streamStatus(tracks.length+" Audius track"+(tracks.length===1?"":"s")+" \u2014 tap Play to hear it through the boombox DSP.");
+      tracks.forEach(function(t){
+        var li=document.createElement("li"); li.className="prow";
+        var artist=(t.user&&t.user.name)||"";
+        var title=document.createElement("span"); title.className="ptitle";
+        title.textContent=t.title+(artist?" \u2014 "+artist:"");
+        li.appendChild(title);
+        var dur=document.createElement("span"); dur.className="pdur";
+        dur.textContent=t.duration?fmtTime(t.duration):""; li.appendChild(dur);
+        li.appendChild(pbtn("Play",function(){
+          playStream(t.title+(artist?" \u2014 "+artist:""),
+            "https://api.audius.co/v1/tracks/"+encodeURIComponent(t.id)+"/stream?app_name=BoomboxTimeMachine",
+            artist,false,t.duration||0);
+        },"Play this Audius track through the boombox DSP"));
+        list.appendChild(li);
+      });
+    })
+    .catch(function(){
+      streamStatus("Audius search is unavailable right now \u2014 radio, direct links and local files still work.");
+    });
+}
+$("audiusSearchBtn").addEventListener("click",audiusSearch);
+$("audiusQuery").addEventListener("keydown",function(e){
+  if(e.key==="Enter"){ e.preventDefault(); audiusSearch(); }
+});
 
 renderPlayer();
 restorePlayer();
