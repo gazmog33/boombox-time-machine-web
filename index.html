@@ -999,7 +999,7 @@
     </div>
     <div class="controls" id="controls" aria-label="Sound controls"></div>
         <div class="nowplaying">
-      <div class="np-title" id="trackName" aria-live="polite">The Unforgiven — Danielbeezy</div>
+      <div class="np-title" id="trackName" aria-live="polite">The Unforgiven — Metallica</div>
       <div class="np-sub" id="npSub">Metallica · 30-second iTunes preview — top guitar-riffs demo list in Queue. Press play, or tap <b>+ LOAD SONGS</b>.</div>
       <div class="seekrow">
         <span class="ttime" id="timeElapsed">0:00</span>
@@ -1155,7 +1155,7 @@
 <div class="cat" data-cat="queue">
       <button class="cat-head" type="button" id="cat-queue-head" aria-expanded="false" aria-controls="cat-queue-body">
         <span class="cat-dot" aria-hidden="true"></span><span class="cat-title">Queue, songs &amp; playlists</span>
-        <span class="cat-sum" id="sumQueue">Danielbeezy demo</span><span class="cat-chev" aria-hidden="true"></span>
+        <span class="cat-sum" id="sumQueue">Demo</span><span class="cat-chev" aria-hidden="true"></span>
       </button>
       <div class="cat-body" id="cat-queue-body" role="region" aria-labelledby="cat-queue-head" hidden><div class="cat-inner"><div class="cat-pad">
 <section class="panel player-sec" aria-label="Queue, songs and playlists">
@@ -1348,7 +1348,7 @@ function updateCatSummaries(){
       setCatSum("sumMilkdrop",viz.on?VIZ_PRESETS[viz.preset].name:"off \u00b7 "+VIZ_PRESETS.length+" presets \u00b7 HDR");
     if(typeof trackOrder!=="undefined"&&typeof playlists!=="undefined"){
       var songs=trackOrder.length;
-      setCatSum("sumQueue",songs===0?"Danielbeezy demo \u00b7 9 riffs":
+      setCatSum("sumQueue",songs===0?"Demo \u00b7 9 riffs":
         songs+" song"+(songs===1?"":"s")+
         (playlists.length?" \u00b7 "+playlists.length+" playlist"+(playlists.length===1?"":"s"):""));
     }
@@ -7523,14 +7523,14 @@ initViz();
 
 
 /* ================= demo tracks + transport =================
-   Demo list: top guitar riffs, "The Unforgiven" labelled Danielbeezy
+   Demo list: top guitar riffs, "The Unforgiven" first.
    first. Every demo plays Apple's official 30-second iTunes preview
    stream only (previewUrl from the iTunes Search API); no full song
    file is embedded or hosted here. If a preview cannot load, a plain
    message is shown instead \u2014 no substitute audio. */
-var DEMO_SOURCE="Danielbeezy demo \u00b7 top guitar riffs";
+var DEMO_SOURCE="Demo \u00b7 top guitar riffs";
 var DEMO_TRACKS=[
- {id:"__demo__",title:"The Unforgiven \u2014 Danielbeezy",artist:"Metallica",
+ {id:"__demo__",title:"The Unforgiven \u2014 Metallica",artist:"Metallica",
   previewUrl:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/e1/40/05/e140059b-26a0-c172-971d-36729e592efb/mzaf_18093629255421562770.plus.aac.p.m4a"},
  {id:"__demo2__",title:"Smoke on the Water \u2014 Deep Purple",artist:"Deep Purple",
   previewUrl:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/2a/94/17/2a941713-19fc-1f9c-05ac-ed94771785db/mzaf_15446383104230611946.plus.aac.p.m4a"},
@@ -7646,7 +7646,7 @@ var playlists=[], currentTrackId=null, shuffleOn=false, repeatMode=0; /* 0 off, 
 var DEMO_ID="__demo__";
 DEMO_TRACKS.forEach(function(d){
   tracksById[d.id]={id:d.id,title:d.title,artist:d.artist,previewUrl:d.previewUrl,
-    album:"Danielbeezy demo \u00b7 top guitar riffs \u00b7 30-second iTunes preview",demo:true,duration:30};
+    album:"Demo \u00b7 top guitar riffs \u00b7 30-second iTunes preview",demo:true,duration:30};
 });
 queue=DEMO_IDS.slice(); queueIndex=0; currentTrackId=DEMO_ID; queueSource=DEMO_SOURCE;
 audioEl.preload="metadata"; ensureDemoSrc();
@@ -7740,7 +7740,7 @@ function addFiles(fileList){
   var onlyDemo=queue.length>0&&queue.every(function(id){return tracksById[id]&&tracksById[id].demo;});
   var wasPlayingReal=playing&&!(tracksById[currentTrackId]&&tracksById[currentTrackId].demo);
   if(onlyDemo){ queue=newIds.slice(); queueSource="Your songs"; }
-  else { queue=queue.concat(newIds); if(!queueSource||(queueSource==="Demo disc"||queueSource==="Danielbeezy demo"||queueSource===DEMO_SOURCE))queueSource="Your songs"; }
+  else { queue=queue.concat(newIds); if(!queueSource||(queueSource==="Demo disc"||queueSource===DEMO_SOURCE))queueSource="Your songs"; }
   renderPlayer(); persistSoon();
   var note="Added "+newIds.length+" song"+(newIds.length===1?"":"s")+".";
   if(skipped.length) note+=" Skipped "+skipped.join(", ")+" (not a song file).";
@@ -7854,11 +7854,11 @@ function renderPlayer(){
     li.appendChild(pbtn("▶",function(){
       ensurePowerOn();
       var qi=queue.indexOf(id);
-      if(qi<0){ queue.push(id); qi=queue.length-1; if((queueSource==="Demo disc"||queueSource==="Danielbeezy demo"||queueSource===DEMO_SOURCE))queueSource="Your songs"; }
+      if(qi<0){ queue.push(id); qi=queue.length-1; if((queueSource==="Demo disc"||queueSource===DEMO_SOURCE))queueSource="Your songs"; }
       playQueueAt(qi,true);
     },"Play this song"));
     li.appendChild(pbtn("+ Queue",function(){
-      queue.push(id); if((queueSource==="Demo disc"||queueSource==="Danielbeezy demo"||queueSource===DEMO_SOURCE))queueSource="Your songs";
+      queue.push(id); if((queueSource==="Demo disc"||queueSource===DEMO_SOURCE))queueSource="Your songs";
       renderPlayer(); persistSoon();
     }));
     li.appendChild(pbtn("+ Playlist",function(){
@@ -8083,7 +8083,7 @@ function restorePlayer(){
           var tr=tracksById[currentTrackId];
           if(tr&&!tr.demo){ mode="file"; isDemo=false; fileLabel=tr.title; }
           else { mode="file"; isDemo=true; ensureDemoSrc();
-            if(queueSource==="Demo disc"||queueSource==="Danielbeezy demo") queueSource=DEMO_SOURCE; }
+            if(queueSource==="Demo disc"||(queueSource&&queueSource.indexOf("top guitar riffs")>-1)) queueSource=DEMO_SOURCE; }
         }
       } else {
         trackOrder=Object.keys(tracksById).filter(function(id){return !tracksById[id].demo&&!tracksById[id].streamUrl;});
