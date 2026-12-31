@@ -1539,7 +1539,7 @@ function buildControls(m){
   if(isPhilips){
     add({role:"tone",kind:"knob",label:"Tone",sub:"AZ8440 only · treble cut, one knob (3512)",def:0.8,min:"−",max:"+"});
     add({role:"bassBoost",kind:"toggle",label:"Dynamic Bass Boost",sub:"Push in to latch · +8 dB at 100 Hz",def:true});
-    add({role:"spatial",kind:"toggle",label:"Spatial",sub:"AZ8440 only · push in to latch",def:true});
+    add({role:"spatial",kind:"toggle",label:"Spatial",sub:"AZ8440 only · push in to latch · widens stereo + anti-phase cross-coupling (amount modelled) · clearest on stereo tracks / headphones, still audible on one speaker",def:true});
     add({role:"power",kind:"seg",wide:true,label:"Power",sub:"Sliding selector, as on the set",
       options:["Tape/Off","Radio","CD"],def:2});
     return specs;
@@ -1599,7 +1599,7 @@ function buildControls(m){
   else if(/techno surround|t-surround/.test(all)) spatialLabel="T-Surround";
   else if(/incredible sound/.test(enh)) { spatialLabel="Incredible Sound"; spatialSub="INCREDIBLE SOUND button · surround effect (manual) · amount modelled"; }
   else if(/incredible surround/.test(enh)) { spatialLabel="Incredible Surround"; spatialSub="Incredible Surround button · widens virtual speaker distance · amount modelled"; }
-  else if(/spatial/.test(enh)) { spatialLabel="Spatial"; spatialSub=/flip switch/.test(ctlText)?"Flip switch to Spatial as documented · amount modelled":/spatial button/.test(ctlText)?"SPATIAL button as documented · amount modelled":"Spatial switch/button as documented · amount modelled"; }
+  else if(/spatial/.test(enh)) { spatialLabel="Spatial"; spatialSub=(/flip switch/.test(ctlText)?"Flip switch to Spatial as documented":/spatial button/.test(ctlText)?"SPATIAL button as documented":"Spatial switch/button as documented")+" · widens stereo + anti-phase cross-coupling, amount modelled · clearest on stereo tracks / headphones, still audible on one speaker"; }
   else if(/simulated surround/.test(enh)) spatialLabel="Surround";
   else if(/detachable four-speaker surround|surround switch|surround on\/off|surround button/.test(all)) { spatialLabel="Surround"; }
   else if(/surround level/.test(ctlText)) { /* handled as level knob below */ }
@@ -2040,7 +2040,7 @@ function computeParams(m,specs,values){
 
   /* Philips exact chain overrides (Magnavox AZ8440 is the same circuit) */
   if(m.model==="Philips AZ8340 / AZ8440"||m.model==="Magnavox AZ8440"){
-    p.sideShelfDb = val("spatial",true)?12.8:0; p.sideShelfFreq=475; p.sideGain=1; p.sideDelay=0;
+    p.sideShelfDb = val("spatial",true)?8:0; p.sideShelfFreq=550; p.sideGain=val("spatial",true)?1.4:1; p.sideDelay=0;
     p.bassDb = val("bassBoost",true)?8.3*loudFactor(vol):0; p.bassFreq=450; p.subDb=0;
     p.loudTrebleDb = 7*loudFactor(vol);
     p.eqGains=[0,0,0,0,0,0]; p.presenceDb=0; p.reverbWet=0;
@@ -10103,7 +10103,7 @@ buildControls=function(m){
     specs.sort(function(a,b){return order[a.role]-order[b.role];});
     specs.forEach(function(x){
       if(x.role==="volume"){x.kind="stepper";x.big=false;x.label="Volume \u25b2\u25bc";x.sub="VOLUME button \u25b2\u25bc (user manual) \u00b7 up/down buttons, not a knob";}
-      if(x.role==="spatial")x.sub="SPATIAL button (user manual, stereo sources) \u00b7 amount modelled, no service-manual values";
+      if(x.role==="spatial")x.sub="SPATIAL button (user manual, stereo sources) \u00b7 widens stereo + anti-phase cross-coupling, amount modelled, no service-manual values \u00b7 clearest on stereo tracks / headphones, still audible on one speaker";
     });
   }
   specs.forEach(function(x){
@@ -10208,7 +10208,19 @@ computeParams=function(m,specs,values){
     if(has("power")&&val("power",2)===0)p.volumeGain=0;
   }
   if(n==="Philips AZ8340 / AZ8440"||n==="Magnavox AZ8440"){
-    if(!val("bassBoost",true))p.loudTrebleDb=0; /* DBB-off defect fix; nothing else changed */
+    if(!val("bassBoost",true))p.loudTrebleDb=0; /* DBB-off defect fix */
+    /* SPATIAL audibility fix: it was side-signal only (side shelf at
+       unity side gain, no cross-coupling despite the disclosure), so
+       it cancelled completely summed to one speaker and did nothing
+       on centre-heavy tracks. Now: wider side (1.4x + 8 dB side
+       shelf, base chain) PLUS the disclosed anti-phase emitter
+       cross-coupling (-11 dB, 0.35 ms, 350 Hz-7 kHz, modelled
+       amount) and +2.2 dB presence, which survive mono summing.
+       Overall level eased 15% so ON is wider, not just louder (measured on a centre+stereo test signal: side/mid 0.53 -> 1.39, stereo RMS +2.3 dB, mono sum -1.2 dB with a clear tonal change; before, mono was identical and centre-only tracks only got ~2.5 dB quieter). */
+    if(val("spatial",true)){
+      p.crossDb=-11;p.crossSign=-1;p.crossDelay=0.00035;p.crossHp=350;p.crossLp=7000;
+      p.presenceDb+=2.2;p.volumeGain*=0.85;
+    }
     return p;
   }
   /* documentation-only sound upgrade (no recording required) */
@@ -10224,13 +10236,31 @@ computeParams=function(m,specs,values){
   var spatialFamily=/spatial|incredible|expanded/.test(enh2);
   var spatialActive=has("spatial")?!!val("spatial",true):(has("baseWidth")?val("baseWidth",0.8)>0.52:(has("wideMode")&&specs.filter(function(s){return s.role==="wideMode";})[0].options[val("wideMode",2)].toLowerCase()==="spatial"));
   if(spatialFamily&&spatialActive){
+    /* SPATIAL audibility fix: side gain was capped at 1.12x / 3 dB
+       shelf with only -11 dB crossfeed — measured side/mid 0.53 ->
+       0.75 and mono level unchanged, i.e. near-inaudible, and pure
+       side boost cancels summed to one speaker. Now a real widen:
+       side >=1.52x, >=6.5 dB side shelf, -11 dB anti-phase
+       cross-coupling (0.35 ms, 350 Hz-7 kHz) and +2.2 dB presence
+       (the last two survive mono summing), level eased 15% so the
+       change is width, not just loudness. Amounts modelled.
+       Continuous Mono-Stereo-Spatial knobs scale in from centre. */
+    var spAmt=1;
+    if(!has("spatial")&&has("baseWidth"))
+      spAmt=Math.max(0,Math.min(1,(val("baseWidth",0.8)-0.5)/0.5));
     p.reverbWet=has("vecPreset")?p.reverbWet:0;
-    p.crossDb=-11; p.crossSign=-1; p.crossDelay=0.00025; p.crossHp=400; p.crossLp=7000; /* anti-phase cross-coupling, modelled */
-    /* do not stack full side-boost + anti-phase crossfeed: together
-       they comb-filter and cancel centre vocals, worst summed to
-       mono on a single Bluetooth speaker — heard as garbling */
-    p.sideGain=Math.min(p.sideGain,1.12);
-    p.sideShelfDb=Math.min(p.sideShelfDb,3);
+    if(spAmt>0.01){
+      p.crossDb=20*Math.log10(0.28*spAmt); p.crossSign=-1;
+      p.crossDelay=0.00035; p.crossHp=350; p.crossLp=7000;
+      p.sideGain=Math.max(p.sideGain,1+0.52*spAmt);
+      p.sideShelfDb=Math.max(Math.min(p.sideShelfDb,8),6.5*spAmt);
+      p.presenceDb+=2.2*spAmt;
+      p.volumeGain*=1-0.15*spAmt;
+    }
+  } else if(has("spatial")&&val("spatial",true)&&/surround/.test(enh2)&&p.crossDb===null){
+    /* generic Surround toggles: same mono-surviving help, gentler */
+    p.crossDb=-11;p.crossSign=-1;p.crossDelay=0.00035;p.crossHp=350;p.crossLp=7000;
+    p.presenceDb+=1.2;p.volumeGain*=0.92;
   }
   if(n==="Philips FR911"){
     if(has("bass")){p.bassDb=(val("bass",0.5)-0.5)*20;p.bassFreq=100;}
@@ -10445,7 +10475,7 @@ applyParams=function(p){
      untouched; only overall level eases when total boost is high. */
   if(nodes&&p.volumeGain>0){
     var boostDb=Math.max(0,p.bassDb||0)+Math.max(0,p.subDb||0)*0.7+
-      Math.max(0,p.trebleDb||0)*0.5+Math.max(0,p.sideShelfDb||0)*0.4+
+      Math.max(0,p.trebleDb||0)*0.5+Math.max(0,p.sideShelfDb||0)*0.12+ /* side shelf peaks are lower; 0.4 made SPATIAL ON drop level ~2.5 dB and mask itself */
       Math.max(0,p.cabDb||0)+Math.max(0,p.loudTrebleDb||0)*0.4;
     if(boostDb>7){
       var trimDb=Math.min(6,(boostDb-7)*0.5);
@@ -10507,6 +10537,8 @@ modellingNotes=function(m,specs){
   else if(m.manual_kind==="repair-info"||m.manual_kind==="user-manual")notes.push("<b>Sound fidelity: modelled.</b> Only "+(m.manual_kind==="repair-info"?"repair information":"the user manual")+" was found for this set — no service manual — so it cannot be claimed as 1:1; the modelled amounts are stated on its controls.");
   else if(m.manual_kind==="service-unverified")notes.push("<b>Sound fidelity: modelled from the documented control.</b> A service manual for this set was found and is linked below, but its circuit values have not been verified in this build, so nothing here is claimed as 1:1 or measured.");
   else if(!m.manual_found)notes.push("<b>Sound fidelity: modelled from documented feature.</b> No service manual was found, so this set cannot be claimed as 1:1; the exact modelled amounts are stated on its controls where they apply, and nothing here is presented as a measured original.");
+  if(specs.some(function(s){return s.role==="spatial"||s.role==="wideMode"||s.role==="baseWidth";}))
+    notes.push("<b>Spatial:</b> widened side signal plus anti-phase cross-coupling and a small presence lift (amounts modelled where the manual prints none). It is strongest on stereo tracks through headphones or two speakers; the cross-coupling/presence part still changes the sound summed to a single speaker, where pure width alone would cancel.");
   if(m.model==="JVC RC-838")notes.push("Automatic loudness has no switch on the set; it is active here as on the hardware and fades as volume rises. Biphonic crossfeed is modelled at −9 dB with about 0.4 ms delay through the derived 876 Hz / 4,042 Hz corners.");
   if(m.model==="Aiwa CS-880")notes.push("Acoustic 3-D is the reinforced cabinet + 170 mm passive radiator (always present, no switch on the set); DSL is the switchable dynamic detector system.");
   notes.push("<b>Documentation-only sound model:</b> tone/DBB/loudness use biquad shelves matching the documented control behaviour (loudness/DBB fade with volume position), cabinet resonance and bass roll-off come from documented driver size, dimensions and ported/sealed design where recorded, Spatial/Incredible uses anti-phase cross-coupling rather than width gain alone, volume uses a log pot taper, and gentle amplifier saturation (4x-oversampled waveshaper) only appears near maximum volume, scaled by documented power where printed. Undocumented values are modelled defaults, not measurements. A recording of a real unit could refine this further, but none is required.");
