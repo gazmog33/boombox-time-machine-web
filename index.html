@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
 <title>Boombox Time Machine</title>
-<meta name="description" content="66 vintage boomboxes with manuals behind them, recreated with their own sound, six separate editable DSPs, and a 3D listening room: add unlimited movable speakers in a living room, garage, beach, concert hall, car or club, and hear every one in real spatial audio." />
+<meta name="description" content="66 vintage boomboxes with manuals behind them, recreated with their own sound, seven separate editable DSPs, and a 3D listening room: add unlimited movable speakers in a living room, garage, beach, concert hall, car or club, and hear every one in real spatial audio." />
 <meta property="og:title" content="Boombox Time Machine — 66 boomboxes in a 3D listening room" />
 <meta property="og:description" content="Pick a vintage boombox, load your songs, add as many speakers as you like and drag them around you — in a living room, on a beach, in a concert hall, a car or a club." />
 <meta property="og:type" content="website" />
@@ -171,6 +171,15 @@
   .filebtn input[type="file"]::file-selector-button{display:none}
   .filebtn input[type="file"]::-webkit-file-upload-button{display:none}
   .trackname{align-self:center;color:var(--label-dim);font-size:13px;min-width:0;flex:1 1 160px;line-height:1.4}
+  .roku-help{margin-top:12px;border:1px solid #454a4f;border-radius:14px;background:rgba(255,255,255,.04);color:var(--label)}
+  .roku-help summary{cursor:pointer;list-style:none;padding:13px 16px;font-weight:800;letter-spacing:.1em;font-size:13px;min-height:48px;display:flex;align-items:center;gap:8px}
+  .roku-help summary::-webkit-details-marker{display:none}
+  .roku-help summary:focus-visible{outline:3px solid var(--lcd);outline-offset:2px;border-radius:14px}
+  .roku-help .roku-body{padding:0 16px 14px;color:var(--label-dim);font-size:13.5px;line-height:1.65}
+  .roku-help .roku-body p{margin:0 0 10px}
+  .roku-help .roku-body b{color:var(--label)}
+  .roku-help .roku-body ol,.roku-help .roku-body ul{margin:0 0 10px;padding-left:20px}
+  .roku-help .roku-body li{margin:0 0 6px}
   .cabinet.dragover{outline:3px dashed var(--lcd);outline-offset:-8px}
   .progress{height:18px;border-radius:9px;background:#101112;overflow:hidden;cursor:pointer;position:relative;margin-top:12px}
   .progress i{display:block;height:8px;margin-top:5px;width:0;background:var(--silver-d);border-radius:4px}
@@ -323,7 +332,7 @@
   .design-grid b{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
   @media(max-width:640px){.front,.front.detachable,.front.low{grid-template-columns:1fr 1fr}.centre{grid-column:1/-1;order:3}.spkbox{min-height:138px}.stage.roller .front{grid-template-columns:1fr 1fr}.vu i{width:38px}.lcd2.big{font-size:19px}}
 
-  /* ---------- .eel DSPs: six separate units, never merged ---------- */
+  /* ---------- .eel DSPs: seven separate units, never merged ---------- */
   .eeldsp{margin-top:14px;border:1px solid #454a4f;border-radius:18px;padding:16px;
     background:linear-gradient(180deg,rgba(255,176,58,.10),rgba(0,0,0,.22));color:var(--label)}
   .pe-head{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between}
@@ -1027,6 +1036,21 @@
       </div>
       <p class="load-status" id="loadStatus" role="status" aria-live="polite"></p>
       <p class="load-status" id="castStatus" role="status" aria-live="polite"></p>
+      <details class="roku-help" id="rokuHelp">
+        <summary>&#128250; ROKU TV &mdash; HOW TO PLAY ON IT</summary>
+        <div class="roku-body">
+          <p><b>Yes &mdash; best way is AirPlay from an iPhone/iPad.</b> Many 4K Roku TVs and Roku players support AirPlay&nbsp;2 (Roku OS 9.4 or later). On the Roku, check <b>Settings &rarr; Apple AirPlay and HomeKit</b> and turn AirPlay on. If that menu isn&rsquo;t there, your model doesn&rsquo;t have AirPlay &mdash; use screen mirroring below.</p>
+          <ol>
+            <li>Put the phone and the Roku on the <b>same Wi-Fi</b>.</li>
+            <li>Press <b>PLAY</b> here first, so the boombox sound is running.</li>
+            <li>Open <b>Control Center</b>, tap the <b>AirPlay audio</b> icon (top-right of the music box), and pick your Roku TV. The <b>CAST / AIRPLAY</b> button above may open the same picker in Safari.</li>
+          </ol>
+          <p><b>The DSP goes with it:</b> AirPlay sends this phone&rsquo;s already-processed audio, so the boombox knobs, enhancements and .eel effects you hear here are what the TV plays. Keep this page playing on the phone &mdash; the phone is doing the processing.</p>
+          <p><b>Screen mirroring (any Roku with mirroring on):</b> iPhone &mdash; Control Center &rarr; <b>Screen Mirroring</b> &rarr; pick the Roku; the whole screen and its sound go to the TV, DSP included, with a little more lag and battery use. Android/Windows &mdash; Roku&rsquo;s mirroring is Miracast (Roku: <b>Settings &rarr; System &rarr; Screen mirroring</b>); use your device&rsquo;s Cast/Smart View/Connect mirroring, not a Chrome tab cast.</p>
+          <p><b>No Chromecast on Roku:</b> Roku TVs don&rsquo;t have Chromecast/Google Cast built in, so Chrome&rsquo;s cast picker won&rsquo;t list your Roku. That only works with a Chromecast/Google TV device plugged into the TV &mdash; and that route plays the plain track, bypassing the boombox DSP anyway.</p>
+          <p><b>DLNA / Roku Media Player limits:</b> the Roku Media Player channel can play music files from a USB drive or a DLNA server on your network, but this page can&rsquo;t push audio to it, supported file formats are limited, and the TV plays the plain file &mdash; no boombox knobs or DSP. For the processed sound, AirPlay or mirroring above is the way.</p>
+        </div>
+      </details>
       <p id="bootMsg" role="status" style="margin:12px 4px 2px;font-size:14px;line-height:1.5;color:var(--label-dim)">Loading the boomboxes&hellip;</p>
     </div>
   </section>
@@ -1146,10 +1170,10 @@
         <span class="cat-sum" id="sumDsp">all off</span><span class="cat-chev" aria-hidden="true"></span>
       </button>
       <div class="cat-body" id="cat-dsp-body" role="region" aria-labelledby="cat-dsp-head" hidden><div class="cat-inner"><div class="cat-pad">
-<section class="eeldsp" id="eelDsp" aria-label="Your .eel DSPs — six separate effects">
-      <div class="pe-head"><span class="pe-badge2">6 SEPARATE DSPs &mdash; NEVER MERGED &middot; ALL START OFF</span></div>
+<section class="eeldsp" id="eelDsp" aria-label="Your .eel DSPs — seven separate effects">
+      <div class="pe-head"><span class="pe-badge2">7 SEPARATE DSPs &mdash; NEVER MERGED &middot; ALL START OFF</span></div>
       </div>
-      <p class="pe-note">6 separate DSPs. All start <b>OFF</b>. Own switch, editable.</p>
+      <p class="pe-note">7 separate DSPs. All start <b>OFF</b>. Own switch, editable.</p>
       <div class="dsp-cards" id="dspCards"></div>
     </section>
       </div></div></div>
@@ -2018,15 +2042,15 @@ function modellingNotes(m,specs){
 /* ================= audio graph ================= */
 var ctx=null, nodes=null, source=null, buffer=null, demoBuffer=null;
 var outputProfile="headphones", outputProfileTouched=false;
-/* ===== .eel DSPs: SIX SEPARATE units, never merged =====
+/* ===== .eel DSPs: SEVEN SEPARATE units, never merged =====
    Each distinct .eel/.eel2 file the user supplied is its own DSP with
    ONLY its own file's settings, its own ON/OFF switch and its own
    editable values. (Point_Echo_Optimized_2.eel2 is an identical copy
    of Point_Echo_Optimized.eel2, and EnhancedAudioEffects_2.eel an
    identical copy of EnhancedAudioEffects.eel, so those duplicates are
-   not listed twice.) ALL SIX START OFF — nothing is enabled until
+   not listed twice.) ALL SEVEN START OFF — nothing is enabled until
    the user turns a DSP on themselves, so nothing is merged or
-   stacked by default. All six OFF = the boombox exactly as before. */
+   stacked by default. All seven OFF = the boombox exactly as before. */
 function dspSlider(key,label,min,max,step,fmt,on){
   return {key:key,label:label,min:min,max:max,step:step,fmt:fmt||null,on:on||null};
 }
@@ -2111,7 +2135,24 @@ var DSP_DEFS=[
   defaults:{upWidth:0.8,bassBoost:0.7,volumeMax:1.0},
   toggles:[],
   groups:[dspUpGroup("UpStereo","")],
-  eqTitle:null,eqLabels:null}
+  eqTitle:null,eqLabels:null},
+ {id:"advancedAz8440",name:"AdvancedDSP AZ8440 JamesDSP",file:"philips az 8440.eel",short:"AZ8440 JAMESDSP",
+  note:"From your philips az 8440.eel screenshots: wide = input − (other channel × widthFactor), cross-channel delay/reverb (revDepth), tone tilt, then dry/wet mix. Limiter −0.10 dB, release 110.63 ms, post gain 0 dB, as shown in RootlessJamesDSP. The script's @init starting values weren't visible in the photos, so width/reverb/tone/mix start at modelled values — all editable, nothing merged with the other DSPs.",
+  defaults:{azWidth:0.35,azRevDepth:0.35,azDelayMs:42,azTone:0.65,azWet:0.55,azDry:0.75,
+    azLimThresh:-0.10,azLimRelease:110.63,azPostGain:0},
+  toggles:[],
+  groups:[{title:"philips az 8440.eel",sliders:[
+      dspSlider("azWidth","widthFactor",0,1,0.01),
+      dspSlider("azRevDepth","revDepth",0,0.85,0.01),
+      dspSlider("azDelayMs","delay (ms)",5,120,1,"ms"),
+      dspSlider("azTone","toneValue",0,1,0.01),
+      dspSlider("azWet","wetMix",0,1.25,0.01),
+      dspSlider("azDry","dryMix",0,1.25,0.01)]},
+    {title:"JamesDSP limiter",sliders:[
+      dspSlider("azLimThresh","limiter threshold (dB)",-12,0,0.05,"db"),
+      dspSlider("azLimRelease","limiter release (ms)",10,500,0.01,"ms2"),
+      dspSlider("azPostGain","post gain (dB)",-12,12,0.1,"db")]}],
+  eqTitle:null,eqLabels:null,tagAt:"AT STARTING VALUES",resetLabel:"RESET AZ8440 JAMESDSP TO STARTING VALUES"}
 ];
 var dspStates={}, dspOn={};
 DSP_DEFS.forEach(function(def){
@@ -2272,10 +2313,10 @@ function ensureCtx(){
   var outTrim=ctx.createGain();
   oMerge.connect(outHP);outHP.connect(outBass);outBass.connect(outLowMid);
   outLowMid.connect(outTreble);outTreble.connect(outTrim);
-  /* ---- .eel DSPs: six SEPARATE units in series after boombox
+  /* ---- .eel DSPs: seven SEPARATE units in series after boombox
      modelling + output profile, before the room/output. Each has
      its own dry/wet bypass crossfade, so a DSP that is OFF is a unity
-     gain only and all six OFF is the previous signal path untouched.
+     gain only and all seven OFF is the previous signal path untouched.
      A DSP's wet chain is built the first time it is turned on. ---- */
   dspStages={};
   var dspStageList=DSP_DEFS.map(function(def){
@@ -2428,9 +2469,69 @@ function serializeDSP(){
   var out=JSON.parse(JSON.stringify({on:dspOn,states:dspStates}));
   return out;
 }
+/* AdvancedDSP AZ8440 JamesDSP chain, following the philips az 8440.eel
+   screenshots line for line where Web Audio allows:
+     wideL = inputL - (inputR * widthFactor)   (and mirrored)
+     delayed = cross-channel delay buffers, each fed by its own input
+               plus the OTHER channel's delayed signal * revDepth
+     spatial = wide + delayed
+     tone tilt on spatial (one-pole in the script; modelled here as a
+               low/high shelf pair, brighter as toneValue rises)
+     out = (input * dryMix) + (tilted * wetMix)
+   then the RootlessJamesDSP limiter (threshold / release / post gain).
+   Exposes input + makeup like every other chain, so the shared
+   bypass/disconnect logic in applyDSP works unchanged. */
+function makeAdvancedAz8440Chain(stage){
+  var inp=ctx.createGain(); inp.gain.value=0;
+  stage.input.connect(inp);
+  var split=ctx.createChannelSplitter(2), merge=ctx.createChannelMerger(2);
+  inp.connect(split);
+  /* 2) Stereo widening: wide = input - (other * widthFactor) */
+  var wideL=ctx.createGain(), wideR=ctx.createGain();
+  var crossL=ctx.createGain(), crossR=ctx.createGain();
+  crossL.gain.value=0; crossR.gain.value=0;
+  split.connect(wideL,0); split.connect(crossL,1); crossL.connect(wideL);
+  split.connect(wideR,1); split.connect(crossR,0); crossR.connect(wideR);
+  /* 3) Delay/Reverb: cross-feedback delay buffers */
+  var delayL=ctx.createDelay(0.25), delayR=ctx.createDelay(0.25);
+  delayL.delayTime.value=0.042; delayR.delayTime.value=0.042;
+  var fbL=ctx.createGain(), fbR=ctx.createGain();
+  fbL.gain.value=0; fbR.gain.value=0;
+  split.connect(delayL,0); split.connect(delayR,1);
+  delayR.connect(fbL); fbL.connect(delayL); /* bufferL += delayedR * revDepth */
+  delayL.connect(fbR); fbR.connect(delayR); /* bufferR += delayedL * revDepth */
+  /* spatial = wide + delayed */
+  var spatialL=ctx.createGain(), spatialR=ctx.createGain();
+  wideL.connect(spatialL); delayL.connect(spatialL);
+  wideR.connect(spatialR); delayR.connect(spatialR);
+  spatialL.connect(merge,0,0); spatialR.connect(merge,0,1);
+  /* 4) Tone knob (tilt filter) */
+  var tiltLow=ctx.createBiquadFilter(); tiltLow.type="lowshelf";
+  tiltLow.frequency.value=250; tiltLow.Q.value=0.5; tiltLow.gain.value=0;
+  var tiltHigh=ctx.createBiquadFilter(); tiltHigh.type="highshelf";
+  tiltHigh.frequency.value=3200; tiltHigh.Q.value=0.5; tiltHigh.gain.value=0;
+  merge.connect(tiltLow); tiltLow.connect(tiltHigh);
+  /* 5) Mix: out = (input * dryMix) + (filtOut * wetMix) */
+  var dryMix=ctx.createGain(), wetMix=ctx.createGain();
+  dryMix.gain.value=0; wetMix.gain.value=0;
+  var mix=ctx.createGain();
+  inp.connect(dryMix); dryMix.connect(mix);
+  tiltHigh.connect(wetMix); wetMix.connect(mix);
+  /* JamesDSP limiter + post gain */
+  var limiter=ctx.createDynamicsCompressor();
+  limiter.threshold.value=-0.10; limiter.knee.value=0; limiter.ratio.value=20;
+  limiter.attack.value=0.001; limiter.release.value=0.11063;
+  var postGain=ctx.createGain(); postGain.gain.value=1;
+  mix.connect(limiter); limiter.connect(postGain); postGain.connect(stage.wet);
+  return {input:inp,makeup:postGain,crossL:crossL,crossR:crossR,
+    delayL:delayL,delayR:delayR,fbL:fbL,fbR:fbR,
+    tiltLow:tiltLow,tiltHigh:tiltHigh,dryMix:dryMix,wetMix:wetMix,
+    limiter:limiter,advanced:true};
+}
 /* Build one DSP's wet chain: stage.input -> chain -> stage.wet.
    All nodes start neutral so the first fade-in is click-free. */
 function makeDSPChain(def,stage){
+  if(def.id==="advancedAz8440") return makeAdvancedAz8440Chain(stage);
   var inp=ctx.createGain(); inp.gain.value=0;
   stage.input.connect(inp);
   /* 7-band EQ at the file frequencies (only where the file has EQ) */
@@ -2566,6 +2667,23 @@ function applyDSP(def){
   ramp(st.wet.gain,on?1:0);
   if(!st.chain) return;
   var s=dspStates[def.id], n=st.chain;
+  if(n.advanced){
+    /* headroom trim: wide + delayed can sum past unity before the
+       dry/wet mix; the limiter then holds the ceiling from the photo */
+    ramp(n.input.gain,on?0.72:0);
+    ramp(n.crossL.gain,-s.azWidth); ramp(n.crossR.gain,-s.azWidth);
+    ramp(n.fbL.gain,s.azRevDepth); ramp(n.fbR.gain,s.azRevDepth);
+    ramp(n.delayL.delayTime,s.azDelayMs/1000);
+    ramp(n.delayR.delayTime,s.azDelayMs/1000);
+    var tilt=(s.azTone-0.5)*2; /* toneCtrl = (toneValue * 2) - 1 */
+    ramp(n.tiltHigh.gain,tilt*5);
+    ramp(n.tiltLow.gain,-tilt*3);
+    ramp(n.dryMix.gain,s.azDry); ramp(n.wetMix.gain,s.azWet);
+    ramp(n.limiter.threshold,s.azLimThresh);
+    ramp(n.limiter.release,s.azLimRelease/1000);
+    ramp(n.makeup.gain,Math.pow(10,s.azPostGain/20));
+    return;
+  }
   var p={surround:false,surroundWidth:1,reverb:false,roomSize:0.5,wetMix:0,
     noiseReduction:false,spatialIntensity:0,stereoWidening:0,phaseShift:0,
     lowFreqEnhance:0,upWidth:0,bassBoost:0,volumeMax:null,
@@ -2627,10 +2745,18 @@ function applyDSP(def){
 function applyAllDSPs(){ DSP_DEFS.forEach(applyDSP); }
 function dspFmt(spec,v){
   return spec.fmt==="1dp"?Number(v).toFixed(1)
-    :(spec.fmt==="deg"?Math.round(v)+"°":Number(v).toFixed(2));
+    :(spec.fmt==="deg"?Math.round(v)+"°"
+    :(spec.fmt==="db"?Number(v).toFixed(2)+" dB"
+    :(spec.fmt==="ms"?Math.round(v)+" ms"
+    :(spec.fmt==="ms2"?Number(v).toFixed(2)+" ms":Number(v).toFixed(2)))));
 }
 function dspSummary(def){
   var s=dspStates[def.id], parts=[];
+  if("azWidth" in s) parts.push("width "+s.azWidth.toFixed(2)
+    +" / revDepth "+s.azRevDepth.toFixed(2)+" / delay "+Math.round(s.azDelayMs)
+    +" ms / tone "+s.azTone.toFixed(2)+" / wet "+s.azWet.toFixed(2)
+    +" / dry "+s.azDry.toFixed(2)+" / limiter "+s.azLimThresh.toFixed(2)
+    +" dB, "+s.azLimRelease.toFixed(2)+" ms, post "+s.azPostGain.toFixed(1)+" dB");
   if("surround" in s) parts.push("surround "+(s.surround?"on, width "+s.surroundWidth.toFixed(1):"off"));
   if("spatialIntensity" in s) parts.push("spatial "+s.spatialIntensity.toFixed(2)
     +" / widening "+s.stereoWidening.toFixed(2)+" / phase "+Math.round(s.phaseShift)
@@ -2660,7 +2786,7 @@ function syncDSPCard(def){
   if(tag){
     var ed=dspEdited(def.id);
     tag.className="dsp-tag"+(ed?" edited":"");
-    tag.textContent=ed?"EDITED — DIFFERS FROM FILE":"AT FILE VALUES";
+    tag.textContent=ed?"EDITED — DIFFERS FROM FILE":(def.tagAt||"AT FILE VALUES");
   }
   card.querySelectorAll("[data-dsp-toggle]").forEach(function(b){
     b.setAttribute("aria-pressed",s[b.getAttribute("data-dsp-toggle")]?"true":"false");
@@ -2732,8 +2858,9 @@ function renderDSPPanel(){
       });
       h+='</div></div>';
     }
-    h+='<button class="tbtn dsp-reset" type="button" data-dsp-reset>RESET '
-      +esc(def.short)+' TO '+esc(def.file)+' VALUES</button>';
+    h+='<button class="tbtn dsp-reset" type="button" data-dsp-reset>'
+      +(def.resetLabel?esc(def.resetLabel)
+        :'RESET '+esc(def.short)+' TO '+esc(def.file)+' VALUES')+'</button>';
     card.innerHTML=h;
     box.appendChild(card);
     /* own ON/OFF switch: a DSP only sounds when turned on */
@@ -9670,7 +9797,7 @@ function renderGrid(){
     manualCount+" of "+MODELS.length+" with manuals found ("+verifiedCount+" of those with controls checked against the service manual in Dec 2026)"+(infoOnly?", and "+infoOnly+" badged repair-info / user-manual / service-info-sheet only, controls unverified":"")+
     ". A found manual is not a 1:1 claim unless the badge says the circuit was verified. Modelled amounts are never presented as measured. "+
     "Circuit audit (About → Circuit audit — all 66 sets): extracted component/control values, manual source and exact gap per set; sets with no known manual values keep zero entries and a gap badge — no invented buttons, and the newer sets are back to their original settings (AZ8357: volume buttons, tone, spatial, DBB only). "+
-    "Your .eel DSPs stay six separate units, all off until you switch them on.";
+    "Your .eel DSPs stay seven separate units, all off until you switch them on.";
   /* Startup set on every load: Philips FR911, bass/treble at +2.5 dB
      (their spec defaults above). No saved state is restored, so this
      always wins on a fresh load. */
@@ -9766,7 +9893,7 @@ $("castBtn").addEventListener("click",function(){
     }
     return;
   }
-  castStatusMsg("No in-page cast picker in this browser (iOS Safari limits this). Use AirPlay or Bluetooth from Control Center / device settings \u2014 that sends this device's full boombox sound, knobs + DSP included, to your speaker or TV.");
+  castStatusMsg("No in-page cast picker in this browser (iOS Safari limits this). Use AirPlay or Bluetooth from Control Center / device settings \u2014 that sends this device's full boombox sound, knobs + DSP included, to your speaker or TV. Roku TV? Open \u201cROKU TV \u2014 HOW TO PLAY ON IT\u201d below.");
 });
 if(audioEl.remote&&typeof audioEl.remote.addEventListener==="function"){
   audioEl.remote.addEventListener("connect",function(){
