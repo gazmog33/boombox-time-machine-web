@@ -2180,6 +2180,53 @@ audioEl.addEventListener("ratechange",function(){
 });
 var playing=false;
 function resumeCtx(){ if(ctx&&ctx.state!=="running"&&ctx.state!=="closed"){ try{ var rp=ctx.resume(); if(rp&&rp.catch)rp.catch(function(){}); }catch(e){} } }
+/* iPhone silent switch: Safari can mute Web Audio output while the
+   ring/silent switch is on, even with the context running. A separate
+   quiet inline <audio> element looping outside the Web Audio graph
+   keeps the page in the playback audio session, so the boombox chain
+   stays audible. It is never routed through the DSP, starts inside
+   the same tap that starts playback, and stops on pause/end. */
+var keepAliveEl=null, keepAliveUrl=null;
+function keepAliveSrc(){
+  if(keepAliveUrl) return keepAliveUrl;
+  /* 2s of near-silence (1 LSB) as a WAV blob, generated here so no
+     binary asset or data URI is needed. */
+  var rate=8000, secs=2, n=rate*secs, buf=new ArrayBuffer(44+n*2), v=new DataView(buf);
+  function tag(off,s){ for(var i=0;i<s.length;i++) v.setUint8(off+i,s.charCodeAt(i)); }
+  tag(0,"RIFF"); v.setUint32(4,36+n*2,true); tag(8,"WAVE"); tag(12,"fmt ");
+  v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+  v.setUint32(24,rate,true); v.setUint32(28,rate*2,true);
+  v.setUint16(32,2,true); v.setUint16(34,16,true);
+  tag(36,"data"); v.setUint32(40,n*2,true);
+  for(var i=0;i<n;i++) v.setInt16(44+i*2,Math.round(Math.sin(2*Math.PI*440*i/rate)),true);
+  keepAliveUrl=URL.createObjectURL(new Blob([buf],{type:"audio/wav"}));
+  return keepAliveUrl;
+}
+function startKeepAlive(){
+  try{
+    if(navigator.audioSession) navigator.audioSession.type="playback";
+  }catch(e){}
+  try{
+    if(!keepAliveEl){
+      keepAliveEl=document.createElement("audio");
+      keepAliveEl.setAttribute("playsinline","");
+      keepAliveEl.setAttribute("aria-hidden","true");
+      keepAliveEl.tabIndex=-1;
+      keepAliveEl.loop=true; keepAliveEl.preload="auto";
+      keepAliveEl.volume=0.001;
+      keepAliveEl.style.display="none";
+      keepAliveEl.src=keepAliveSrc();
+    }
+    if(!keepAliveEl.parentNode&&document.body) document.body.appendChild(keepAliveEl);
+    if(keepAliveEl.paused){
+      var kp=keepAliveEl.play();
+      if(kp&&kp.catch) kp.catch(function(){});
+    }
+  }catch(e){}
+}
+function stopKeepAlive(){
+  try{ if(keepAliveEl&&!keepAliveEl.paused) keepAliveEl.pause(); }catch(e){}
+}
 function setLoadStatus(msg,isError){
   var el=$("loadStatus"); if(!el) return;
   el.textContent=msg||"";
@@ -2187,10 +2234,14 @@ function setLoadStatus(msg,isError){
 }
 /* Older iOS only unlocks audio inside the tap itself: create/resume the
    context and play a silent sample while the finger is still down, before
-   the file picker opens — after the picker returns it is too late. */
+   the file picker opens — after the picker returns it is too late.
+   Everything here runs synchronously in the pointerdown/click handler:
+   never await anything (or wait for a fetch/picker) before resuming,
+   or Safari no longer counts it as part of the user's tap. */
 function unlockAudio(){
   try{ ensureCtx(); }catch(e){}
-  resumeCtx();
+  resumeCtx(); /* synchronous ctx.resume() inside the tap */
+  startKeepAlive(); /* silent-switch session keeper, same tap */
   if(ctx&&ctx.state!=="running"){
     try{
       var b=ctx.createBuffer(1,1,22050), src=ctx.createBufferSource();
@@ -7747,7 +7798,9 @@ function setNowPlaying(){
   }
 }
 function play(){
-  ensureCtx(); resumeCtx(); refreshAudio();
+  /* Synchronous, before anything async: resume the context and start
+     the quiet keep-alive element while still inside the tap. */
+  ensureCtx(); resumeCtx(); startKeepAlive(); refreshAudio();
   stopSource();
   if(isDemo) ensureDemoSrc();
   curEl().preload="auto";
@@ -7759,7 +7812,7 @@ function play(){
   playing=true;
   if(pr&&pr.catch) pr.catch(function(err){
     if(curEl().paused){
-      playing=false;
+      playing=false; stopKeepAlive();
       if(isDemo&&!(err&&err.name==="NotAllowedError")){ demoUnavailable(); return; }
       var msg=(err&&err.name==="NotAllowedError")
         ? "\u201c"+(fileLabel||"That song")+"\u201d is loaded \u2014 tap PLAY to start it."
@@ -7772,7 +7825,7 @@ function play(){
 }
 function pause(){
   curEl().pause();
-  playing=false; stopSource(); updateTransport();
+  playing=false; stopSource(); stopKeepAlive(); updateTransport();
 }
 function seekTo(sec){
   var d=duration();
@@ -7826,7 +7879,7 @@ function playQueueAt(index,autoplay){
     else { try{audioEl.currentTime=0;}catch(e){} }
   }
   setNowPlaying(); renderPlayer(); persistSoon();
-  if(autoplay!==false) play(); else { playing=false; updateTransport(); updateSeekUI(); }
+  if(autoplay!==false) play(); else { playing=false; stopKeepAlive(); updateTransport(); updateSeekUI(); }
 }
 function nextIndex(auto){
   if(!queue.length) return -1;
@@ -7847,7 +7900,7 @@ function prevIndex(){
 }
 function onTrackEnded(){
   var nx=nextIndex(true);
-  if(nx<0){ playing=false; pausedAt=0; updateTransport(); renderPlayer(); return; }
+  if(nx<0){ playing=false; pausedAt=0; stopKeepAlive(); updateTransport(); renderPlayer(); return; }
   playQueueAt(nx,true);
 }
 function addFiles(fileList){
@@ -9812,6 +9865,16 @@ function renderGrid(){
 })();
 /* transport listeners */
 window.__playerReady=true;
+/* Resume synchronously on pointerdown — while the finger is still
+   down, before click and before any await/fetch/picker — so iOS
+   Safari unlocks the context and the keep-alive element in the tap. */
+["playBtn","heroPlay","prevBtn","nextBtn"].forEach(function(id){
+  var el=$(id); if(!el) return;
+  el.addEventListener("pointerdown",unlockAudio);
+  el.addEventListener("keydown",function(e){
+    if(e.key==="Enter"||e.key===" ") unlockAudio();
+  });
+});
 $("playBtn").addEventListener("click",function(){
   haptic("toggle",this);
   ensurePowerOn();
@@ -9922,7 +9985,14 @@ $("seekBar").addEventListener("change",function(){
   el.addEventListener("pointerdown",unlockAudio);
   el.addEventListener("click",unlockAudio);
 });
-document.addEventListener("pointerdown",function(){ resumeCtx(); });
+/* Any tap, capture phase, synchronously: if a context already exists
+   (e.g. iOS suspended/interrupted it), resume it inside this
+   pointerdown rather than after an await; while music is playing,
+   also make sure the silent-switch keep-alive element is running. */
+document.addEventListener("pointerdown",function(){
+  resumeCtx();
+  if(playing) startKeepAlive();
+},true);
 /* Copy the pick BEFORE clearing the input: input.files is a live list,
    and clearing the value first empties it on Safari, so the songs
    silently never arrived. */
