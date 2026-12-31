@@ -10140,10 +10140,10 @@ buildControls=function(m){
     specs.forEach(function(s){ if(s.role==="bass"||s.role==="treble"){s.dbRange=8;s.detent=true;s.sub+=" · ±8 dB modelled (not printed)";} });
   }
   if(n==="Philips FR911") specs.forEach(function(s){
-    /* Danny's startup setting: bass and treble both start at +2.5 dB
-       on the printed ±10 dB scale (knob position 0.625, centre = 0 dB) */
+    /* Startup setting: bass +2.5 dB, treble +6.1 dB on the printed
+       ±10 dB scale (centre = 0 dB; knob 0.625 = +2.5, 0.805 = +6.1) */
     if(s.role==="bass"){s.dbRange=10;s.detent=true;s.def=0.625;s.sub="Bass · ±10 dB at 100 Hz printed in service manual spec · centre detent · starts at +2.5 dB";}
-    if(s.role==="treble"){s.dbRange=10;s.detent=true;s.def=0.625;s.sub="Treble · ±10 dB at 10 kHz printed in service manual spec · centre detent · starts at +2.5 dB";}
+    if(s.role==="treble"){s.dbRange=10;s.detent=true;s.def=0.805;s.sub="Treble · ±10 dB at 10 kHz printed in service manual spec · centre detent · starts at +6.1 dB";}
     if(s.role==="balance")s.detent=true;
   });
   if(n==="Magnavox D8300"){
@@ -10667,7 +10667,7 @@ function renderGrid(){
     ". A found manual is not a 1:1 claim unless the badge says the circuit was verified. Modelled amounts are never presented as measured. "+
     "Circuit audit (About → Circuit audit — all 66 sets): extracted component/control values, manual source and exact gap per set; sets with no known manual values keep zero entries and a gap badge — no invented buttons, and the newer sets are back to their original settings (AZ8357: volume buttons, tone, spatial, DBB only). "+
     "Your .eel DSPs stay seven separate units, all off until you switch them on.";
-  /* Startup set on every load: Philips FR911, bass/treble at +2.5 dB
+  /* Startup set on every load: Philips FR911, bass +2.5 dB / treble +6.1 dB
      (their spec defaults above). No saved state is restored, so this
      always wins on a fresh load. */
   var startup=MODELS.filter(function(m){return m.model==="Philips FR911";})[0];
