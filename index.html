@@ -700,6 +700,28 @@
   .viz-bright{display:flex;align-items:center;gap:8px;color:#7e93b5;font-size:11px;
     font-weight:800;letter-spacing:.14em}
   .viz-bright input[type="range"]{width:110px;height:36px;accent-color:#12c8f5;cursor:pointer}
+  .milk-load{margin-top:10px;border:1px solid #223354;border-radius:16px;padding:12px;background:rgba(7,12,24,.72)}
+  .milk-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .milk-row .tbtn{padding:11px 14px;font-size:12.5px;min-height:44px}
+  .milk-note{color:#9db1cc;font-size:12.5px;line-height:1.55;margin:9px 2px 0}
+  .milk-note b{color:#eaf4ff}
+  .milk-status{color:#7fe7ff;font-size:12.5px;line-height:1.6;margin-top:8px;white-space:pre-line}
+  .milk-status:empty{display:none}
+  .milk-list{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+  .milk-list:empty{display:none}
+  .milk-list button{appearance:none;cursor:pointer;font:inherit;font-size:12.5px;color:#dbe8fa;
+    background:#101a30;border:1px solid #2b4470;border-radius:999px;padding:10px 14px;min-height:44px;
+    max-width:100%;overflow-wrap:anywhere;text-align:left}
+  .milk-list button[aria-pressed="true"]{background:linear-gradient(90deg,#0b6cff,#12c8f5);color:#03101f;border-color:#57dcff}
+  .milk-list button:focus-visible,.milk-paste summary:focus-visible{outline:3px solid var(--lcd);outline-offset:2px}
+  .milk-paste{margin-top:10px;color:#9db1cc;font-size:13px}
+  .milk-paste summary{cursor:pointer;padding:8px 2px;color:#7fe7ff;font-weight:700}
+  .milk-paste textarea{width:100%;box-sizing:border-box;min-height:110px;margin-top:8px;
+    font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:16px;color:#eaf4ff;
+    background:rgba(16,26,48,.95);border:1px solid #2b4470;border-radius:12px;padding:10px}
+  .milk-paste input[type="text"]{width:100%;box-sizing:border-box;margin-top:8px;font:inherit;font-size:16px;
+    color:#eaf4ff;background:rgba(16,26,48,.95);border:1px solid #2b4470;border-radius:12px;padding:11px}
+  .milk-paste .tbtn{margin-top:8px;padding:11px 14px;font-size:12.5px;min-height:44px}
   /* panels, cards, selector */
   .panel{background:rgba(11,17,32,.92);border-color:#223354}
   .panel p,.panel li{color:#9db1cc}.panel b{color:#eaf4ff}
@@ -1030,25 +1052,22 @@
         <button class="tbtn" id="shuffleBtn" aria-pressed="false">&#128256; SHUFFLE</button>
         <button class="tbtn" id="repeatBtn" aria-pressed="false">&#128257; REPEAT OFF</button>
         <button class="tbtn" id="stopBtn">&#9632; STOP</button>
-        <button class="tbtn" id="castBtn" aria-label="Cast or AirPlay to a speaker or TV">&#128225; CAST / AIRPLAY</button>
+        <button class="tbtn" id="airplayBtn" aria-label="AirPlay or device output to a speaker or TV — DSP settings carry over AirPlay" title="AirPlay / device output only — your DSP settings carry over AirPlay">&#128225; AIRPLAY &middot; DSP SETTINGS CARRY OVER</button>
         <label class="tbtn filebtn" id="loadBtn"><span>+ LOAD SONGS</span><input type="file" id="fileInput" multiple accept="audio/*,.mp3,.m4a,.m4b,.aac,.wav,.flac,.ogg,.oga,.opus,.aif,.aiff,.caf,.mp4" aria-label="Load MP3 or other audio files" /></label>
         <label class="tbtn filebtn" id="loadAnyBtn" title="Use this if your songs are greyed out in the picker"><span>SONGS GREYED OUT? PICK ANY FILE</span><input type="file" id="fileInputAny" multiple aria-label="Load songs with no file-type filter" /></label>
       </div>
       <p class="load-status" id="loadStatus" role="status" aria-live="polite"></p>
-      <p class="load-status" id="castStatus" role="status" aria-live="polite"></p>
+      <p class="load-status" id="airplayStatus" role="status" aria-live="polite"></p>
       <details class="roku-help" id="rokuHelp">
-        <summary>&#128250; ROKU TV &mdash; HOW TO PLAY ON IT</summary>
+        <summary>&#128250; ROKU TV &mdash; AIRPLAY ONLY, DSP INCLUDED</summary>
         <div class="roku-body">
-          <p><b>Yes &mdash; best way is AirPlay from an iPhone/iPad.</b> Many 4K Roku TVs and Roku players support AirPlay&nbsp;2 (Roku OS 9.4 or later). On the Roku, check <b>Settings &rarr; Apple AirPlay and HomeKit</b> and turn AirPlay on. If that menu isn&rsquo;t there, your model doesn&rsquo;t have AirPlay &mdash; use screen mirroring below.</p>
+          <p><b>Roku works here by AirPlay from an iPhone/iPad &mdash; that&rsquo;s the only route offered, because it&rsquo;s the one that carries the boombox DSP.</b> Many 4K Roku TVs and Roku players support AirPlay&nbsp;2 (Roku OS 9.4 or later). On the Roku, check <b>Settings &rarr; Apple AirPlay and HomeKit</b> and turn AirPlay on. If that menu isn&rsquo;t there, your model doesn&rsquo;t have AirPlay, so this page can&rsquo;t send it the processed sound.</p>
           <ol>
             <li>Put the phone and the Roku on the <b>same Wi-Fi</b>.</li>
             <li>Press <b>PLAY</b> here first, so the boombox sound is running.</li>
-            <li>Open <b>Control Center</b>, tap the <b>AirPlay audio</b> icon (top-right of the music box), and pick your Roku TV. The <b>CAST / AIRPLAY</b> button above may open the same picker in Safari.</li>
+            <li>Tap <b>AIRPLAY &middot; DSP SETTINGS CARRY OVER</b> above, or open <b>Control Center</b>, tap the <b>AirPlay audio</b> icon (top-right of the music box), and pick your Roku TV.</li>
           </ol>
-          <p><b>The DSP goes with it:</b> AirPlay sends this phone&rsquo;s already-processed audio, so the boombox knobs, enhancements and .eel effects you hear here are what the TV plays. Keep this page playing on the phone &mdash; the phone is doing the processing.</p>
-          <p><b>Screen mirroring (any Roku with mirroring on):</b> iPhone &mdash; Control Center &rarr; <b>Screen Mirroring</b> &rarr; pick the Roku; the whole screen and its sound go to the TV, DSP included, with a little more lag and battery use. Android/Windows &mdash; Roku&rsquo;s mirroring is Miracast (Roku: <b>Settings &rarr; System &rarr; Screen mirroring</b>); use your device&rsquo;s Cast/Smart View/Connect mirroring, not a Chrome tab cast.</p>
-          <p><b>No Chromecast on Roku:</b> Roku TVs don&rsquo;t have Chromecast/Google Cast built in, so Chrome&rsquo;s cast picker won&rsquo;t list your Roku. That only works with a Chromecast/Google TV device plugged into the TV &mdash; and that route plays the plain track, bypassing the boombox DSP anyway.</p>
-          <p><b>DLNA / Roku Media Player limits:</b> the Roku Media Player channel can play music files from a USB drive or a DLNA server on your network, but this page can&rsquo;t push audio to it, supported file formats are limited, and the TV plays the plain file &mdash; no boombox knobs or DSP. For the processed sound, AirPlay or mirroring above is the way.</p>
+          <p><b>Your DSP settings carry over AirPlay:</b> AirPlay sends this phone&rsquo;s already-processed audio, so the boombox knobs, enhancements and .eel effects you hear here are what the TV plays. Keep this page playing on the phone &mdash; the phone is doing the processing.</p>
         </div>
       </details>
       <p id="bootMsg" role="status" style="margin:12px 4px 2px;font-size:14px;line-height:1.5;color:var(--label-dim)">Loading the boomboxes&hellip;</p>
@@ -1127,7 +1146,26 @@
         <span class="viz-bpm" id="vizBpm"><span class="beat-dot" aria-hidden="true"></span><span id="vizBpmText">BPM &mdash;</span></span>
         <label class="viz-bright">HDR<input type="range" id="vizBright" min="0.5" max="2.2" step="0.05" value="1.35" aria-label="HDR brightness" /></label>
       </div>
-      <p class="pe-note">3.40-inspired: HDR + bloom, shader buffers, BPM beat-sync. Can&rsquo;t load .milk/.milk3 files in-browser.</p>
+      <div class="milk-load" id="milkLoad">
+        <div class="milk-row">
+          <button class="tbtn primary" type="button" id="milkOpenBtn">OPEN YOUR .MILK PRESET&hellip;</button>
+          <input type="file" id="milkFile" multiple hidden aria-label="Choose .milk preset files from this device" />
+          <button class="tbtn" type="button" id="milkTestBtn">TEST ON THIS PHONE</button>
+          <button class="tbtn" type="button" id="milkClearBtn" hidden>CLEAR LOADED</button>
+        </div>
+        <p class="milk-note">Your .milk files are read <b>on this device only</b> &mdash; never uploaded, never saved.
+          Loaded presets join &#9664; &#9654; for this session. Modelled from the preset&rsquo;s own values and
+          per-frame equations; custom waves, shapes and shaders are counted, not run 1:1.</p>
+        <div class="milk-status" id="milkStatus" role="status" aria-live="polite"></div>
+        <ul class="milk-list" id="milkList" aria-label="Your loaded .milk presets"></ul>
+        <details class="milk-paste">
+          <summary>Safari can&rsquo;t pick the file? Paste the preset instead</summary>
+          <textarea id="milkPaste" aria-label="Paste .milk preset text" placeholder="[preset00]&#10;fDecay=0.98&#10;zoom=1.01&#10;&hellip;"></textarea>
+          <input type="text" id="milkPasteName" aria-label="Name for pasted preset" placeholder="Preset name (optional)" />
+          <button class="tbtn" type="button" id="milkPasteBtn">LOAD PASTED PRESET</button>
+        </details>
+      </div>
+      <p class="pe-note">3.40-inspired: HDR + bloom, shader buffers, BPM beat-sync.</p>
       </div></div></div>
     </div>
 <div class="cat sub" data-cat="environments">
@@ -2172,6 +2210,7 @@ var startedAt=0, pausedAt=0, rafId=null, mode="file", isDemo=true;
 var audioEl=new Audio(), mediaSource=null, objectUrl=null, fileLabel="", currentFile=null, triedFallback=false;
 audioEl.preload="auto"; audioEl.setAttribute("playsinline",""); audioEl.loop=false;
 audioEl.setAttribute("x-webkit-airplay","allow"); /* Safari AirPlay picker target */
+audioEl.disableRemotePlayback=true; /* no Chromecast/Remote Playback: it would bypass the boombox DSP */
 audioEl.playbackRate=1; audioEl.defaultPlaybackRate=1;
 /* playbackRate pinned to 1 always: any drift (browser, extension,
    restored state) is corrected the moment it appears */
@@ -7200,10 +7239,11 @@ function initRoom(){
    the previous frame is warped (zoom / rotate / sinusoidal warp),
    decayed and re-coloured every frame, and the live waveform /
    spectrum from the boombox analyser is drawn into the feedback.
-   It is not Butterchurn and does not load .milk preset files —
-   presets here are parameter sets for this renderer, chosen so the
-   whole thing stays self-contained in one file and smooth on
-   older phones. */
+   It is not Butterchurn. Built-in presets are parameter sets for
+   this renderer; your own .milk files can also be opened locally
+   (see the .milk loader below) and are modelled from their own
+   values + per-frame equations, so the whole thing stays
+   self-contained in one file and smooth on older phones. */
 var VIZ_PRESETS=[
  {name:"Deep Navy Drift",zoom:0.985,rot:0.0016,warp:0.012,freq:6,decay:0.965,mode:"wave",
   c1:[0.05,0.35,1.0],c2:[0.1,0.9,1.0],bg:[0.008,0.02,0.06]},
@@ -7280,15 +7320,18 @@ function vizInit(){
     "precision mediump float;varying vec2 vUv;uniform sampler2D uTex;"+
     "uniform float uZoom;uniform float uRot;uniform float uWarp;uniform float uFreq;"+
     "uniform float uDecay;uniform float uTime;uniform float uBass;uniform vec3 uBg;"+
-    "uniform vec2 uAspect;"+
-    "void main(){vec2 uv=vUv-0.5;uv.x*=uAspect.x;"+
+    "uniform vec2 uAspect;uniform vec2 uCenter;uniform vec2 uShift;"+
+    "uniform vec2 uStretch;uniform float uDarken;"+
+    "void main(){vec2 uv=vUv-uCenter;uv.x*=uAspect.x;"+
     "float r=length(uv);float a=atan(uv.y,uv.x)+uRot+uBass*0.01*sin(r*9.0-uTime*2.0);"+
     "r*=uZoom;vec2 p=vec2(cos(a),sin(a))*r;"+
     "p.x+=sin(p.y*uFreq+uTime*0.7)*uWarp*(0.4+uBass);"+
     "p.y+=cos(p.x*uFreq-uTime*0.6)*uWarp*(0.4+uBass);"+
-    "p.x/=uAspect.x;vec3 col=texture2D(uTex,p+0.5).rgb*uDecay;col=col/(1.0+col*0.16);"+
+    "p.x/=uAspect.x;p=p/uStretch;"+
+    "vec3 col=texture2D(uTex,p+uCenter+uShift).rgb*uDecay;col=col/(1.0+col*0.16);"+
     "col+=uBg*0.035;"+
     "float vig=smoothstep(0.95,0.25,length(vUv-0.5));"+
+    "col*=mix(1.0,0.4+0.6*vig,uDarken);"+
     "gl_FragColor=vec4(col*(0.75+0.35*vig),1.0);}");
   viz.progWave=vizProgram(gl,
     "attribute vec2 aP;attribute vec3 aC;varying vec3 vC;"+
@@ -7315,6 +7358,7 @@ function vizInit(){
   viz.progBlit=vizProgram(gl,quadVs,
     "precision mediump float;varying vec2 vUv;uniform sampler2D uTex;"+
     "uniform float uBass;uniform float uExposure;uniform float uBloom;"+
+    "uniform float uInvert;uniform float uSolarize;uniform float uBrighten;"+
     "vec3 bright(vec3 c){return max(c-0.62,0.0);}"+
     "void main(){vec2 d=vec2(0.0016+uBass*0.002,0.0);"+
     "vec3 col=vec3(texture2D(uTex,vUv+d).r,texture2D(uTex,vUv).g,texture2D(uTex,vUv-d).b);"+
@@ -7327,8 +7371,10 @@ function vizInit(){
     "bl+=bright(texture2D(uTex,vUv-vec2(rad,rad)*1.7).rgb);"+
     "bl+=bright(texture2D(uTex,vUv+vec2(rad,-rad)*1.7).rgb);"+
     "bl+=bright(texture2D(uTex,vUv+vec2(-rad,rad)*1.7).rgb);"+
-    "col+=bl*0.125*uBloom;col*=uExposure;"+
+    "col+=bl*0.125*uBloom;col*=uExposure*(1.0+uBrighten*0.6);"+
     "col=clamp((col*(2.51*col+0.03))/(col*(2.43*col+0.59)+0.14),0.0,1.0);"+
+    "if(uSolarize>0.5) col=1.0-abs(2.0*col-1.0);"+
+    "if(uInvert>0.5) col=1.0-col;"+
     "gl_FragColor=vec4(col,1.0);}");
   if(!viz.progWarp||!viz.progWave||!viz.progBlit||!viz.progBuf){ viz.failed=true; return false; }
   viz.gl=gl;
@@ -7423,13 +7469,16 @@ function vizWaveVerts(preset,audio,time){
     }
     return 0.25+0.2*Math.sin(f*18+time*0.0013);
   }
+  var ws=preset.waveScale||1,
+      wx=((preset.waveX!==undefined?preset.waveX:0.5)-0.5)*1.2,
+      wy=(0.5-(preset.waveY!==undefined?preset.waveY:0.5))*1.2;
   if(preset.mode==="ring"){
     for(i=0;i<N;i++){
       t=i/N; var a=t*Math.PI*2+time*0.00012;
       var r1=0.34,r2=0.34+freqAt(t)*0.5;
       c=col(t);
-      verts.push(Math.cos(a)*r1*0.72,Math.sin(a)*r1,c[0],c[1],c[2]);
-      verts.push(Math.cos(a)*r2*0.72,Math.sin(a)*r2,c[0],c[1],c[2]);
+      verts.push(Math.cos(a)*r1*0.72*ws+wx,Math.sin(a)*r1*ws+wy,c[0],c[1],c[2]);
+      verts.push(Math.cos(a)*r2*0.72*ws+wx,Math.sin(a)*r2*ws+wy,c[0],c[1],c[2]);
     }
     return {data:new Float32Array(verts),mode:"lines"};
   }
@@ -7446,7 +7495,7 @@ function vizWaveVerts(preset,audio,time){
     }else{
       x=t*2-1; y=waveAt(t)*(0.55+audio.level*0.5);
     }
-    verts.push(x,y,c[0],c[1],c[2]);
+    verts.push(x*ws+wx,y*ws+wy,c[0],c[1],c[2]);
   }
   return {data:new Float32Array(verts),mode:"strip"};
 }
@@ -7502,7 +7551,9 @@ function vizEffPreset(time){
   if(!viz.prevPreset||time-viz.transStart>1500) return cur;
   var f=(time-viz.transStart)/1500;
   f=f*f*(3-2*f); /* smoothstep crossfade of every parameter */
-  var a=viz.prevPreset,out={name:cur.name,mode:cur.mode,buf:cur.buf};
+  var a=viz.prevPreset,out={};
+  for(var kk in cur) out[kk]=cur[kk]; /* keep .milk extras (center, wave, fx) */
+  out.name=cur.name; out.mode=cur.mode; out.buf=cur.buf;
   ["zoom","rot","warp","freq","decay","hdr","bloom"].forEach(function(k){
     var av=(a[k]!==undefined?a[k]:(k==="hdr"?1.3:(k==="bloom"?0.55:0))),
         bv=(cur[k]!==undefined?cur[k]:(k==="hdr"?1.3:(k==="bloom"?0.55:0)));
@@ -7527,6 +7578,8 @@ function vizFrame(time){
   var gl=viz.gl,audio=vizAudio();
   vizBeat(audio,time);
   var preset=vizEffPreset(time);
+  if(preset.milk&&typeof milkApplyFrame==="function")
+    preset=milkApplyFrame(preset,audio,time); /* your .milk equations, this frame */
   var src=viz.cur,dst=1-viz.cur;
   /* warp previous frame into dst */
   gl.bindFramebuffer(gl.FRAMEBUFFER,viz.fbo[dst]);
@@ -7552,6 +7605,11 @@ function vizFrame(time){
     preset.bg[0],preset.bg[1],preset.bg[2]);
   gl.uniform2f(gl.getUniformLocation(viz.progWarp,"uAspect"),
     viz.w/Math.max(viz.h,1),1);
+  var cen=preset.center||[0.5,0.5],shf=preset.shift||[0,0],str=preset.stretch||[1,1];
+  gl.uniform2f(gl.getUniformLocation(viz.progWarp,"uCenter"),cen[0],cen[1]);
+  gl.uniform2f(gl.getUniformLocation(viz.progWarp,"uShift"),shf[0],shf[1]);
+  gl.uniform2f(gl.getUniformLocation(viz.progWarp,"uStretch"),str[0],str[1]);
+  gl.uniform1f(gl.getUniformLocation(viz.progWarp,"uDarken"),preset.darken||0);
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
   /* draw live wave into the feedback, layered for glow */
   var wave=vizWaveVerts(preset,audio,time);
@@ -7566,10 +7624,18 @@ function vizFrame(time){
   gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA,gl.ONE);
   var uA=gl.getUniformLocation(viz.progWave,"uAlpha");
   var drawMode=wave.mode==="lines"?gl.LINES:gl.LINE_STRIP;
-  gl.uniform1f(uA,0.09); gl.drawArrays(drawMode,0,wave.data.length/5);
-  gl.uniform1f(uA,0.3); gl.drawArrays(drawMode,0,wave.data.length/5);
-  gl.uniform1f(uA,0.68);
-  gl.drawArrays(wave.mode==="lines"?gl.POINTS:gl.POINTS,0,wave.data.length/5);
+  var wa=preset.waveAlpha!==undefined?preset.waveAlpha:1;
+  if(preset.waveDots){ /* .milk bWaveDots: dots only */
+    gl.uniform1f(uA,0.35*wa); gl.drawArrays(gl.POINTS,0,wave.data.length/5);
+    gl.uniform1f(uA,0.8*wa); gl.drawArrays(gl.POINTS,0,wave.data.length/5);
+  }else{
+    gl.uniform1f(uA,0.09*wa); gl.drawArrays(drawMode,0,wave.data.length/5);
+    gl.uniform1f(uA,0.3*wa); gl.drawArrays(drawMode,0,wave.data.length/5);
+    if(preset.waveThick){ gl.uniform1f(uA,0.3*wa);
+      gl.drawArrays(drawMode,0,wave.data.length/5); }
+    gl.uniform1f(uA,0.68*wa);
+    gl.drawArrays(gl.POINTS,0,wave.data.length/5);
+  }
   gl.disable(gl.BLEND);
   /* shader-buffer pass: dst -> buf */
   gl.bindFramebuffer(gl.FRAMEBUFFER,viz.bufFbo);
@@ -7601,16 +7667,703 @@ function vizFrame(time){
     viz.brightness*(1+viz.beatPulse*0.1));
   gl.uniform1f(gl.getUniformLocation(viz.progBlit,"uBloom"),
     preset.bloom!==undefined?preset.bloom:0.55);
+  gl.uniform1f(gl.getUniformLocation(viz.progBlit,"uInvert"),preset.invert||0);
+  gl.uniform1f(gl.getUniformLocation(viz.progBlit,"uSolarize"),preset.solarize||0);
+  gl.uniform1f(gl.getUniformLocation(viz.progBlit,"uBrighten"),preset.brighten||0);
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
   viz.cur=dst;
 }
+/* ================= your own .milk presets (local only) =================
+   Opens MilkDrop .milk preset files on this device: the file is read
+   in the browser, never uploaded and never saved. Values (zoom, rot,
+   warp, decay, wave colour/position, borders, echo, invert...) and
+   per-frame equations drive this renderer; per-pixel equations,
+   custom waves/shapes and MilkDrop2 shaders are counted and reported,
+   not run — so a loaded preset is modelled, not 1:1. Equations run
+   through the small safe evaluator below (no eval / Function). */
+/* milk-loader:start */
+function milkClamp(v,a,b){ return v<a?a:(v>b?b:v); }
+function milkNum(obj,key,def){
+  var v=parseFloat(obj[key]); return isFinite(v)?v:def;
+}
+function milkZoomR(z){ return milkClamp(1/milkClamp(z,0.5,2),0.94,1.03); }
+function milkRotR(r){ return milkClamp(-r,-0.025,0.025); }
+function milkWarpR(w,scale){ return milkClamp(w*(scale||1)*0.014,0,0.032); }
+function milkWaveC2(c1,ob){
+  return [milkClamp(c1[2]*0.7+ob[0]*0.6+0.15,0,1.4),
+          milkClamp(c1[0]*0.6+ob[1]*0.6+0.25,0,1.4),
+          milkClamp(c1[1]*0.7+ob[2]*0.6+0.35,0,1.4)];
+}
+function milkMarkUnsupported(env,name){
+  if(Object.keys(env.unsupported).length<40) env.unsupported[name]=1;
+}
+var MILK_FUNCS={
+  sin:Math.sin,cos:Math.cos,tan:Math.tan,asin:Math.asin,acos:Math.acos,
+  atan:Math.atan,atan2:Math.atan2,abs:Math.abs,sqrt:function(a){
+    return a>0?Math.sqrt(a):0; },
+  invsqrt:function(a){ return a>0?1/Math.sqrt(a):0; },
+  exp:Math.exp,log:function(a){ return a>0?Math.log(a):0; },
+  log10:function(a){ return a>0?Math.log(a)/Math.LN10:0; },
+  pow:Math.pow,min:Math.min,max:Math.max,
+  sign:function(a){ return a>0?1:(a<0?-1:0); },
+  int:function(a){ return a<0?Math.ceil(a):Math.floor(a); },
+  floor:Math.floor,ceil:Math.ceil,sqr:function(a){ return a*a; },
+  "if":function(a,b,c){ return a?b:c; },
+  equal:function(a,b){ return a===b?1:0; },
+  above:function(a,b){ return a>b?1:0; },
+  below:function(a,b){ return a<b?1:0; },
+  band:function(a,b){ return (a&&b)?1:0; },
+  bor:function(a,b){ return (a||b)?1:0; },
+  bnot:function(a){ return a?0:1; },
+  rand:function(a){ return Math.random()*(a||1); },
+  sigm:function(a,b){ return 1/(1+Math.exp(-a*(b===undefined?1:b))); }
+};
+function milkTokenize(src){
+  var toks=[],i=0,n=src.length;
+  while(i<n){
+    var ch=src.charAt(i);
+    if(ch===" "||ch==="\t"||ch==="\r"||ch==="\n"){ i++; continue; }
+    if(ch==="/"&&src.charAt(i+1)==="/"){
+      while(i<n&&src.charAt(i)!=="\n") i++; continue;
+    }
+    if(ch==="/"&&src.charAt(i+1)==="*"){
+      var e=src.indexOf("*/",i+2); i=e<0?n:e+2; continue;
+    }
+    if((ch>="0"&&ch<="9")||
+       (ch==="."&&src.charAt(i+1)>="0"&&src.charAt(i+1)<="9")){
+      var j=i;
+      while(j<n&&/[0-9.]/.test(src.charAt(j))) j++;
+      if(src.charAt(j)==="e"||src.charAt(j)==="E"){
+        var k=j+1;
+        if(src.charAt(k)==="+"||src.charAt(k)==="-") k++;
+        if(/[0-9]/.test(src.charAt(k))){
+          while(k<n&&/[0-9]/.test(src.charAt(k))) k++;
+          j=k;
+        }
+      }
+      toks.push({t:"num",v:parseFloat(src.slice(i,j))}); i=j; continue;
+    }
+    if(/[A-Za-z_$]/.test(ch)){
+      var j2=i;
+      while(j2<n&&/[A-Za-z0-9_$]/.test(src.charAt(j2))) j2++;
+      toks.push({t:"id",v:src.slice(i,j2).toLowerCase().replace(/^\$/,"")});
+      i=j2; continue;
+    }
+    var two=src.slice(i,i+2);
+    if(two==="=="||two==="!="||two==="<="||two===">="||
+       two==="&&"||two==="||"){
+      toks.push({t:"op",v:two}); i+=2; continue;
+    }
+    if("+-*/%^=<>()!?:,;".indexOf(ch)>=0){
+      toks.push({t:"op",v:ch}); i++; continue;
+    }
+    i++; /* skip stray characters rather than failing the preset */
+  }
+  toks.push({t:"end",v:""});
+  return toks;
+}
+function milkParseProgram(src){
+  var toks=milkTokenize(src),pos=0,stmts=[];
+  function peek(){ return toks[pos]; }
+  function next(){ return toks[pos++]; }
+  function expect(v){ if(toks[pos].v===v){ pos++; return true; } return false; }
+  function parseAssign(){
+    if(peek().t==="id"&&toks[pos+1]&&toks[pos+1].v==="="){
+      var name=next().v; next();
+      return {k:"set",name:name,val:parseAssign()};
+    }
+    return parseTernary();
+  }
+  function parseTernary(){
+    var c=parseOr();
+    if(expect("?")){
+      var a=parseAssign(); expect(":");
+      return {k:"?:",c:c,a:a,b:parseAssign()};
+    }
+    return c;
+  }
+  function level(sub,ops){
+    return function(){
+      var l=sub();
+      while(peek().t==="op"&&ops.indexOf(peek().v)>=0){
+        var op=next().v;
+        l={k:"bin",op:op,l:l,r:sub()};
+      }
+      return l;
+    };
+  }
+  function parsePrimary(){
+    var tk=next();
+    if(tk.t==="num") return {k:"num",v:isFinite(tk.v)?tk.v:0};
+    if(tk.t==="id"){
+      if(expect("(")){
+        var args=[];
+        if(!expect(")")){
+          args.push(parseAssign());
+          while(expect(",")) args.push(parseAssign());
+          expect(")");
+        }
+        return {k:"call",name:tk.v,args:args};
+      }
+      return {k:"var",name:tk.v};
+    }
+    if(tk.v==="("){
+      var inner=parseAssign(); expect(")");
+      return inner;
+    }
+    return {k:"num",v:0};
+  }
+  function parsePow(){
+    var l=parsePrimary();
+    if(expect("^")) return {k:"bin",op:"^",l:l,r:parseUnary()};
+    return l;
+  }
+  function parseUnary(){
+    if(expect("-")) return {k:"neg",a:parseUnary()};
+    if(expect("+")) return parseUnary();
+    if(expect("!")) return {k:"not",a:parseUnary()};
+    return parsePow();
+  }
+  var parseMul=level(parseUnary,["*","/","%"]);
+  var parseAdd=level(parseMul,["+","-"]);
+  var parseCmp=level(parseAdd,["<",">","<=",">="]);
+  var parseEq=level(parseCmp,["==","!="]);
+  var parseAnd=level(parseEq,["&&"]);
+  var parseOr=level(parseAnd,["||"]);
+  while(peek().t!=="end"&&stmts.length<600){
+    if(expect(";")) continue;
+    stmts.push(parseAssign());
+    expect(";");
+  }
+  return stmts;
+}
+function milkEval(node,env){
+  var l,r;
+  switch(node.k){
+    case "num": return node.v;
+    case "var":
+      if(node.name==="pi") return Math.PI;
+      if(node.name==="e") return Math.E;
+      var v=env.vars[node.name];
+      if(v===undefined){ milkMarkUnsupported(env,node.name); return 0; }
+      return v;
+    case "set":
+      var val=milkEval(node.val,env);
+      if(!isFinite(val)) val=0;
+      env.vars[node.name]=val;
+      return val;
+    case "neg": return -milkEval(node.a,env);
+    case "not": return milkEval(node.a,env)?0:1;
+    case "?:": return milkEval(node.c,env)?
+      milkEval(node.a,env):milkEval(node.b,env);
+    case "call":
+      var fn=MILK_FUNCS[node.name];
+      if(!fn){ milkMarkUnsupported(env,node.name+"()"); return 0; }
+      var args=[],i;
+      for(i=0;i<node.args.length;i++) args.push(milkEval(node.args[i],env));
+      var out=fn.apply(null,args);
+      return isFinite(out)?out:0;
+    case "bin":
+      l=milkEval(node.l,env);
+      if(node.op==="&&") return (l&&milkEval(node.r,env))?1:0;
+      if(node.op==="||") return (l||milkEval(node.r,env))?1:0;
+      r=milkEval(node.r,env);
+      switch(node.op){
+        case "+": return l+r;
+        case "-": return l-r;
+        case "*": return l*r;
+        case "/": return r===0?0:l/r;
+        case "%": return r===0?0:l%r;
+        case "^": var p=Math.pow(l,r); return isFinite(p)?p:0;
+        case "<": return l<r?1:0;
+        case ">": return l>r?1:0;
+        case "<=": return l<=r?1:0;
+        case ">=": return l>=r?1:0;
+        case "==": return l===r?1:0;
+        case "!=": return l!==r?1:0;
+      }
+      return 0;
+  }
+  return 0;
+}
+function milkRun(stmts,env){
+  for(var i=0;i<stmts.length;i++) milkEval(stmts[i],env);
+}
+function milkCompile(lines){
+  var stmts=[];
+  lines.forEach(function(line){
+    if(line.length>20000) return;
+    try{ stmts=stmts.concat(milkParseProgram(line)); }catch(e){}
+  });
+  return stmts.slice(0,600);
+}
+function milkSeedVars(preset,env,audio,timeSec){
+  var b=preset.milkBase,v=env.vars,k;
+  for(k in b) v[k]=b[k];
+  v.time=timeSec; v.frame=env.frameCount; v.fps=30;
+  v.bass=0.55+(audio.bass||0)*1.1;
+  v.mid=0.55+(audio.mid||0)*1.1;
+  v.treb=0.55+(audio.treble||0)*1.1;
+  env.att.bass+=(v.bass-env.att.bass)*0.08;
+  env.att.mid+=(v.mid-env.att.mid)*0.08;
+  env.att.treb+=(v.treb-env.att.treb)*0.08;
+  v.bass_att=env.att.bass; v.mid_att=env.att.mid; v.treb_att=env.att.treb;
+  v.vol=0.55+(audio.level||0);
+  v.meshx=32; v.meshy=24; v.aspectx=1; v.aspecty=1;
+}
+function milkResetEnv(preset,env){
+  env=env||preset.milkEnv;
+  if(!env) return;
+  var i;
+  for(i=1;i<=32;i++) env.vars["q"+i]=0;
+  env.frameCount=0; env.t0=0; env.disabled=false;
+  env.att={bass:1,mid:1,treb:1};
+  milkSeedVars(preset,env,{bass:0.6,mid:0.3,treble:0.2,level:0.3},0);
+  try{ milkRun(env.init,env); }catch(e){ env.disabled=true; }
+}
+function milkMakeEnv(preset,initLines,frameLines){
+  var env={vars:{},init:milkCompile(initLines),
+    frame:milkCompile(frameLines),unsupported:{},
+    disabled:false,frameCount:0,t0:0,att:{bass:1,mid:1,treb:1}};
+  milkResetEnv(preset,env);
+  /* one dry frame, so unknown names / broken equations are
+     reported at load time instead of mid-song */
+  try{
+    env.frameCount=1;
+    milkSeedVars(preset,env,{bass:0.6,mid:0.3,treble:0.2,level:0.3},0.03);
+    milkRun(env.frame,env);
+  }catch(e){ env.disabled=true; }
+  preset.milkInfo.unsupported=Object.keys(env.unsupported).length;
+  milkResetEnv(preset,env);
+  return env;
+}
+function milkParse(text,fileName){
+  if(typeof text!=="string"||text.length<10)
+    throw new Error("that file is empty");
+  text=text.replace(/^\uFEFF/,"");
+  if(text.length>2000000)
+    throw new Error("preset is over 2 MB — too big to open here");
+  var nul=0,i;
+  for(i=0;i<Math.min(text.length,4000);i++)
+    if(text.charCodeAt(i)===0) nul++;
+  if(nul>4) throw new Error("that looks like a binary file, not a .milk preset");
+  var obj={},section="",waves={},shapes={},shaders=0,perPixel=0;
+  var initEq=[],frameEq=[];
+  var lines=text.split(/\r\n|\r|\n/);
+  for(i=0;i<lines.length;i++){
+    var line=lines[i].replace(/^\s+|\s+$/g,"");
+    if(!line) continue;
+    var sm=line.match(/^\[([^\]]+)\]/);
+    if(sm){
+      section=sm[1].replace(/^\s+|\s+$/g,"").toLowerCase();
+      if(/^wave\d+$/.test(section)) waves[section]=1;
+      if(/^shape\d+$/.test(section)) shapes[section]=1;
+      continue;
+    }
+    var eq=line.indexOf("=");
+    if(eq<0) continue;
+    var key=line.slice(0,eq).replace(/^\s+|\s+$/g,"").toLowerCase();
+    var val=line.slice(eq+1).replace(/^\s+|\s+$/g,"");
+    if(section&&section!=="preset00"&&section!=="preset") continue;
+    if(/^(warp|comp)_\d+$/.test(key)){ shaders++; continue; }
+    var m;
+    if((m=key.match(/^per_frame_init_(\d+)$/))){
+      initEq.push({n:+m[1],s:val}); continue;
+    }
+    if((m=key.match(/^per_frame_(\d+)$/))){
+      frameEq.push({n:+m[1],s:val}); continue;
+    }
+    if(/^per_pixel_\d+$/.test(key)){ perPixel++; continue; }
+    obj[key]=val;
+  }
+  var knownKeys=["zoom","rot","warp","fdecay","wave_r","wave_g","wave_b",
+    "nwavemode","cx","cy","ob_r","fwavealpha","fgammadj"];
+  var known=0;
+  knownKeys.forEach(function(k){ if(obj[k]!==undefined) known++; });
+  if(known<3&&!frameEq.length)
+    throw new Error("doesn't look like a .milk preset (no [preset00] values found)");
+  function eqLines(list){
+    return list.sort(function(a,b){ return a.n-b.n; })
+      .map(function(x){ return x.s; });
+  }
+  var name=String(fileName||"Your .milk preset")
+    .replace(/^.*[\\/]/,"").replace(/\.(milk2?|txt)$/i,"")
+    .replace(/^\s+|\s+$/g,"").slice(0,80)||"Your .milk preset";
+  var base={
+    zoom:milkNum(obj,"zoom",1),rot:milkNum(obj,"rot",0),
+    warp:milkNum(obj,"warp",1),decay:milkNum(obj,"fdecay",0.98),
+    cx:milkNum(obj,"cx",0.5),cy:milkNum(obj,"cy",0.5),
+    dx:milkNum(obj,"dx",0),dy:milkNum(obj,"dy",0),
+    sx:milkNum(obj,"sx",1),sy:milkNum(obj,"sy",1),
+    wave_r:milkNum(obj,"wave_r",0.2),wave_g:milkNum(obj,"wave_g",0.6),
+    wave_b:milkNum(obj,"wave_b",1),
+    wave_x:milkNum(obj,"wave_x",0.5),wave_y:milkNum(obj,"wave_y",0.5),
+    wave_a:milkNum(obj,"fwavealpha",0.8),
+    ob_r:milkNum(obj,"ob_r",0),ob_g:milkNum(obj,"ob_g",0),
+    ob_b:milkNum(obj,"ob_b",0),ob_size:milkNum(obj,"ob_size",0.01),
+    ib_r:milkNum(obj,"ib_r",0),ib_g:milkNum(obj,"ib_g",0),
+    ib_b:milkNum(obj,"ib_b",0),ib_size:milkNum(obj,"ib_size",0.01),
+    mv_x:milkNum(obj,"mv_x",12),mv_y:milkNum(obj,"mv_y",9),
+    mv_dx:milkNum(obj,"mv_dx",0),mv_dy:milkNum(obj,"mv_dy",0),
+    mv_l:milkNum(obj,"mv_l",0),mv_r:milkNum(obj,"mv_r",0),
+    mv_g:milkNum(obj,"mv_g",0),mv_b:milkNum(obj,"mv_b",0),
+    mv_a:milkNum(obj,"mv_a",0),
+    echo_alpha:milkNum(obj,"fvideoechoalpha",0),
+    echo_zoom:milkNum(obj,"fvideoechozoom",2),
+    gamma:milkNum(obj,"fgammadj",2),
+    rating:milkNum(obj,"frating",0)
+  };
+  var wave=[milkClamp(base.wave_r,0,1.2),milkClamp(base.wave_g,0,1.2),
+            milkClamp(base.wave_b,0,1.2)];
+  var ob=[base.ob_r,base.ob_g,base.ob_b];
+  var modes=["circle","wave","spiral","ring",
+             "wave","circle","ring","spiral"];
+  var waveMode=Math.abs(Math.round(milkNum(obj,"nwavemode",0)))%8;
+  var warpScale=milkNum(obj,"fwarpscale",1);
+  var preset={
+    name:name,milk:true,
+    zoom:milkZoomR(base.zoom),rot:milkRotR(base.rot),
+    warp:milkWarpR(base.warp,warpScale),
+    freq:milkClamp(4+milkNum(obj,"fwarpanimspeed",1)*2,3,14),
+    decay:milkClamp(base.decay,0.88,0.996),
+    mode:modes[waveMode],c1:wave,c2:milkWaveC2(wave,ob),
+    bg:[ob[0]*0.12+0.004,ob[1]*0.12+0.01,ob[2]*0.12+0.04],
+    hdr:milkClamp(0.75+base.gamma*0.35,0.8,2),
+    bloom:milkNum(obj,"badditivewaves",0)?0.85:0.55,
+    buf:base.echo_alpha>0.05?3:0,
+    center:[milkClamp(base.cx,0,1),1-milkClamp(base.cy,0,1)],
+    shift:[milkClamp(base.dx,-0.2,0.2),-milkClamp(base.dy,-0.2,0.2)],
+    stretch:[milkClamp(base.sx,0.5,2),milkClamp(base.sy,0.5,2)],
+    darken:milkNum(obj,"bdarkencenter",0)?1:0,
+    invert:milkNum(obj,"binvert",0)?1:0,
+    solarize:milkNum(obj,"bsolarize",0)?1:0,
+    brighten:milkNum(obj,"bbrighten",0)?1:(milkNum(obj,"bdarken",0)?-0.5:0),
+    waveAlpha:milkClamp(base.wave_a,0,1),
+    waveScale:milkClamp(milkNum(obj,"fwavescale",1),0.2,2.5),
+    waveX:milkClamp(base.wave_x,0,1),waveY:milkClamp(base.wave_y,0,1),
+    waveDots:!!milkNum(obj,"bwavedots",0),
+    waveThick:!!milkNum(obj,"bwavethick",0),
+    milkBase:base,milkWarpScale:warpScale,milkEnv:null,
+    milkInfo:{equations:frameEq.length,initEquations:initEq.length,
+      perPixel:perPixel,waves:Object.keys(waves).length,
+      shapes:Object.keys(shapes).length,shaders:shaders,
+      rating:base.rating,unsupported:0}
+  };
+  preset.milkEnv=milkMakeEnv(preset,eqLines(initEq),eqLines(frameEq));
+  return preset;
+}
+function milkApplyFrame(preset,audio,timeMs){
+  var src=(typeof VIZ_PRESETS!=="undefined")?VIZ_PRESETS[viz.preset]:preset;
+  if(!src||!src.milk||!src.milkEnv) return preset;
+  var env=src.milkEnv;
+  if(env.disabled||!env.frame.length) return preset;
+  if(!env.t0) env.t0=timeMs;
+  env.frameCount++;
+  try{
+    milkSeedVars(src,env,audio,(timeMs-env.t0)/1000);
+    milkRun(env.frame,env);
+    var v=env.vars,out={},k;
+    for(k in preset) out[k]=preset[k];
+    out.zoom=milkZoomR(v.zoom);
+    out.rot=milkRotR(v.rot);
+    out.warp=milkWarpR(v.warp,src.milkWarpScale);
+    out.decay=milkClamp(v.decay,0.88,0.996);
+    out.c1=[milkClamp(v.wave_r,0,1.2),milkClamp(v.wave_g,0,1.2),
+            milkClamp(v.wave_b,0,1.2)];
+    out.c2=milkWaveC2(out.c1,[v.ob_r,v.ob_g,v.ob_b]);
+    out.bg=[v.ob_r*0.12+0.004,v.ob_g*0.12+0.01,v.ob_b*0.12+0.04];
+    out.center=[milkClamp(v.cx,0,1),1-milkClamp(v.cy,0,1)];
+    out.shift=[milkClamp(v.dx,-0.2,0.2),-milkClamp(v.dy,-0.2,0.2)];
+    out.stretch=[milkClamp(v.sx,0.5,2),milkClamp(v.sy,0.5,2)];
+    out.waveX=milkClamp(v.wave_x,0,1);
+    out.waveY=milkClamp(v.wave_y,0,1);
+    out.waveAlpha=milkClamp(v.wave_a,0,1);
+    return out;
+  }catch(e){
+    env.disabled=true;
+    if(typeof milkStatus==="function")
+      milkStatus("That preset's equations stopped, so its still values "+
+        "are showing. Music unaffected.");
+    return preset;
+  }
+}
+/* milk-loader:end */
+var VIZ_BUILTIN_COUNT=VIZ_PRESETS.length;
+var milkLoadedCount=0,milkQualityAdjusted=false;
+function milkStatus(msg){
+  var el=$("milkStatus");
+  if(el) el.textContent=msg||"";
+}
+function milkPlural(n,word){ return n+" "+word+(n===1?"":"s"); }
+function milkInfoLine(p){
+  var i=p.milkInfo,parts=[];
+  parts.push(i.equations?
+    milkPlural(i.equations,"per-frame equation")+" running":
+    "still values, no per-frame equations");
+  if(i.perPixel) parts.push(milkPlural(i.perPixel,"per-pixel equation")+
+    " counted, not run");
+  if(i.waves) parts.push(milkPlural(i.waves,"custom wave")+
+    " counted, not run");
+  if(i.shapes) parts.push(milkPlural(i.shapes,"custom shape")+
+    " counted, not run");
+  if(i.shaders) parts.push(milkPlural(i.shaders,"shader line")+
+    " counted, not run");
+  if(i.unsupported) parts.push(milkPlural(i.unsupported,"unknown name")+
+    " read as 0");
+  return parts.join(" · ");
+}
+function milkRenderList(){
+  var list=$("milkList");
+  if(!list) return;
+  list.innerHTML="";
+  for(var idx=VIZ_BUILTIN_COUNT;idx<VIZ_PRESETS.length;idx++){
+    (function(idx){
+      var p=VIZ_PRESETS[idx];
+      var li=document.createElement("li");
+      var btn=document.createElement("button");
+      btn.type="button";
+      btn.textContent=p.name;
+      btn.title=milkInfoLine(p);
+      btn.setAttribute("aria-pressed",idx===viz.preset?"true":"false");
+      btn.addEventListener("click",function(){
+        milkSelect(idx);
+        if(viz.on) milkStatus("Now showing “"+p.name+"” — read on this "+
+          "device only, not uploaded or saved.\n"+milkInfoLine(p)+".");
+      });
+      li.appendChild(btn);
+      list.appendChild(li);
+    })(idx);
+  }
+  var clear=$("milkClearBtn");
+  if(clear) clear.hidden=VIZ_PRESETS.length<=VIZ_BUILTIN_COUNT;
+}
+function milkMaybePhoneQuality(){
+  if(milkQualityAdjusted) return false;
+  milkQualityAdjusted=true;
+  if(window.innerWidth&&window.innerWidth<700&&viz.quality>0.35){
+    viz.quality=0.35;
+    var q=$("vizQuality");
+    if(q) q.value="0.35";
+    if(viz.gl) vizResize(true);
+    return true;
+  }
+  return false;
+}
+function milkSelect(idx){
+  if(!viz.on) vizSetOn(true);
+  vizSetPreset(idx);
+  milkRenderList();
+  if(!viz.on)
+    milkStatus("Loaded “"+VIZ_PRESETS[idx].name+"”, but the WebGL "+
+      "visualiser couldn't start in this browser — music unaffected. "+
+      "Tap TEST ON THIS PHONE, or set Low quality and tap MILKDROP ON.");
+}
+function milkAddPreset(preset){
+  VIZ_PRESETS.push(preset);
+  milkLoadedCount++;
+  var lowQ=milkMaybePhoneQuality();
+  milkSelect(VIZ_PRESETS.length-1);
+  if(viz.on)
+    milkStatus("Now showing “"+preset.name+"” — read on this device "+
+      "only, not uploaded or saved.\n"+milkInfoLine(preset)+"."+
+      (lowQ?"\nLow quality set for this phone — raise it above if it "+
+        "runs smooth.":""));
+  updateCatSummaries();
+}
+function milkReadViaReader(file,ok,fail){
+  if(typeof FileReader==="undefined"){
+    fail(new Error("this browser has no FileReader"));
+    return;
+  }
+  try{
+    var r=new FileReader();
+    r.onload=function(){ ok(String(r.result||"")); };
+    r.onerror=function(){
+      fail(new Error("this browser could not read that file"));
+    };
+    r.readAsText(file);
+  }catch(e){ fail(e); }
+}
+function milkReadOne(file,done){
+  var finished=false;
+  function ok(text){ if(!finished){ finished=true; done(null,text); } }
+  function fail(err){
+    if(!finished){ finished=true; done(err||new Error("could not read file")); }
+  }
+  try{
+    if(file.text)
+      file.text().then(ok,function(){ milkReadViaReader(file,ok,fail); });
+    else milkReadViaReader(file,ok,fail);
+  }catch(e){ milkReadViaReader(file,ok,fail); }
+}
+function milkLoadFiles(files){
+  var arr=[],i;
+  for(i=0;i<files.length&&arr.length<50;i++) arr.push(files[i]);
+  if(!arr.length) return;
+  var loaded=0,errors=[],idx=0,lastIdx=-1;
+  milkStatus("Reading "+milkPlural(arr.length,"preset")+
+    " on this device…");
+  function finish(){
+    milkRenderList();
+    updateCatSummaries();
+    if(loaded){
+      var lowQ=milkMaybePhoneQuality();
+      milkSelect(lastIdx);
+      if(viz.on)
+        milkStatus("Loaded "+milkPlural(loaded,"preset")+
+          " — on this device only, not uploaded or saved. Now showing “"+
+          VIZ_PRESETS[lastIdx].name+"”.\n"+
+          milkInfoLine(VIZ_PRESETS[lastIdx])+"."+
+          (lowQ?"\nLow quality set for this phone — raise it above if "+
+            "it runs smooth.":"")+
+          (errors.length?"\nCouldn't load: "+errors.join("; "):""));
+    }else{
+      milkStatus("Couldn't load: "+errors.join("; ")+
+        "\nFallback: open the .milk file, copy all of it, and paste it "+
+        "in the box below — same loader, still on this device.");
+    }
+  }
+  function step(){
+    if(idx>=arr.length){ finish(); return; }
+    var file=arr[idx++];
+    if(file.size&&file.size>5000000){
+      errors.push(file.name+": over 5 MB");
+      step();
+      return;
+    }
+    milkReadOne(file,function(err,text){
+      if(err) errors.push(file.name+": "+err.message);
+      else{
+        try{
+          VIZ_PRESETS.push(milkParse(text,file.name));
+          milkLoadedCount++;
+          loaded++;
+          lastIdx=VIZ_PRESETS.length-1;
+        }catch(e2){ errors.push(file.name+": "+e2.message); }
+      }
+      step();
+    });
+  }
+  step();
+}
+var MILK_SAMPLE=[
+  "[preset00]",
+  "fRating=5.000","fGammaAdj=2.000","fDecay=0.970",
+  "nWaveMode=0","bAdditiveWaves=1","bWaveDots=0","bWaveThick=1",
+  "fWaveAlpha=0.900","fWaveScale=1.100","fWarpScale=1.000",
+  "zoom=1.010","rot=0.004","warp=1.200","cx=0.500","cy=0.500",
+  "wave_r=0.100","wave_g=0.700","wave_b=1.000",
+  "wave_x=0.500","wave_y=0.500",
+  "ob_size=0.010","ob_r=0.000","ob_g=0.100","ob_b=0.300",
+  "per_frame_init_1=q1=0;",
+  "per_frame_1=q1=q1+0.01;",
+  "per_frame_2=zoom=1.008+0.010*sin(time*0.7);",
+  "per_frame_3=rot=0.004+0.003*cos(q1);",
+  "per_frame_4=wave_g=0.55+0.35*sin(time+bass);"
+].join("\n");
+function milkSelfTest(){
+  var lines=[];
+  var ua=navigator.userAgent||"";
+  var isSafari=/Safari/.test(ua)&&!/Chrome|CriOS|FxiOS|Edg/.test(ua);
+  var isIOS=/iPhone|iPad|iPod/.test(ua)||
+    (navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  lines.push("This browser: "+(isIOS?"iPhone/iPad ":"")+
+    (isSafari?"Safari":"not Safari")+
+    (window.innerWidth?" · "+window.innerWidth+"px wide":""));
+  lines.push((typeof FileReader!=="undefined"?"✓":"✕")+
+    " Reading files on this device (FileReader)");
+  lines.push((window.File&&window.Blob?"✓":"✕")+" File picker support");
+  var glOk=false;
+  try{ glOk=vizInit(); }catch(e){}
+  lines.push((glOk?"✓":"✕")+" WebGL visualiser"+
+    (glOk?"":" — music still plays; presets can load but won't show"));
+  lines.push(((window.AudioContext||window.webkitAudioContext)?"✓":"✕")+
+    " Web Audio");
+  try{
+    var p=milkParse(MILK_SAMPLE,"Test sample.milk");
+    VIZ_PRESETS.push(p);
+    milkLoadedCount++;
+    var idx=VIZ_PRESETS.length-1,saved=viz.preset;
+    viz.preset=idx;
+    var out=milkApplyFrame(p,{bass:0.6,mid:0.4,treble:0.3,level:0.5},1000);
+    viz.preset=saved;
+    lines.push("✓ Sample .milk parsed and its equations ran (zoom "+
+      out.zoom.toFixed(3)+", "+milkInfoLine(p)+")");
+    milkMaybePhoneQuality();
+    milkSelect(idx);
+    milkRenderList();
+    updateCatSummaries();
+    lines.push(viz.on?
+      "Sample preset is now showing — open your own .milk above to replace it.":
+      "Sample preset loaded, but the visualiser could not start here.");
+    if(isIOS&&isSafari)
+      lines.push("If your .milk is greyed out in Files, use the paste "+
+        "box below — same loader, still on this device.");
+  }catch(e){
+    lines.push("✕ Sample .milk failed: "+e.message);
+  }
+  milkStatus(lines.join("\n"));
+}
+function initMilkLoader(){
+  var open=$("milkOpenBtn"),input=$("milkFile");
+  if(!open||!input) return;
+  open.addEventListener("click",function(){
+    input.value="";
+    input.click();
+  });
+  input.addEventListener("change",function(){
+    if(input.files&&input.files.length) milkLoadFiles(input.files);
+  });
+  var test=$("milkTestBtn");
+  if(test) test.addEventListener("click",milkSelfTest);
+  var clear=$("milkClearBtn");
+  if(clear) clear.addEventListener("click",function(){
+    VIZ_PRESETS.length=VIZ_BUILTIN_COUNT;
+    milkLoadedCount=0;
+    if(viz.preset>=VIZ_BUILTIN_COUNT) viz.preset=0;
+    vizSetPreset(viz.preset,true);
+    milkRenderList();
+    updateCatSummaries();
+    milkStatus("Loaded .milk presets cleared from this session. "+
+      "Nothing was uploaded or saved.");
+  });
+  var pasteBtn=$("milkPasteBtn");
+  if(pasteBtn) pasteBtn.addEventListener("click",function(){
+    var text=$("milkPaste").value;
+    var nameEl=$("milkPasteName");
+    var name=(nameEl&&nameEl.value.replace(/^\s+|\s+$/g,""))||
+      "Pasted preset";
+    try{
+      milkAddPreset(milkParse(text,name));
+    }catch(e){
+      milkStatus("Couldn't load that paste: "+e.message+
+        "\nPaste the whole file, starting with [preset00].");
+    }
+  });
+  ["milkLoad","roomStage"].forEach(function(id){
+    var el=$(id);
+    if(!el) return;
+    el.addEventListener("dragenter",function(ev){ ev.preventDefault(); });
+    el.addEventListener("dragover",function(ev){ ev.preventDefault(); });
+    el.addEventListener("drop",function(ev){
+      ev.preventDefault();
+      if(ev.dataTransfer&&ev.dataTransfer.files&&
+         ev.dataTransfer.files.length)
+        milkLoadFiles(ev.dataTransfer.files);
+    });
+  });
+  milkRenderList();
+}
 function vizSetPreset(i,quiet){
   var next=((i%VIZ_PRESETS.length)+VIZ_PRESETS.length)%VIZ_PRESETS.length;
-  if(viz.on&&next!==viz.preset){
+  var changed=next!==viz.preset;
+  if(viz.on&&changed){
     viz.prevPreset=vizEffPreset(performance.now?performance.now():Date.now());
     viz.transStart=performance.now?performance.now():Date.now();
   }
   viz.preset=next;
+  if(changed&&VIZ_PRESETS[next].milk) milkResetEnv(VIZ_PRESETS[next]);
+  if(typeof milkRenderList==="function") milkRenderList();
   viz.lastSwitch=performance.now?performance.now():Date.now();
   var el=$("vizPresetName");
   if(el) el.textContent=VIZ_PRESETS[viz.preset].name+" · "+
@@ -7695,6 +8448,7 @@ function initViz(){
   if(miniPrev) miniPrev.addEventListener("click",function(){ vizSetPreset(viz.preset-1); });
   if(miniNext) miniNext.addEventListener("click",function(){ vizSetPreset(viz.preset+1); });
   if(miniOff) miniOff.addEventListener("click",function(){ vizSetOn(false); });
+  initMilkLoader();
   vizSetPreset(0,true);
   requestAnimationFrame(vizFrame);
 }
@@ -9920,52 +10674,24 @@ $("shuffleBtn").addEventListener("click",function(){
 $("repeatBtn").addEventListener("click",function(){
   repeatMode=(repeatMode+1)%3; updateTransport(); persistSoon();
 });
-/* Cast / AirPlay. Preference order keeps the processed boombox sound:
-   1) Safari AirPlay picker (webkitShowPlaybackTargetPicker) and system
-      AirPlay/Bluetooth output carry this device's audio, WebAudio DSP
-      included, where the OS routes it that way.
-   2) Remote Playback API (Chromecast in Chrome) hands the plain media
-      URL to the receiver \u2014 that BYPASSES the boombox knobs/DSP, and
-      local files (blob:) cannot be cast that way at all.
-   3) No picker in this browser: honest fallback instructions. */
-function castStatusMsg(msg){ var el=$("castStatus"); if(el) el.textContent=msg; setLoadStatus(msg,false); }
-$("castBtn").addEventListener("click",function(){
+/* AirPlay / device output only. AirPlay and system Bluetooth output
+   carry this device's audio, WebAudio DSP included. Chromecast /
+   Remote Playback is deliberately not offered: it hands the plain
+   track to the receiver and bypasses the boombox knobs/DSP
+   (audioEl.disableRemotePlayback is set where the element is made). */
+function airplayStatusMsg(msg){ var el=$("airplayStatus"); if(el) el.textContent=msg; }
+$("airplayBtn").addEventListener("click",function(){
   haptic("toggle",this);
   ensurePowerOn();
   if(typeof audioEl.webkitShowPlaybackTargetPicker==="function"){
     try{
       audioEl.webkitShowPlaybackTargetPicker();
-      castStatusMsg("AirPlay picker opened \u2014 pick your speaker/TV. Tip: AirPlay or Bluetooth from Control Center sends the full boombox sound (knobs + DSP) from this device; that is the processed-output route.");
+      airplayStatusMsg("AirPlay picker opened \u2014 pick your speaker/TV. Your DSP settings carry over AirPlay \u2014 it sends this device's full boombox sound, knobs + DSP included.");
       return;
-    }catch(e){ /* fall through */ }
+    }catch(e){ /* fall through to the device-output instructions */ }
   }
-  if(audioEl.remote&&typeof audioEl.remote["prompt"]==="function"){
-    var src=audioEl.src||"";
-    if(!src||src.indexOf("blob:")===0){
-      castStatusMsg("Chromecast here can only cast a stream/preview link, not a song file loaded on this device \u2014 and it plays the plain track on the TV, bypassing the boombox knobs/DSP. For processed sound, play locally and send this device's output via AirPlay/Bluetooth instead.");
-      return;
-    }
-    castStatusMsg("Opening the cast picker \u2026 note: Chromecast (Remote Playback) plays the plain track on the receiver and bypasses the boombox knobs/DSP. Local playback + AirPlay/Bluetooth keeps the processed sound.");
-    try{
-      var pr=audioEl.remote["prompt"](); /* Remote Playback API picker, not a page dialog */
-      if(pr&&pr.catch) pr.catch(function(err){
-        castStatusMsg("No cast device picked"+(err&&err.name?" ("+err.name+")":"")+" \u2014 playback stays here with the full boombox sound. Chromecast would bypass the knobs/DSP anyway; AirPlay/Bluetooth from this device keeps them.");
-      });
-    }catch(e){
-      castStatusMsg("This browser would not open a cast picker \u2014 playback stays here with the full boombox sound. Try AirPlay/Bluetooth from your device settings to send the processed output to a speaker.");
-    }
-    return;
-  }
-  castStatusMsg("No in-page cast picker in this browser (iOS Safari limits this). Use AirPlay or Bluetooth from Control Center / device settings \u2014 that sends this device's full boombox sound, knobs + DSP included, to your speaker or TV. Roku TV? Open \u201cROKU TV \u2014 HOW TO PLAY ON IT\u201d below.");
+  airplayStatusMsg("No AirPlay picker in this browser \u2014 use AirPlay or Bluetooth from Control Center / device settings. Your DSP settings carry over AirPlay/device output \u2014 that sends this device's full boombox sound, knobs + DSP included, to your speaker or TV. Roku TV? Open \u201cROKU TV \u2014 AIRPLAY ONLY, DSP INCLUDED\u201d below.");
 });
-if(audioEl.remote&&typeof audioEl.remote.addEventListener==="function"){
-  audioEl.remote.addEventListener("connect",function(){
-    castStatusMsg("Casting to the receiver \u2014 plain track only there; the boombox knobs/DSP are bypassed on Chromecast. Disconnect to return to processed local sound.");
-  });
-  audioEl.remote.addEventListener("disconnect",function(){
-    castStatusMsg("Cast disconnected \u2014 back to this device, full boombox sound.");
-  });
-}
 $("seekBar").addEventListener("pointerdown",function(){ scrubbing=true; });
 $("seekBar").addEventListener("input",function(){
   scrubbing=true;
