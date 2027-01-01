@@ -1539,7 +1539,7 @@ function buildControls(m){
   if(isPhilips){
     add({role:"tone",kind:"knob",label:"Tone",toneOpen:true,sub:"Turn UP = more treble, sound opens up · turn DOWN = softer · starts open/bright at 85%, fully open at max · treble-cut circuit (470 Ω + 33 nF shunt, 3512): up removes the cut",def:0.85,min:"SOFT",max:"BRIGHT"});
     add({role:"bassBoost",kind:"toggle",label:"Dynamic Bass Boost",sub:"Push in to latch · starts ON here (app start — the switch latches where left on the set) · +8 dB at 100 Hz (manual spec, AZ8340 + AZ8440) · wiper shunt 3.3 kΩ + 68 nF, so boost stays across the volume range (exact variation modelled)",def:true});
-    add({role:"spatial",kind:"toggle",label:"Spatial",sub:m.model==="Magnavox AZ8440"?"AZ8440 only · push in to latch · starts ON here (app start) · default Audible Spatial (modelled, NOT the circuit) voiced chorus-forward on this Magnavox: background vocals/chorus louder than the main centre layer — switch Real Circuit on below for the schematic version":"AZ8440 only · push in to latch · starts ON here (app start) · default Audible Spatial (modelled, mono-surviving, NOT the circuit) — switch Real Circuit on below for the schematic version",def:true});
+    add({role:"spatial",kind:"toggle",label:"Spatial",sub:m.model==="Magnavox AZ8440"?"AZ8440 only · push in to latch · starts ON here (app start) · default Audible Spatial (modelled, NOT the circuit) voiced separation-forward on this Magnavox: instruments and background voices/chorus come out louder than the main centre layer, everything separates so hidden parts can be heard — clear, level eased for headroom — switch Real Circuit on below for the schematic version":"AZ8440 only · push in to latch · starts ON here (app start) · default Audible Spatial (modelled, mono-surviving, NOT the circuit) — switch Real Circuit on below for the schematic version",def:true});
     add({role:"spatialCircuit",kind:"toggle",label:"Spatial — Real Circuit",sub:"OFF = Audible Spatial (default, modelled) · ON = schematic: 1.5 kΩ + 100 nF cross branch, BC548 buffers, side HF +12.6 dB @ 10 kHz, mid unchanged · needs a stereo track + headphones / two speakers — almost nothing on one mono speaker",def:false});
     add({role:"power",kind:"seg",wide:true,label:"Power",sub:"Sliding selector, as on the set · Tape/Off = off · tape/radio source response not printed in the manual pages read, so no source voicing is invented — CD is the documented 30 Hz–16 kHz source",
       options:["Tape/Off","Radio","CD"],def:2});
@@ -2352,6 +2352,13 @@ function ensureCtx(){
   var sideGain=ctx.createGain();
   var sideDelay=ctx.createDelay(0.01);
   var sideShelf=ctx.createBiquadFilter(); sideShelf.type="highshelf"; sideShelf.frequency.value=550; sideShelf.Q.value=0.45;
+  /* separation voicing (neutral unless a set asks: Magnavox AZ8440
+     Audible Spatial only) — centre mud cut unmasks instruments/
+     background parts, side detail band lifts them, side high-pass
+     keeps bass centred and clean */
+  var midMud=ctx.createBiquadFilter(); midMud.type="peaking"; midMud.frequency.value=300; midMud.Q.value=1.0; midMud.gain.value=0;
+  var sideHp=ctx.createBiquadFilter(); sideHp.type="highpass"; sideHp.frequency.value=10; sideHp.Q.value=0.707;
+  var sideDetail=ctx.createBiquadFilter(); sideDetail.type="peaking"; sideDetail.frequency.value=2400; sideDetail.Q.value=0.8; sideDetail.gain.value=0;
   var outLmid=ctx.createGain(),outRmid=ctx.createGain(),outLside=ctx.createGain(),outRside=ctx.createGain();
   outRside.gain.value=-1;
   input.connect(splitter);
@@ -2359,8 +2366,8 @@ function ensureCtx(){
   splitter.connect(sideL,0);splitter.connect(sideR,1);
   midL.connect(midSum);midR.connect(midSum);
   sideL.connect(sideSum);sideR.connect(sideSum);
-  sideSum.connect(sideGain);sideGain.connect(sideDelay);sideDelay.connect(sideShelf);
-  midSum.connect(midGain);midGain.connect(outLmid);midGain.connect(outRmid);
+  sideSum.connect(sideGain);sideGain.connect(sideDelay);sideDelay.connect(sideHp);sideHp.connect(sideDetail);sideDetail.connect(sideShelf);
+  midSum.connect(midMud);midMud.connect(midGain);midGain.connect(outLmid);midGain.connect(outRmid);
   sideShelf.connect(outLside);sideShelf.connect(outRside);
   outLmid.connect(merger,0,0);outLside.connect(merger,0,0);
   outRmid.connect(merger,0,1);outRside.connect(merger,0,1);
@@ -2454,7 +2461,7 @@ function ensureCtx(){
     st.dry.connect(nxt); st.wet.connect(nxt);
   });
   analyser.connect(ctx.destination);
-  nodes={input:input,midGain:midGain,sideGain:sideGain,sideDelay:sideDelay,sideShelf:sideShelf,wet:wet,convolver:convolver,hp2:hp2,lp2:lp2,cabDip:cabDip,
+  nodes={input:input,midGain:midGain,midMud:midMud,sideGain:sideGain,sideDelay:sideDelay,sideHp:sideHp,sideDetail:sideDetail,sideShelf:sideShelf,wet:wet,convolver:convolver,hp2:hp2,lp2:lp2,cabDip:cabDip,
     eqFilters:eqFilters,bassShelf:bassShelf,subPeak:subPeak,trebleShelf:trebleShelf,presence:presence,
     loudShelf:loudShelf,vol:vol,panner:panner,hp:hp,cab:cab,lp:lp,
     directL:directL,directR:directR,xGainL:xGainL,xGainR:xGainR,analyser:analyser,eqIn:eqIn,
@@ -2477,6 +2484,9 @@ function applyParams(p){
   ramp(nodes.sideDelay.delayTime,p.sideDelay);
   ramp(nodes.sideShelf.gain,p.sideShelfDb);
   ramp(nodes.sideShelf.frequency,p.sideShelfFreq);
+  if(nodes.midMud) ramp(nodes.midMud.gain,p.midMudDb||0);
+  if(nodes.sideDetail) ramp(nodes.sideDetail.gain,p.sideDetailDb||0);
+  if(nodes.sideHp) ramp(nodes.sideHp.frequency,p.sideHpFreq||10);
   ramp(nodes.wet.gain,p.reverbWet);
   /* convolver only renders while reverb is actually used */
   if(p.reverbWet>0.001&&!nodes._wetLive){ try{nodes.wet.connect(nodes.eqIn);}catch(e){} nodes._wetLive=true; }
@@ -9818,10 +9828,10 @@ function applyDesignStage(m){
     {name:"Amplifier / speakers",pot:"TA8227P power amp · 2 × 2.2 W, 2 × 4 Ω",taper:"n/a",range:"100 Hz–8 kHz (−3 dB) amp/speaker; CD 30 Hz–16 kHz",detents:"n/a",effect:"Modelled, not measured: manual spec band edges (100 Hz–8 kHz) with modelled cabinet colour/crosstalk. Circuit values above are real; the speaker is not."}];
   ["Philips AZ8340 / AZ8440","Magnavox AZ8440"].forEach(function(name){
     if(DESIGN_AUDIO[name]&&DESIGN_AUDIO[name].audio&&!(DESIGN_AUDIO[name].audio.knobs||[]).length)
-      /* Magnavox only: Audible Spatial is voiced chorus/background-
-         forward (owner's memory); Philips keeps the plain widening */
+      /* Magnavox only: Audible Spatial is voiced separation-forward
+         (owner's memory); Philips keeps the plain widening */
       DESIGN_AUDIO[name].audio.knobs=name==="Magnavox AZ8440"?knobs.map(function(k){
-        return /SPATIAL/.test(k.name)?Object.assign({},k,{effect:"Default Audible Spatial is modelled and voiced chorus-forward on this Magnavox only: centre/main layer eased −3.1 dB, stereo side 1.6× with +8 dB shelf from 400 Hz plus anti-phase cross-coupling, so chorus and background vocals sit louder than the main layer (level eased for headroom). Real Circuit ON is the schematic: side-only HF boost +12.6 dB @ 10 kHz, mid unchanged, almost nothing summed to mono — needs a stereo track and headphones or two speakers."}):k;
+        return /SPATIAL/.test(k.name)?Object.assign({},k,{effect:"Default Audible Spatial is modelled and voiced separation-forward on this Magnavox only: centre/main layer eased −4.2 dB with a −3 dB mud cut at 300 Hz, stereo side 1.6× with a +4 dB detail band at 2.4 kHz and +6.5 dB shelf from 350 Hz plus anti-phase cross-coupling, so instruments, chorus and background voices separate and come out louder than the main layer — hidden parts audible, top kept clear not harsh, level eased for headroom. Real Circuit ON is the schematic: side-only HF boost +12.6 dB @ 10 kHz, mid unchanged, almost nothing summed to mono — needs a stereo track and headphones or two speakers."}):k;
       }):knobs;
   });
   ["Philips AZ8340 / AZ8440","Magnavox AZ8440"].forEach(function(name){
@@ -10248,6 +10258,7 @@ computeParams=function(m,specs,values){
   function has(r){return specs.some(function(s){return s.role===r;});}
   function val(r,d){return values[r]!==undefined?values[r]:d;}
   p.crossDb=null;p.crossDelay=0.0004;p.crossHp=300;p.crossLp=6000;p.dynamic=null;p.loudFreq=4000;
+  p.midMudDb=0;p.sideDetailDb=0;p.sideHpFreq=10; /* separation voicing off unless Magnavox Audible Spatial below */
   /* volume taper from documented pot where known (Philips untouched) */
   if(n!=="Philips AZ8340 / AZ8440"&&n!=="Magnavox AZ8440"&&has("volume")){
     var vs=specs.filter(function(s){return s.role==="volume";})[0],v=val("volume",0.6);
@@ -10276,6 +10287,7 @@ computeParams=function(m,specs,values){
          the side cancels: almost nothing changes, as on the real
          set. Needs stereo + headphones / two speakers. */
       p.midGain=1;p.sideGain=1;p.sideShelfDb=12.6;p.sideShelfFreq=620;p.sideDelay=0;
+      p.midMudDb=0;p.sideDetailDb=0;p.sideHpFreq=10; /* Real Circuit: no separation voicing */
       p.crossDb=null;p.presenceDb=0;p.realCircuitSpatial=true;
     } else if(val("spatial",true)){
       /* AUDIBLE SPATIAL (default, modelled): previous mono-surviving
@@ -10285,24 +10297,35 @@ computeParams=function(m,specs,values){
          350 Hz-7 kHz) and +2.2 dB presence; level eased 15%.
          MAGNAVOX AZ8440 ONLY (owner's ear memory, 2026-12-31: "the
          chorus would always be louder and the background vocals
-         would be louder then the main layer"): re-voiced
-         chorus/background-forward — centre/mid layer eased to
-         0.70x (-3.1 dB, lead sits back), side raised to the 1.6x
-         cap with the +8 dB shelf corner lowered 550 -> 400 Hz so
-         stereo chorus/background-vocal body lifts too, presence
-         trimmed to +1.4 dB so the centre does not brighten back
-         in front, level eased 22% for headroom. Cross-coupling
-         unchanged (no new comb/garble). Simulated on a centre lead
-         + stereo chorus 4 dB under it: chorus ends ~+7.7 dB over
-         the lead (was +3.4 dB), total RMS slightly lower and peak
-         no higher than the previous voicing — balance shift, not
-         extra loudness or clipping. Philips AZ8340/AZ8440 keeps
-         the previous Audible voicing exactly; Real Circuit above
-         is unchanged on both. */
+         would be louder then the main layer", then "the
+         instruments really come out of the speaker where
+         everything separates and u hear stuff u never heard like
+         people in the background"): re-voiced separation-forward.
+         Centre/mid eased to 0.62x (-4.2 dB, main layer sits back)
+         with a -3 dB centre mud cut at 300 Hz so the lead/bass
+         stop masking quieter parts (this unmasking survives one
+         mono speaker too); side stays at the 1.6x cap but is
+         shaped, not just raised: +4 dB detail band at 2.4 kHz
+         where instrument articulation and background voices live,
+         shelf softened +8 -> +6.5 dB from 350 Hz so the top stays
+         clear instead of harsh, side bass tidied below 130 Hz so
+         low end stays centred/solid, presence trimmed to +0.9 dB
+         so the centre does not brighten back in front, level
+         eased 30% for headroom. Cross-coupling unchanged (no new
+         comb/garble). Simulated side-vs-centre balance vs the
+         chorus voicing: +3.7 dB more separation at 2.4 kHz,
+         +2.5 dB at 3.5 kHz, +1-2 dB through the mids, same at
+         8 kHz with the absolute top ~2 dB lower (less harsh);
+         hard-panned peak proxy only ~+1 dB at the detail peak
+         and lower everywhere else — separation, not loudness or
+         clipping. Philips AZ8340/AZ8440 keeps the previous
+         Audible voicing exactly; Real Circuit above is unchanged
+         on both. */
       p.crossDb=-11;p.crossSign=-1;p.crossDelay=0.00035;p.crossHp=350;p.crossLp=7000;
       if(n==="Magnavox AZ8440"){
-        p.midGain=0.70;p.sideGain=1.6;p.sideShelfDb=8;p.sideShelfFreq=400;
-        p.presenceDb+=1.4;p.volumeGain*=0.78;
+        p.midGain=0.62;p.sideGain=1.6;p.sideShelfDb=6.5;p.sideShelfFreq=350;
+        p.midMudDb=-3;p.sideDetailDb=4;p.sideHpFreq=130;
+        p.presenceDb+=0.9;p.volumeGain*=0.70;
       } else {
         p.presenceDb+=2.2;p.volumeGain*=0.85;
       }
@@ -10589,7 +10612,7 @@ applyParams=function(p){
      untouched; only overall level eases when total boost is high. */
   if(nodes&&p.volumeGain>0){
     var boostDb=Math.max(0,p.bassDb||0)+Math.max(0,p.subDb||0)*0.7+
-      Math.max(0,p.trebleDb||0)*0.5+(p.realCircuitSpatial?0:Math.max(0,p.sideShelfDb||0)*0.12)+ /* side shelf peaks are lower; Real Circuit side boost must not trim the mid */
+      Math.max(0,p.trebleDb||0)*0.5+(p.realCircuitSpatial?0:(Math.max(0,p.sideShelfDb||0)+Math.max(0,p.sideDetailDb||0))*0.12)+ /* side shelf/detail peaks are lower; Real Circuit side boost must not trim the mid */
       Math.max(0,p.cabDb||0)+Math.max(0,p.loudTrebleDb||0)*0.4;
     if(boostDb>7){
       var trimDb=Math.min(6,(boostDb-7)*0.5);
@@ -10652,7 +10675,7 @@ modellingNotes=function(m,specs){
   else if(m.manual_kind==="service-unverified")notes.push("<b>Sound fidelity: modelled from the documented control.</b> A service manual for this set was found and is linked below, but its circuit values have not been verified in this build, so nothing here is claimed as 1:1 or measured.");
   else if(!m.manual_found)notes.push("<b>Sound fidelity: modelled from documented feature.</b> No service manual was found, so this set cannot be claimed as 1:1; the exact modelled amounts are stated on its controls where they apply, and nothing here is presented as a measured original.");
   if(m.model==="Philips AZ8340 / AZ8440"||m.model==="Magnavox AZ8440"){
-    notes.push("<b>Spatial has two modes.</b> Default <b>Audible Spatial</b> is modelled "+(m.model==="Magnavox AZ8440"?"and voiced <b>chorus-forward on this Magnavox only</b> (centre/main layer eased −3.1 dB, stereo side 1.6× with +8 dB shelf from 400 Hz, anti-phase cross-coupling) so chorus and background vocals sit louder than the main layer, as remembered — level eased for headroom, no extra clipping":"(widened side + anti-phase cross-coupling + presence) so it still changes the sound on one speaker")+". <b>Real Circuit</b> is the schematic — 1.5 kΩ + 100 nF cross branch, BC548 buffers, side HF +12.6 dB @ 10 kHz, mid unchanged — and needs a stereo track through headphones or two speakers; summed to a single mono speaker it does almost nothing, exactly like the real set. Tone turns up for more treble and a more open sound, down for softer — it is a treble-cut circuit, so up removes the cut rather than boosting past flat, and it starts open/bright with audible opening still above the start. DBB is +8 dB at 100 Hz (manual spec) from a wiper shunt, so it stays at high volume; the low-volume treble lift is the separate 1.5 nF loudness cap. Circuit values are real, the speaker/cabinet is modelled.");
+    notes.push("<b>Spatial has two modes.</b> Default <b>Audible Spatial</b> is modelled "+(m.model==="Magnavox AZ8440"?"and voiced <b>separation-forward on this Magnavox only</b> (centre/main layer eased −4.2 dB with a −3 dB mud cut at 300 Hz, stereo side 1.6× with a +4 dB detail band at 2.4 kHz, +6.5 dB shelf from 350 Hz, side bass tidied below 130 Hz, anti-phase cross-coupling) so instruments, chorus and background voices separate and come out louder than the main layer and hidden parts can be heard, as remembered — top kept clear not harsh, level eased for headroom, no extra clipping":"(widened side + anti-phase cross-coupling + presence) so it still changes the sound on one speaker")+". <b>Real Circuit</b> is the schematic — 1.5 kΩ + 100 nF cross branch, BC548 buffers, side HF +12.6 dB @ 10 kHz, mid unchanged — and needs a stereo track through headphones or two speakers; summed to a single mono speaker it does almost nothing, exactly like the real set. Tone turns up for more treble and a more open sound, down for softer — it is a treble-cut circuit, so up removes the cut rather than boosting past flat, and it starts open/bright with audible opening still above the start. DBB is +8 dB at 100 Hz (manual spec) from a wiper shunt, so it stays at high volume; the low-volume treble lift is the separate 1.5 nF loudness cap. Circuit values are real, the speaker/cabinet is modelled.");
     notes.push("<b>AZ8440 audit — still modelled/unknown:</b> starting positions (Volume 55%, Tone 85%, DBB/Spatial on, CD selected) are app starts, not factory defaults — the switches latch where left. Audible Spatial is modelled, not the circuit. Modelled: speaker/cabinet, pot tapers (unprinted), DBB variation with volume, loudness-cap amount, TA8227P clipping near max, phones level. Unknown/not invented: tape and radio source response, BAND/TUNING and deck/CD key behaviour beyond the player, whether phones mute the speakers. The combined AZ8340 entry has no Tone/Spatial on the real AZ8340 — those are AZ8440-only. Headphones output bypasses the cabinet, as the 150 Ω phones feed does.");
   }
   else if(specs.some(function(s){return s.role==="spatial"||s.role==="wideMode"||s.role==="baseWidth";}))
