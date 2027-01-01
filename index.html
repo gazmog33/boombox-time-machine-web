@@ -1537,7 +1537,7 @@ function buildControls(m){
 
   /* --- Philips exact panel --- */
   if(isPhilips){
-    add({role:"tone",kind:"knob",label:"Tone",sub:"AZ8440 only · treble-cut only, never boosts (470 Ω + 33 nF shunt, 3512)",def:0.8,min:"−",max:"+"});
+    add({role:"tone",kind:"knob",label:"Tone",toneOpen:true,sub:"Turn UP = more treble, sound opens up · turn DOWN = softer · starts open/bright at 85%, fully open at max · treble-cut circuit (470 Ω + 33 nF shunt, 3512): up removes the cut",def:0.85,min:"SOFT",max:"BRIGHT"});
     add({role:"bassBoost",kind:"toggle",label:"Dynamic Bass Boost",sub:"Push in to latch · +8 dB at 100 Hz (manual spec, AZ8340 + AZ8440) · volume fade / treble tap modelled",def:true});
     add({role:"spatial",kind:"toggle",label:"Spatial",sub:"AZ8440 only · push in to latch · default Audible Spatial (modelled, mono-surviving) — switch Real Circuit on below for the schematic version",def:true});
     add({role:"spatialCircuit",kind:"toggle",label:"Spatial — Real Circuit",sub:"OFF = Audible Spatial (default, modelled) · ON = schematic: 1.5 kΩ + 100 nF cross branch, BC548 buffers, side HF +12.6 dB @ 10 kHz, mid unchanged · needs a stereo track + headphones / two speakers — almost nothing on one mono speaker",def:false});
@@ -2029,9 +2029,30 @@ function computeParams(m,specs,values){
   }
   if(has("tone")){
     if(m.model==="Philips AZ8340 / AZ8440"||m.model==="Magnavox AZ8440"){
-      p.trebleDb=toneShelfPhilips(val("tone",0.8))*1.05;
-      var Rt=50000*Math.pow(val("tone",0.8),4);
-      p.trebleFreq=Math.max(250,Math.min(2800,2.4/(2*Math.PI*33e-9*(Rt+4370))));
+      /* TONE (AZ8440): turning UP turns the treble up and opens the
+         sound; turning DOWN softens/muffles it. The circuit is a
+         treble-cut shunt (470 ohm + 33 nF, toneShelfPhilips above),
+         so up = less cut and max = flat (0 dB shelf), never a boost
+         past flat. Taper re-voiced 2026-12-31 at the owner's ear
+         report ("the tone knob turns up the treble and opens the
+         sound up"): the old formula taper sat at -1.2 dB at its 80%
+         default and -0.3 dB at max, so turning up from the start
+         changed almost nothing. Now it starts open/bright at 85%
+         (-3.4 dB shelf, on top of the DBB loudness treble) with a
+         clearly audible +3.4 dB of opening still above it, about
+         -15 dB of cut at the bottom, and the shelf corner rising
+         with the knob so opening up adds air without thinning mids. */
+      var tt=Math.max(0,Math.min(1,val("tone",0.85)));
+      var pts=[[0,-15],[0.35,-10],[0.6,-6.8],[0.85,-3.4],[1,0]];
+      p.trebleDb=0;
+      for(var pi=1;pi<pts.length;pi++){
+        if(tt<=pts[pi][0]){
+          var pf=(tt-pts[pi-1][0])/(pts[pi][0]-pts[pi-1][0]);
+          p.trebleDb=pts[pi-1][1]+pf*(pts[pi][1]-pts[pi-1][1]);
+          break;
+        }
+      }
+      p.trebleFreq=2400+tt*1200;
     } else if(/-5 to \+5/.test(ctl)){
       p.trebleDb=(val("tone",0.5)-0.5)*16;p.trebleFreq=6000;
     } else {
@@ -2055,9 +2076,9 @@ function modellingNotes(m,specs){
   var notes=[], enh=enhOf(m);
   if(m.model==="Magnavox AZ8440"){
     notes.push("Magnavox AZ8440 — the <b>/17 North American</b> Philips AZ8440 (<b>/17 inferred</b> from the Magnavox badging): <b>120 V</b> mains, <b>AM 530–1710 kHz, no LW</b>. Same proven audio circuit as the Philips AZ8440.");
-    notes.push("Real circuit values: Spatial <b>1.5 kΩ + 100 nF</b> cross branch (BC548 buffers), Tone treble-cut only (470 Ω + 33 nF shunt), DBB <b>+8 dB at 100 Hz</b> (manual spec), <b>TA8227P</b> power amp. Speaker/cabinet: modelled, not measured.");
+    notes.push("Real circuit values: Spatial <b>1.5 kΩ + 100 nF</b> cross branch (BC548 buffers), Tone: turn up for more treble / open sound, down for softer (treble-cut 470 Ω + 33 nF shunt — up removes the cut; starts open/bright), DBB <b>+8 dB at 100 Hz</b> (manual spec), <b>TA8227P</b> power amp. Speaker/cabinet: modelled, not measured.");
   } else if(m.model==="Philips AZ8340 / AZ8440"){
-    notes.push("From the supplied 65-page service manual + schematic. DBB <b>+8 dB at 100 Hz</b> (both AZ8340/AZ8440); Tone + Spatial are AZ8440-only, Tone treble-cut only.");
+    notes.push("From the supplied 65-page service manual + schematic. DBB <b>+8 dB at 100 Hz</b> (both AZ8340/AZ8440); Tone + Spatial are AZ8440-only; Tone turns up for more treble / open sound (treble-cut circuit — up removes the cut) and starts open/bright.");
     notes.push("Real circuit values labelled on the controls; pot tapers and speaker/cabinet: modelled, not measured.");
   } else if(m.manual_kind==="service-info"){
     notes.push("Only a one-page Philips service information sheet was found — it lists no controls, so this set's controls are <b>unverified</b> and modelled, not 1:1.");
@@ -9539,6 +9560,7 @@ function formatVal(spec,p){
   if(spec.scale) return Math.round(p*spec.scale)+" / "+spec.scale;
   if(spec.dbRange!==undefined){ var d=(p-0.5)*2*spec.dbRange; return (d>0?"+":"")+d.toFixed(1).replace(/\.0$/,"")+" dB"; }
   if(spec.role==="tone"&&spec.minus5){ var t=Math.round((p-0.5)*10); return (t>0?"+":"")+t+" / ±5"; }
+  if(spec.role==="tone"&&spec.toneOpen) return Math.round(p*100)+"% · "+(p>=0.99?"FULLY OPEN":p>=0.78?"OPEN / BRIGHT":p>=0.55?"WARM":p>=0.3?"SOFT":"MUFFLED");
   if(spec.role==="balance") return p===0.5?"CENTRE":(p<0.5?"L "+Math.round((0.5-p)*200):"R "+Math.round((p-0.5)*200));
   return Math.round(p*100)+"%";
 }
@@ -9775,7 +9797,7 @@ function applyDesignStage(m){
 (function(){
   var knobs=[
     {name:"VOLUME knob (3509)",pot:"50 kΩ dual pot",taper:"as printed in manual",range:"rotary",detents:"none",effect:"Master volume; implemented with the manual pot taper."},
-    {name:"TONE knob (3512, AZ8440 only)",pot:"470 Ω + 33 nF shunt network",taper:"treble-cut shunt",range:"rotary",detents:"none",effect:"Real circuit value: treble-cut only — turning it down shunts treble, it never boosts treble."},
+    {name:"TONE knob (3512, AZ8440 only)",pot:"470 Ω + 33 nF shunt network",taper:"treble-cut shunt",range:"rotary",detents:"none",effect:"Real circuit value: treble-cut shunt — turning it UP removes the cut, so treble rises and the sound opens up (starts open/bright, fully open at max); turning it down shunts treble and softens/muffles the sound. Taper modelled for audible travel; max is flat, not a boost past flat."},
     {name:"DYNAMIC BASS BOOST button (AZ8340 + AZ8440)",pot:"loudness-tap network",taper:"fades with volume position (modelled fade)",range:"on/off latch",detents:"push-in latch",effect:"Real spec value: DBB +8 dB at 100 Hz (±2 dB, manual spec). The volume fade and treble tap shape are modelled."},
     {name:"SPATIAL button (AZ8440 only) — two modes",pot:"1.5 kΩ + 100 nF cross branch, BC548 buffers (schematic)",taper:"n/a",range:"on/off latch + Real Circuit toggle",detents:"push-in latch",effect:"Default Audible Spatial is modelled (wider side + anti-phase cross-coupling + presence, survives one speaker). Real Circuit ON is the schematic: side-only HF boost +12.6 dB @ 10 kHz, mid unchanged, almost nothing summed to mono — needs a stereo track and headphones or two speakers."},
     {name:"POWER slider",pot:"slide selector",taper:"n/a",range:"Tape/Off - Radio - CD",detents:"3 positions",effect:"Source selector as on the set."},
@@ -10245,10 +10267,19 @@ computeParams=function(m,specs,values){
       p.crossDb=-11;p.crossSign=-1;p.crossDelay=0.00035;p.crossHp=350;p.crossLp=7000;
       p.presenceDb+=2.2;p.volumeGain*=0.85;
     }
-    /* Tone is treble-cut only on this circuit: never a treble boost,
-       whatever the knob position. DBB stays +8 dB @ 100 Hz spec
+    /* Tone is treble-cut only on this circuit: never a treble boost
+       past flat, whatever the knob position — turning it UP removes
+       the cut, so treble rises and the sound opens up (base chain:
+       -15 dB shelf at the bottom, -3.4 dB at the 85% open/bright
+       start, 0 dB fully open). A small modelled presence/air term
+       follows the knob (+1.2 dB at max, easing down below the start)
+       so the opening is heard as air, not just shelf level; it is
+       part of the Tone control, so it applies in both Audible and
+       Real Circuit Spatial modes. DBB stays +8 dB @ 100 Hz spec
        (base chain shelf measures ~+7.9 dB @ 100 Hz at full tap). */
     p.trebleDb=Math.min(0,p.trebleDb);
+    var tonePos=Math.max(0,Math.min(1,val("tone",0.85)));
+    p.presenceDb+=tonePos>0.85?(tonePos-0.85)/0.15*1.2:(tonePos-0.85)*2.0;
     return p;
   }
   /* documentation-only sound upgrade (no recording required) */
@@ -10566,7 +10597,7 @@ modellingNotes=function(m,specs){
   else if(m.manual_kind==="service-unverified")notes.push("<b>Sound fidelity: modelled from the documented control.</b> A service manual for this set was found and is linked below, but its circuit values have not been verified in this build, so nothing here is claimed as 1:1 or measured.");
   else if(!m.manual_found)notes.push("<b>Sound fidelity: modelled from documented feature.</b> No service manual was found, so this set cannot be claimed as 1:1; the exact modelled amounts are stated on its controls where they apply, and nothing here is presented as a measured original.");
   if(m.model==="Philips AZ8340 / AZ8440"||m.model==="Magnavox AZ8440")
-    notes.push("<b>Spatial has two modes.</b> Default <b>Audible Spatial</b> is modelled (widened side + anti-phase cross-coupling + presence) so it still changes the sound on one speaker. <b>Real Circuit</b> is the schematic — 1.5 kΩ + 100 nF cross branch, BC548 buffers, side HF +12.6 dB @ 10 kHz, mid unchanged — and needs a stereo track through headphones or two speakers; summed to a single mono speaker it does almost nothing, exactly like the real set. Tone is treble-cut only; DBB is +8 dB at 100 Hz (manual spec). Circuit values are real, the speaker/cabinet is modelled.");
+    notes.push("<b>Spatial has two modes.</b> Default <b>Audible Spatial</b> is modelled (widened side + anti-phase cross-coupling + presence) so it still changes the sound on one speaker. <b>Real Circuit</b> is the schematic — 1.5 kΩ + 100 nF cross branch, BC548 buffers, side HF +12.6 dB @ 10 kHz, mid unchanged — and needs a stereo track through headphones or two speakers; summed to a single mono speaker it does almost nothing, exactly like the real set. Tone turns up for more treble and a more open sound, down for softer — it is a treble-cut circuit, so up removes the cut rather than boosting past flat, and it starts open/bright with audible opening still above the start. DBB is +8 dB at 100 Hz (manual spec). Circuit values are real, the speaker/cabinet is modelled.");
   else if(specs.some(function(s){return s.role==="spatial"||s.role==="wideMode"||s.role==="baseWidth";}))
     notes.push("<b>Spatial:</b> widened side signal plus anti-phase cross-coupling and a small presence lift (amounts modelled where the manual prints none). It is strongest on stereo tracks through headphones or two speakers; the cross-coupling/presence part still changes the sound summed to a single speaker, where pure width alone would cancel.");
   if(m.model==="JVC RC-838")notes.push("Automatic loudness has no switch on the set; it is active here as on the hardware and fades as volume rises. Biphonic crossfeed is modelled at −9 dB with about 0.4 ms delay through the derived 876 Hz / 4,042 Hz corners.");
