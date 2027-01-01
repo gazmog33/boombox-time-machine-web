@@ -350,6 +350,7 @@
   .dsp-tag.edited{border-color:#8a6a35;color:#f2c879}
   .dsp-onbtn{font-size:14px;padding:14px 18px;flex:0 0 auto}
   .dsp-onbtn[aria-pressed="true"]{background:linear-gradient(180deg,#ffb03a,#e8641c);color:#1c1206}
+  .dsp-onbtn:disabled{opacity:.38;cursor:default}
   .dsp-card .pe-grid{grid-template-columns:1fr}
   .dsp-card .pe-eq{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}
   .dsp-reset{margin-top:14px;padding:12px 14px}
@@ -1208,21 +1209,16 @@
         <span class="cat-sum" id="sumStems">off</span><span class="cat-chev" aria-hidden="true"></span>
       </button>
       <div class="cat-body" id="cat-stems-body" role="region" aria-labelledby="cat-stems-head" hidden><div class="cat-inner"><div class="cat-pad">
-<section class="eeldsp" id="photonStems" aria-label="Photon 6 stems — modelled realtime separation">
-      <div class="pe-head"><span class="pe-badge2">PHOTON 6 STEMS &middot; MODELLED REALTIME &middot; STARTS OFF</span></div>
-      <p class="pe-note">Vocals / drums / bass / guitar / piano / other, separated live in the browser by centre/side + band modelling &mdash; <b>not</b> true AI stems, so parts bleed into each other. 0 dB = untouched. <b>Other</b> pulls background parts forward and outside the speaker (extra push on the Magnavox AZ8440).</p>
+<section class="eeldsp" id="photonStems" aria-label="Photon 6 stems — modelled realtime separation, automatic other-forward, no sliders">
+      <div class="pe-head"><span class="pe-badge2">PHOTON 6 STEMS &middot; MAGNAVOX AZ8440 ONLY &middot; NO SLIDERS &middot; STARTS OFF</span></div>
+      <p class="pe-note">Magnavox AZ8440 only &mdash; no other sets. One switch, no stem sliders: turn it on and the <b>other</b> layer &mdash; background vocals and instruments &mdash; is pulled louder, spaced out and outside the speaker automatically, strongest with Spatial on. Modelled live in the browser by centre/side + band separation &mdash; <b>not</b> true AI stems, so parts bleed into each other.</p>
       <div class="dsp-cards"><div class="dsp-card" data-photon-card>
         <div class="dsp-card-head"><div>
           <div class="dsp-name">Photon 6 stems</div>
-          <div class="dsp-file">modelled separation &middot; realtime</div>
+          <div class="dsp-file">automatic other-forward &middot; modelled separation</div>
           <span class="dsp-tag" data-photon-tag></span></div>
           <button class="tbtn dsp-onbtn" type="button" data-photon-on aria-pressed="false" aria-label="Turn Photon 6 stems on or off"></button></div>
         <p class="pe-status" data-photon-status aria-live="polite"></p>
-        <div class="pe-grid" data-photon-sliders></div>
-        <div class="pe-toggles" role="group" aria-label="Photon stem presets">
-          <button class="tbtn" type="button" data-photon-preset>OTHER FORWARD &mdash; MAGNAVOX AZ8440 VOICING</button>
-          <button class="tbtn" type="button" data-photon-reset>RESET STEMS TO 0 dB</button>
-        </div>
       </div></div>
     </section>
       </div></div></div>
@@ -1428,8 +1424,10 @@ function updateCatSummaries(){
       var on=0; DSP_DEFS.forEach(function(d){ if(dspOn[d.id]) on++; });
       setCatSum("sumDsp",on===0?"all off":on+" of "+DSP_DEFS.length+" on");
     }
-    if(typeof photonOn!=="undefined")
-      setCatSum("sumStems",photonOn?"on":"off");
+    if(typeof photonOn!=="undefined"){
+      var magNow=typeof current!=="undefined"&&!!current&&current.model==="Magnavox AZ8440";
+      setCatSum("sumStems",!magNow?(photonOn?"paused · Magnavox only":"Magnavox AZ8440 only"):(photonOn?"on":"off"));
+    }
     if(typeof roomState!=="undefined"&&roomState){
       var n=roomState.speakers.filter(function(x){return !x.dying;}).length;
       setCatSum("sumSpeakers",n+" speaker"+(n===1?"":"s")+(roomState.on?"":" \u00b7 plain"));
@@ -2495,8 +2493,9 @@ function ensureCtx(){
     return st;
   });
   /* Photon 6 stems: modelled realtime separation stage, after boombox
-     modelling + output profile, before the .eel DSPs. OFF / all 0 dB
-     is exact dry (additive band deltas, see buildPhotonStems). */
+     modelling + output profile, before the .eel DSPs. No sliders —
+     fixed automatic other-forward voicing, Magnavox AZ8440 only.
+     OFF, or any other set, is exact dry (additive band deltas). */
   var photonStage=buildPhotonStems(ctx);
   outTrim.connect(photonStage.input);
   photonStage.output.connect(dspStageList[0].input);
@@ -3103,24 +3102,23 @@ function renderDSPPanel(){
 renderDSPPanel();
 
 /* ================= Photon 6 stems =================
-   Modelled realtime separation — NOT true AI/Photon stems. Each stem
-   is a centre/side + frequency-band estimate of that part, added as a
-   delta on top of the dry signal: slider gain g contributes (g-1) x
-   band, so OFF or all sliders at 0 dB is the exact untouched signal,
-   pulling a slider down subtracts that band, pushing it up adds it.
-   Bands overlap, so bleed between stems is expected and disclosed.
-   OTHER is the side (L-R) background layer: output wide (L +, R -)
-   with an in-phase fold so it still reads on one mono speaker, and
-   an extra forward push when the Magnavox AZ8440 is selected. */
+   Modelled realtime separation — NOT true AI/Photon stems. No stem
+   sliders (owner, 2027-01-01: "implement it without the stem
+   sliders"): one on/off switch applies a fixed automatic
+   other-forward voicing. Each stem is a centre/side + frequency-band
+   estimate of that part, added as a delta on top of the dry signal
+   (gain g contributes (g-1) x band), so OFF is the exact untouched
+   signal. Bands overlap, so bleed between stems is expected and
+   disclosed. OTHER is the side (L-R) background layer: output wide
+   (L +, R -) with an in-phase fold so it still reads on one mono
+   speaker, pushed hardest automatically on the Magnavox AZ8440
+   with Spatial on. */
 var PHOTON_STEMS=[
-  {id:"vocals",label:"Vocals",hint:"centre voice band"},
-  {id:"drums",label:"Drums",hint:"kick + hats / cymbals"},
-  {id:"bass",label:"Bass",hint:"low end under ~160 Hz"},
-  {id:"guitar",label:"Guitar",hint:"stereo midrange bite"},
-  {id:"piano",label:"Piano",hint:"keys body + attack"},
-  {id:"other",label:"Other",hint:"background parts — forward + outside the speaker"}];
+  {id:"vocals"},{id:"drums"},{id:"bass"},
+  {id:"guitar"},{id:"piano"},{id:"other"}];
 var photonOn=false, photonTouched=false, photonNodes=null;
-var photonDb={vocals:0,drums:0,bass:0,guitar:0,piano:0,other:0};
+/* fixed automatic voicing — the old OTHER FORWARD preset, baked in */
+var photonDb={vocals:-1.5,drums:0,bass:0,guitar:0,piano:0,other:9};
 function buildPhotonStems(c){
   var input=c.createGain(), output=c.createGain(), dry=c.createGain();
   input.connect(dry); dry.connect(output);
@@ -3166,78 +3164,67 @@ function buildPhotonStems(c){
 function photonIsMagnavox(){
   return typeof current!=="undefined"&&!!current&&current.model==="Magnavox AZ8440";
 }
+function photonSpatialOn(){
+  /* Spatial defaults ON on the AZ8440; Real Circuit opt-in keeps the
+     schematic pure, so the extra Photon push follows Audible Spatial */
+  if(typeof currentValues==="undefined"||!currentValues) return true;
+  return currentValues.spatial!==false&&!currentValues.spatialCircuit;
+}
+function photonActive(){
+  /* Magnavox AZ8440 only — no other sets, ever */
+  return photonOn&&photonIsMagnavox();
+}
 function applyPhotonStems(){
-  if(!photonNodes||!ctx) return;
-  var mag=photonIsMagnavox(), boost=0;
+  if(!photonNodes||!ctx){ syncPhotonUI(); return; }
+  var active=photonActive(), boost=0;
   PHOTON_STEMS.forEach(function(st){
     var db=photonDb[st.id]||0, delta=0;
-    if(photonOn){
+    if(active){
       delta=Math.pow(10,db/20)-1;
       if(st.id==="other"&&delta>0)
-        delta=Math.min(3.2,delta*(mag?1.6:1.25)); /* Other pulled forward, hardest on the Magnavox AZ8440 */
+        delta=Math.min(3.2,delta*(photonSpatialOn()?1.6:1.25)); /* Other forward + outside, hardest with Spatial on */
       if(delta>0) boost+=delta;
     }
     (photonNodes.gains[st.id]||[]).forEach(function(g){ ramp(g.gain,delta); });
   });
-  /* gentle makeup trim so stacked boosts do not clip */
-  ramp(photonNodes.output.gain,photonOn?1/(1+0.10*Math.min(6,boost)):1);
+  /* gentle makeup trim so the Other boost does not clip */
+  ramp(photonNodes.output.gain,active?1/(1+0.10*Math.min(6,boost)):1);
+  syncPhotonUI();
 }
+var photonUiKey=null;
 function syncPhotonUI(){
+  var mag=photonIsMagnavox(), key=(mag?"mag":"other")+"|"+(photonOn?"on":"off")+"|"+(photonSpatialOn()?"sp":"nosp");
+  if(key===photonUiKey) return;
+  photonUiKey=key;
   var card=document.querySelector("[data-photon-card]"); if(!card) return;
   var btn=card.querySelector("[data-photon-on]");
   btn.textContent=photonOn?"ON":"OFF";
   btn.setAttribute("aria-pressed",photonOn?"true":"false");
-  card.querySelector("[data-photon-tag]").textContent=photonOn?"ON — MODELLED":"OFF";
-  card.querySelector("[data-photon-status]").textContent=photonOn
-    ?(photonIsMagnavox()
-      ?"Magnavox AZ8440 selected — Other gets the extra forward / outside-the-speaker push."
-      :"Modelled separation live. Select the Magnavox AZ8440 for the strongest Other push.")
-    :"Starts off. Move a slider or tap ON — 0 dB is untouched.";
-  PHOTON_STEMS.forEach(function(st){
-    var input=card.querySelector('[data-photon-slider="'+st.id+'"]');
-    var val=card.querySelector('[data-photon-val="'+st.id+'"]');
-    if(input&&document.activeElement!==input) input.value=photonDb[st.id];
-    if(val) val.textContent=(photonDb[st.id]>0?"+":"")+photonDb[st.id]+" dB";
-  });
+  btn.disabled=!mag;
+  btn.setAttribute("aria-label",mag
+    ?"Turn Photon 6 stems on or off"
+    :"Photon 6 stems — Magnavox AZ8440 only, unavailable on this set");
+  card.querySelector("[data-photon-tag]").textContent=!mag
+    ?"MAGNAVOX AZ8440 ONLY"
+    :(photonOn?"ON \u2014 MODELLED":"OFF");
+  card.querySelector("[data-photon-status]").textContent=!mag
+    ?(photonOn
+      ?"Paused \u2014 Photon runs only on the Magnavox AZ8440. This set is untouched; it resumes if you go back."
+      :"Select the Magnavox AZ8440 to use Photon \u2014 it does not run on any other set.")
+    :(photonOn
+      ?(photonSpatialOn()
+        ?"Other layer forward and outside the speaker \u2014 strongest push, Spatial on."
+        :"Other layer forward. Turn Spatial on for the strongest outside-the-speaker push.")
+      :"Starts off. Tap ON \u2014 the other layer comes forward automatically, no sliders.");
   if(typeof updateCatSummaries==="function") updateCatSummaries();
 }
-(function renderPhotonStems(){
-  var box=document.querySelector("[data-photon-sliders]"); if(!box) return;
-  var h="";
-  PHOTON_STEMS.forEach(function(st){
-    h+='<div class="pe-ctl"><label for="photon-'+st.id+'"><span>'+esc(st.label)
-      +' <small>'+esc(st.hint)+'</small></span>'
-      +'<span class="pe-val" data-photon-val="'+st.id+'"></span></label>'
-      +'<input type="range" id="photon-'+st.id+'" data-photon-slider="'+st.id
-      +'" min="-24" max="12" step="0.5" value="0" aria-label="Photon '+esc(st.label)
-      +' stem level in decibels" /></div>';
-  });
-  box.innerHTML=h;
-  var card=document.querySelector("[data-photon-card]");
+(function initPhotonStems(){
+  var card=document.querySelector("[data-photon-card]"); if(!card) return;
   card.querySelector("[data-photon-on]").addEventListener("click",function(){
+    if(!photonIsMagnavox()) return; /* Magnavox AZ8440 only */
     if(typeof haptic==="function") haptic("toggle",this);
     unlockAudio();
     photonOn=!photonOn; photonTouched=true;
-    applyPhotonStems(); syncPhotonUI(); persistSoon();
-  });
-  PHOTON_STEMS.forEach(function(st){
-    card.querySelector('[data-photon-slider="'+st.id+'"]')
-      .addEventListener("input",function(){
-        photonDb[st.id]=Math.max(-24,Math.min(12,parseFloat(this.value)||0));
-        if(!photonOn){ unlockAudio(); photonOn=true; } /* editing a stem turns it on, visibly */
-        photonTouched=true;
-        applyPhotonStems(); syncPhotonUI(); persistSoon();
-      });
-  });
-  card.querySelector("[data-photon-preset]").addEventListener("click",function(){
-    if(typeof haptic==="function") haptic("toggle",this);
-    unlockAudio();
-    photonDb.other=9; photonDb.vocals=-1.5; photonOn=true; photonTouched=true;
-    applyPhotonStems(); syncPhotonUI(); persistSoon();
-  });
-  card.querySelector("[data-photon-reset]").addEventListener("click",function(){
-    PHOTON_STEMS.forEach(function(st){ photonDb[st.id]=0; });
-    photonTouched=true;
     applyPhotonStems(); syncPhotonUI(); persistSoon();
   });
   syncPhotonUI();
@@ -9188,7 +9175,7 @@ function persistSoon(){
       s.put({key:"player",queue:queue,queueIndex:queueIndex,queueSource:queueSource,
         trackOrder:trackOrder,playlists:playlists,shuffleOn:shuffleOn,repeatMode:repeatMode,
         currentTrackId:currentTrackId,outputProfile:outputProfile,
-        dsp:serializeDSP(),photon:{on:photonOn,db:photonDb},room:serializeRoom(),haptics:hapticsOn,cats:catState,gfx:gfx.mode});
+        dsp:serializeDSP(),photon:{on:photonOn},room:serializeRoom(),haptics:hapticsOn,cats:catState,gfx:gfx.mode});
     });
     trackOrder.forEach(function(id){ queueSaveTrack(id); });
   },250);
@@ -9244,11 +9231,9 @@ function restorePlayer(){
         if(!outputProfileTouched&&meta.outputProfile&&OUTPUT_PROFILES[meta.outputProfile]) outputProfile=meta.outputProfile;
         if(!dspTouched&&meta.dsp) sanitizeDSP(meta.dsp);
         if(!photonTouched&&meta.photon&&typeof meta.photon==="object"){
+          /* on/off only — old saved stem-slider values are ignored,
+             the automatic other-forward voicing is fixed */
           photonOn=!!meta.photon.on;
-          if(meta.photon.db) PHOTON_STEMS.forEach(function(st){
-            var v=parseFloat(meta.photon.db[st.id]);
-            if(isFinite(v)) photonDb[st.id]=Math.max(-24,Math.min(12,v));
-          });
           syncPhotonUI(); applyPhotonStems();
         }
         if(!hapticsTouched&&typeof meta.haptics==="boolean"){
@@ -9397,6 +9382,12 @@ function defaultValues(specs){
 }
 function refreshAudio(){
   updateLCD();
+  /* Photon follows Magnavox/Spatial state on every control change
+     (Spatial and Real Circuit toggles land here via setVal): apply,
+     not just sync the card, so leaving the Magnavox — or turning
+     Spatial off — actually ramps the stem gains back to dry. Runs
+     before applyParams so it stops even if that path ever fails. */
+  if(typeof applyPhotonStems==="function") applyPhotonStems();
   if(!ctx||!nodes||!current) return;
   applyParams(computeParams(current,currentSpecs,currentValues));
 }
@@ -9728,6 +9719,10 @@ function selectModel(index,scroll){
     c.setAttribute("aria-pressed",parseInt(c.getAttribute("data-index"),10)===index?"true":"false");
   });
   refreshAudio();
+  /* Photon: Magnavox AZ8440 only — apply on model change so switching
+     away ramps its stem gains to dry (paused), and switching back
+     resumes it; syncing the card alone left it sounding. */
+  if(typeof applyPhotonStems==="function") applyPhotonStems();
   updateCatSummaries();
   if(scroll) cab.scrollIntoView({behavior:"smooth",block:"start"});
   if(window.__playerReady) setNowPlaying();
