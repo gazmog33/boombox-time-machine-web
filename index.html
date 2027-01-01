@@ -1209,13 +1209,13 @@
         <span class="cat-sum" id="sumStems">off</span><span class="cat-chev" aria-hidden="true"></span>
       </button>
       <div class="cat-body" id="cat-stems-body" role="region" aria-labelledby="cat-stems-head" hidden><div class="cat-inner"><div class="cat-pad">
-<section class="eeldsp" id="photonStems" aria-label="Photon 6 stems — modelled realtime separation, automatic other-forward, no sliders">
+<section class="eeldsp" id="photonStems" aria-label="Photon 6 stems — modelled realtime separation, background other about 50 times louder than the main layer, detail lift, no sliders">
       <div class="pe-head"><span class="pe-badge2">PHOTON 6 STEMS &middot; MAGNAVOX AZ8440 ONLY &middot; NO SLIDERS &middot; STARTS OFF</span></div>
-      <p class="pe-note">Magnavox AZ8440 only &mdash; no other sets. One switch, no stem sliders: turn it on and the <b>other</b> layer &mdash; background vocals and instruments &mdash; is pulled louder, spaced out and outside the speaker automatically, strongest with Spatial on. Modelled live in the browser by centre/side + band separation &mdash; <b>not</b> true AI stems, so parts bleed into each other.</p>
+      <p class="pe-note">Magnavox AZ8440 only &mdash; no other sets. One switch, no stem sliders: turn it on and the <b>other</b> layer &mdash; background vocals, every instrument, breathing and quiet detail &mdash; comes up about <b>50&times; louder against the main layer</b>, spaced out and outside the speaker automatically, strongest with Spatial on. A limiter holds the peaks so the lift does not clip. Modelled live in the browser by centre/side + band separation &mdash; <b>not</b> true AI stems, so parts bleed into each other.</p>
       <div class="dsp-cards"><div class="dsp-card" data-photon-card>
         <div class="dsp-card-head"><div>
           <div class="dsp-name">Photon 6 stems</div>
-          <div class="dsp-file">automatic other-forward &middot; modelled separation</div>
+          <div class="dsp-file">background &times;50 &middot; detail lift &middot; modelled separation</div>
           <span class="dsp-tag" data-photon-tag></span></div>
           <button class="tbtn dsp-onbtn" type="button" data-photon-on aria-pressed="false" aria-label="Turn Photon 6 stems on or off"></button></div>
         <p class="pe-status" data-photon-status aria-live="polite"></p>
@@ -3105,23 +3105,39 @@ renderDSPPanel();
    Modelled realtime separation — NOT true AI/Photon stems. No stem
    sliders (owner, 2027-01-01: "implement it without the stem
    sliders"): one on/off switch applies a fixed automatic
-   other-forward voicing. Each stem is a centre/side + frequency-band
-   estimate of that part, added as a delta on top of the dry signal
-   (gain g contributes (g-1) x band), so OFF is the exact untouched
-   signal. Bands overlap, so bleed between stems is expected and
-   disclosed. OTHER is the side (L-R) background layer: output wide
-   (L +, R -) with an in-phase fold so it still reads on one mono
-   speaker, pushed hardest automatically on the Magnavox AZ8440
-   with Spatial on. */
+   background-forward voicing. SAVE POINT before this voicing:
+   live 6fea822 / APK v3.3 (owner may ask to go back to it).
+   Owner, 2027-01-01: "make the background hidden shit 50 times
+   louder", "hear every instrument and breathing, detail lift" —
+   Magnavox AZ8440 only. How 50x is done without clipping: the
+   OTHER (side L-R) background delta rises to 22x (was ~2.9x) while
+   the dry main layer is ducked to 0.16x, so background-vs-main
+   dominance goes from ~2.9:1 to ~137:1 — about 47x, i.e. the
+   asked-for ~50x louder against the main layer — then a fast
+   limiter + makeup holds peaks under the ceiling instead of
+   letting the raw boost clip. A parallel detail branch (2.8 kHz
+   up: instrument articulation, breath, room, fingers, reverb
+   tails) rides at 0.55x the other delta, and the limiter's
+   makeup lifts those quiet details up where they can be heard.
+   OFF (or any other set) is exact dry through a bypass gain —
+   the limiter path is fully out of circuit. Bands overlap, so
+   bleed between stems is expected and disclosed. */
 var PHOTON_STEMS=[
   {id:"vocals"},{id:"drums"},{id:"bass"},
   {id:"guitar"},{id:"piano"},{id:"other"}];
 var photonOn=false, photonTouched=false, photonNodes=null;
 /* fixed automatic voicing — the old OTHER FORWARD preset, baked in */
-var photonDb={vocals:-1.5,drums:0,bass:0,guitar:0,piano:0,other:9};
+var photonDb={vocals:-1.1,drums:0,bass:0,guitar:0,piano:0,other:0}; /* vocals delta -0.12 nets against the 0.16 ducked dry (main vocal far back, not phase-inverted); other uses the fixed 50x delta in applyPhotonStems */
 function buildPhotonStems(c){
   var input=c.createGain(), output=c.createGain(), dry=c.createGain();
-  input.connect(dry); dry.connect(output);
+  var sum=c.createGain(), bypass=c.createGain(), wet=c.createGain();
+  var limiter=c.createDynamicsCompressor();
+  limiter.threshold.value=-14; limiter.knee.value=6; limiter.ratio.value=12;
+  limiter.attack.value=0.002; limiter.release.value=0.18;
+  wet.gain.value=0; /* limiter path out of circuit until active */
+  input.connect(dry); dry.connect(sum);
+  sum.connect(limiter); limiter.connect(wet); wet.connect(output);
+  input.connect(bypass); bypass.connect(output); /* exact dry when off */
   var split=c.createChannelSplitter(2); input.connect(split);
   function tap(lg,rg){
     var a=c.createGain(),b=c.createGain(),sum=c.createGain();
@@ -3135,8 +3151,9 @@ function buildPhotonStems(c){
     if(q) f.Q.value=q; if(g!==undefined) f.gain.value=g; return f;
   }
   var gains={};
-  function branch(id,src,filters,wide,fold){
+  function branch(id,src,filters,wide,fold,preGain){
     var n=src;
+    if(preGain!==undefined){ var pg=c.createGain(); pg.gain.value=preGain; n.connect(pg); n=pg; }
     filters.forEach(function(f){ n.connect(f); n=f; });
     var g=c.createGain(); g.gain.value=0; n.connect(g);
     (gains[id]=gains[id]||[]).push(g);
@@ -3144,9 +3161,9 @@ function buildPhotonStems(c){
       var merge=c.createChannelMerger(2);
       var gl=c.createGain(), gr=c.createGain(); gr.gain.value=-1;
       g.connect(gl); g.connect(gr);
-      gl.connect(merge,0,0); gr.connect(merge,0,1); merge.connect(output);
-      if(fold){ var fg=c.createGain(); fg.gain.value=fold; g.connect(fg); fg.connect(output); }
-    }else g.connect(output);
+      gl.connect(merge,0,0); gr.connect(merge,0,1); merge.connect(sum);
+      if(fold){ var fg=c.createGain(); fg.gain.value=fold; g.connect(fg); fg.connect(sum); }
+    }else g.connect(sum);
   }
   branch("vocals",mid,[filt("highpass",180,0.707),filt("lowpass",4500,0.707),filt("peaking",1200,0.6,2)]);
   branch("drums",mid,[filt("peaking",90,1.0,3),filt("lowpass",260,0.707)]);
@@ -3156,9 +3173,15 @@ function buildPhotonStems(c){
   branch("guitar",mid,[filt("peaking",1600,0.7,1)]);
   branch("piano",mid,[filt("peaking",500,0.7,2),filt("peaking",2000,0.8,1.5)]);
   branch("piano",side,[filt("peaking",1100,0.7,1.5)],true,0.2);
-  branch("other",side,[filt("highpass",250,0.707),filt("peaking",650,0.65,3),
-    filt("peaking",2400,0.8,3),filt("highshelf",6000,0.5,2)],true,0.4);
-  photonNodes={input:input,output:output,gains:gains};
+  branch("other",side,[filt("highpass",250,0.707),filt("peaking",650,0.65,5),
+    filt("peaking",1800,0.7,4),filt("peaking",3400,0.65,4),
+    filt("highshelf",7000,0.5,5)],true,0.45);
+  /* detail lift: breathing, fingers, room, reverb tails — the
+     quiet top of the side layer, pre-scaled to 0.55x the other
+     delta so it reveals detail without turning to hiss */
+  branch("detail",side,[filt("highpass",2800,0.707),filt("peaking",5200,0.6,6),
+    filt("highshelf",9000,0.5,6)],true,0.5,0.55);
+  photonNodes={input:input,output:output,gains:gains,dry:dry,bypass:bypass,wet:wet,limiter:limiter};
   return photonNodes;
 }
 function photonIsMagnavox(){
@@ -3176,19 +3199,26 @@ function photonActive(){
 }
 function applyPhotonStems(){
   if(!photonNodes||!ctx){ syncPhotonUI(); return; }
-  var active=photonActive(), boost=0;
+  var active=photonActive();
   PHOTON_STEMS.forEach(function(st){
     var db=photonDb[st.id]||0, delta=0;
     if(active){
       delta=Math.pow(10,db/20)-1;
-      if(st.id==="other"&&delta>0)
-        delta=Math.min(3.2,delta*(photonSpatialOn()?1.6:1.25)); /* Other forward + outside, hardest with Spatial on */
-      if(delta>0) boost+=delta;
+      if(st.id==="other")
+        delta=photonSpatialOn()?22:16; /* background ~50x vs the ducked main layer, hardest with Spatial on */
     }
     (photonNodes.gains[st.id]||[]).forEach(function(g){ ramp(g.gain,delta); });
   });
-  /* gentle makeup trim so the Other boost does not clip */
-  ramp(photonNodes.output.gain,active?1/(1+0.10*Math.min(6,boost)):1);
+  /* detail/breathing branch follows the other delta (pre-scaled 0.55x) */
+  (photonNodes.gains.detail||[]).forEach(function(g){
+    ramp(g.gain,active?(photonSpatialOn()?22:16):0);
+  });
+  /* main layer ducked hard so the background dominates; limiter +
+     makeup (wet 2.2x after a -14 dB / 12:1 limiter) holds peaks
+     with headroom and lifts quiet detail. Off = exact dry bypass. */
+  ramp(photonNodes.dry.gain,active?0.16:1);
+  ramp(photonNodes.bypass.gain,active?0:1);
+  ramp(photonNodes.wet.gain,active?2.2:0);
   syncPhotonUI();
 }
 var photonUiKey=null;
@@ -3213,9 +3243,9 @@ function syncPhotonUI(){
       :"Select the Magnavox AZ8440 to use Photon \u2014 it does not run on any other set.")
     :(photonOn
       ?(photonSpatialOn()
-        ?"Other layer forward and outside the speaker \u2014 strongest push, Spatial on."
-        :"Other layer forward. Turn Spatial on for the strongest outside-the-speaker push.")
-      :"Starts off. Tap ON \u2014 the other layer comes forward automatically, no sliders.");
+        ?"Background other ~50\u00d7 louder than the main layer, detail/breathing lifted, outside the speaker \u2014 strongest push, Spatial on. Limiter holding peaks."
+        :"Background other ~50\u00d7 louder than the main layer, detail lifted. Turn Spatial on for the strongest outside-the-speaker push.")
+      :"Starts off. Tap ON \u2014 background, every instrument and breathing come up ~50\u00d7 against the main layer, no sliders.");
   if(typeof updateCatSummaries==="function") updateCatSummaries();
 }
 (function initPhotonStems(){
@@ -10026,7 +10056,7 @@ function applyDesignStage(m){
       /* Magnavox only: Audible Spatial is voiced separation-forward
          (owner's memory); Philips keeps the plain widening */
       DESIGN_AUDIO[name].audio.knobs=name==="Magnavox AZ8440"?knobs.map(function(k){
-        return /SPATIAL/.test(k.name)?Object.assign({},k,{effect:"Default Audible Spatial is modelled and voiced “other”-forward on this Magnavox only: the instruments part spaced out, louder and accentuated so it feels outside the speaker, vocal/drums/bass centre not dominating — centre pulled down to 0.11× with a −7 dB mud cut at 320 Hz, stereo side 4.6× delayed 0.45 ms with a +4.5 dB “other body” band at 650 Hz, +5 dB detail at 1.8 kHz and +5 dB shelf from 900 Hz, side bass tidied below 220 Hz, 0.30 of the side folded in-phase so the other part survives one mono speaker, −11 dB anti-phase cross-coupling and overall level eased to 0.24× for headroom, without boosting peaks into clipping or harshness. Real Circuit ON is the schematic: side-only HF boost +12.6 dB @ 10 kHz, mid unchanged, almost nothing summed to mono — needs a stereo track and headphones or two speakers."}):k;
+        return /SPATIAL/.test(k.name)?Object.assign({},k,{effect:"Default Audible Spatial is modelled and voiced “other”-forward on this Magnavox only: the instruments part spaced out, louder and accentuated so it feels outside the speaker, vocal/drums/bass centre not dominating — centre pulled down to 0.03× with a −11 dB mud cut at 320 Hz, stereo side 8.5× delayed 0.45 ms with a +8.5 dB “other body” band at 650 Hz, +9 dB detail at 3.2 kHz (every instrument, breathing, quiet detail) and +7.5 dB shelf from 900 Hz, side bass tidied below 220 Hz, 0.45 of the side folded in-phase so the background survives one mono speaker, −11 dB anti-phase cross-coupling and overall level eased to 0.14× for headroom — with Photon on, the background sits about 50× louder against the main layer, limiter-held so it does not clip, without boosting peaks into clipping or harshness. Real Circuit ON is the schematic: side-only HF boost +12.6 dB @ 10 kHz, mid unchanged, almost nothing summed to mono — needs a stereo track and headphones or two speakers."}):k;
       }):knobs;
   });
   ["Philips AZ8340 / AZ8440","Magnavox AZ8440"].forEach(function(name){
@@ -10650,14 +10680,22 @@ computeParams=function(m,specs,values){
            wider other, no clipping/garble. Dead-centre parts
            still sit far back by design. */
         p.crossDb=-11;p.crossDelay=0.00055;p.crossHp=300;p.crossLp=6000;
-        p.midGain=0.11;p.sideGain=4.6;p.sideGainCap=4.6;p.sideDelay=0.00045;
-        p.sideShelfDb=5;p.sideShelfFreq=900;
-        p.midMudDb=-7;p.midMudFreq=320;
-        p.sideOtherDb=4.5;p.sideOtherFreq=650;p.sideOtherQ=0.65;
-        p.sideDetailDb=5;p.sideDetailFreq=1800;p.sideDetailQ=0.7;
-        p.sideHpFreq=220;p.sideMonoFold=0.30;
+        /* 50x background step (owner 2027-01-01, save point
+           6fea822/APK v3.3 before it): centre 0.11x -> 0.03x,
+           side 4.6x -> 8.5x, other/detail/shelf bands up for
+           every instrument + breathing detail, mono fold up so
+           one speaker still gets it, overall eased 0.24x ->
+           0.14x so absolute side peaks stay in the same
+           headroom — the background gets ~50x dominance over
+           the main layer (with Photon on) without clipping. */
+        p.midGain=0.03;p.sideGain=8.5;p.sideGainCap=8.5;p.sideDelay=0.00045;
+        p.sideShelfDb=7.5;p.sideShelfFreq=900;
+        p.midMudDb=-11;p.midMudFreq=320;
+        p.sideOtherDb=8.5;p.sideOtherFreq=650;p.sideOtherQ=0.65;
+        p.sideDetailDb=9;p.sideDetailFreq=3200;p.sideDetailQ=0.6;
+        p.sideHpFreq=220;p.sideMonoFold=0.45;
         p.reverbWet=0.06;p.reverbDecay=1.6;
-        p.volumeGain*=0.24;
+        p.volumeGain*=0.14;
       } else {
         p.crossDb=-11;
         p.presenceDb+=2.2;p.volumeGain*=0.85;
@@ -11010,7 +11048,7 @@ modellingNotes=function(m,specs){
   else if(m.manual_kind==="service-unverified")notes.push("<b>Sound fidelity: modelled from the documented control.</b> A service manual for this set was found and is linked below, but its circuit values have not been verified in this build, so nothing here is claimed as 1:1 or measured.");
   else if(!m.manual_found)notes.push("<b>Sound fidelity: modelled from documented feature.</b> No service manual was found, so this set cannot be claimed as 1:1; the exact modelled amounts are stated on its controls where they apply, and nothing here is presented as a measured original.");
   if(m.model==="Philips AZ8340 / AZ8440"||m.model==="Magnavox AZ8440"){
-    notes.push("<b>Spatial has two modes.</b> Default <b>Audible Spatial</b> is modelled "+(m.model==="Magnavox AZ8440"?"and voiced <b>“other”-forward on this Magnavox only</b> (the instruments part — guitars, keys, strings, pads — spaced out, louder and accentuated so it feels outside the speaker, while vocal/drums/bass in the centre do not dominate: centre pulled down to 0.11× with a −7 dB mud cut at 320 Hz, stereo side 4.6× delayed 0.45 ms with a +4.5 dB “other body” band at 650 Hz, +5 dB detail at 1.8 kHz, +5 dB shelf from 900 Hz, side bass tidied below 220 Hz, −11 dB anti-phase cross-coupling for the outside-the-speakers image, 0.30 of the side folded in-phase so it survives one mono speaker, a touch of decorrelated space) — reached by pulling the centre down and easing overall level to 0.24× for headroom, so the other part is louder without peaks clipping/garbling or turning harsh; parts recorded dead-centre sit far back by design":"(widened side + anti-phase cross-coupling + presence) so it still changes the sound on one speaker")+". <b>Real Circuit</b> is the schematic — 1.5 kΩ + 100 nF cross branch, BC548 buffers, side HF +12.6 dB @ 10 kHz, mid unchanged — and needs a stereo track through headphones or two speakers; summed to a single mono speaker it does almost nothing, exactly like the real set. Tone turns up for more treble and a more open sound, down for softer — it is a treble-cut circuit, so up removes the cut rather than boosting past flat, and it starts open/bright with audible opening still above the start. DBB is +8 dB at 100 Hz (manual spec) from a wiper shunt, so it stays at high volume; the low-volume treble lift is the separate 1.5 nF loudness cap. Circuit values are real, the speaker/cabinet is modelled.");
+    notes.push("<b>Spatial has two modes.</b> Default <b>Audible Spatial</b> is modelled "+(m.model==="Magnavox AZ8440"?"and voiced <b>“other”-forward on this Magnavox only</b> (the instruments part — guitars, keys, strings, pads — spaced out, louder and accentuated so it feels outside the speaker, while vocal/drums/bass in the centre do not dominate: centre pulled down to 0.03× with a −11 dB mud cut at 320 Hz, stereo side 8.5× delayed 0.45 ms with a +8.5 dB “other body” band at 650 Hz, +9 dB detail at 3.2 kHz so every instrument, breathing and quiet detail comes out, +7.5 dB shelf from 900 Hz, side bass tidied below 220 Hz, −11 dB anti-phase cross-coupling for the outside-the-speakers image, 0.45 of the side folded in-phase so it survives one mono speaker, a touch of decorrelated space) — reached by pulling the centre down and easing overall level to 0.14× for headroom, and with Photon on the background sits about 50× louder against the main layer under a limiter, so peaks do not clip/garble; parts recorded dead-centre sit far back by design":"(widened side + anti-phase cross-coupling + presence) so it still changes the sound on one speaker")+". <b>Real Circuit</b> is the schematic — 1.5 kΩ + 100 nF cross branch, BC548 buffers, side HF +12.6 dB @ 10 kHz, mid unchanged — and needs a stereo track through headphones or two speakers; summed to a single mono speaker it does almost nothing, exactly like the real set. Tone turns up for more treble and a more open sound, down for softer — it is a treble-cut circuit, so up removes the cut rather than boosting past flat, and it starts open/bright with audible opening still above the start. DBB is +8 dB at 100 Hz (manual spec) from a wiper shunt, so it stays at high volume; the low-volume treble lift is the separate 1.5 nF loudness cap. Circuit values are real, the speaker/cabinet is modelled.");
     notes.push("<b>AZ8440 audit — still modelled/unknown:</b> starting positions (Volume 55%, Tone 85%, DBB/Spatial on, CD selected) are app starts, not factory defaults — the switches latch where left. Audible Spatial is modelled, not the circuit. Modelled: speaker/cabinet, pot tapers (unprinted — volume taper voiced high-sensitivity from the owner's ear report: loud at very low volume, clean, no distortion/clipping modelling at normal levels, only a gentle touch in the last notch above 92%), DBB variation with volume, loudness-cap amount, phones level. Unknown/not invented: tape and radio source response, BAND/TUNING and deck/CD key behaviour beyond the player, whether phones mute the speakers. The combined AZ8340 entry has no Tone/Spatial on the real AZ8340 — those are AZ8440-only. Headphones output bypasses the cabinet, as the 150 Ω phones feed does.");
   }
   else if(specs.some(function(s){return s.role==="spatial"||s.role==="wideMode"||s.role==="baseWidth";}))
