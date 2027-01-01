@@ -1531,17 +1531,17 @@ function buildControls(m){
     add({role:"volume",kind:"stepper",label:"Volume",sub:"Volume up / down buttons",def:0.6});
   } else {
     add({role:"volume",kind:"knob",big:true,label:"Volume",
-      sub:isPhilips?"Drag to turn · 50 kΩ dual pot (3509)":(/motorised volume|motorized volume/.test(ctlText)?"Motorised volume knob":"Drag to turn"),
+      sub:isPhilips?"Drag to turn · 50 kΩ dual pot (3509), taper unprinted — modelled · 1.5 nF loudness cap (2507/2515) lifts treble at low volume, amount modelled":(/motorised volume|motorized volume/.test(ctlText)?"Motorised volume knob":"Drag to turn"),
       def:isPhilips?0.55:0.6,min:"MIN",max:"MAX"});
   }
 
   /* --- Philips exact panel --- */
   if(isPhilips){
     add({role:"tone",kind:"knob",label:"Tone",toneOpen:true,sub:"Turn UP = more treble, sound opens up · turn DOWN = softer · starts open/bright at 85%, fully open at max · treble-cut circuit (470 Ω + 33 nF shunt, 3512): up removes the cut",def:0.85,min:"SOFT",max:"BRIGHT"});
-    add({role:"bassBoost",kind:"toggle",label:"Dynamic Bass Boost",sub:"Push in to latch · +8 dB at 100 Hz (manual spec, AZ8340 + AZ8440) · volume fade / treble tap modelled",def:true});
-    add({role:"spatial",kind:"toggle",label:"Spatial",sub:"AZ8440 only · push in to latch · default Audible Spatial (modelled, mono-surviving) — switch Real Circuit on below for the schematic version",def:true});
+    add({role:"bassBoost",kind:"toggle",label:"Dynamic Bass Boost",sub:"Push in to latch · starts ON here (app start — the switch latches where left on the set) · +8 dB at 100 Hz (manual spec, AZ8340 + AZ8440) · wiper shunt 3.3 kΩ + 68 nF, so boost stays across the volume range (exact variation modelled)",def:true});
+    add({role:"spatial",kind:"toggle",label:"Spatial",sub:"AZ8440 only · push in to latch · starts ON here (app start) · default Audible Spatial (modelled, mono-surviving, NOT the circuit) — switch Real Circuit on below for the schematic version",def:true});
     add({role:"spatialCircuit",kind:"toggle",label:"Spatial — Real Circuit",sub:"OFF = Audible Spatial (default, modelled) · ON = schematic: 1.5 kΩ + 100 nF cross branch, BC548 buffers, side HF +12.6 dB @ 10 kHz, mid unchanged · needs a stereo track + headphones / two speakers — almost nothing on one mono speaker",def:false});
-    add({role:"power",kind:"seg",wide:true,label:"Power",sub:"Sliding selector, as on the set",
+    add({role:"power",kind:"seg",wide:true,label:"Power",sub:"Sliding selector, as on the set · Tape/Off = off · tape/radio source response not printed in the manual pages read, so no source voicing is invented — CD is the documented 30 Hz–16 kHz source",
       options:["Tape/Off","Radio","CD"],def:2});
     return specs;
   }
@@ -2063,8 +2063,16 @@ function computeParams(m,specs,values){
   /* Philips exact chain overrides (Magnavox AZ8440 is the same circuit) */
   if(m.model==="Philips AZ8340 / AZ8440"||m.model==="Magnavox AZ8440"){
     p.sideShelfDb = val("spatial",true)?8:0; p.sideShelfFreq=550; p.sideGain=val("spatial",true)?1.4:1; p.sideDelay=0;
-    p.bassDb = val("bassBoost",true)?8.3*loudFactor(vol):0; p.bassFreq=450; p.subDb=0;
-    p.loudTrebleDb = 7*loudFactor(vol);
+    /* DBB is a wiper shunt (OFF 3.3k to ground; ON 3.3k+68nF),
+       not a loudness tap: simulated ON-OFF is +8.3 dB at 100 Hz
+       relative to 1 kHz at mid volume and does not fade away at
+       high volume. Exact variation with wiper position is modelled
+       (0.9-1.0x here); the +8 dB spec is the anchor. */
+    p.bassDb = val("bassBoost",true)?8.3*(0.9+0.1*vol):0; p.bassFreq=450; p.subDb=0;
+    /* The treble lift at low volume is the separate 1.5 nF
+       top-to-wiper loudness cap: always in circuit, DBB on or off,
+       fading as volume rises. Amount modelled (topology proven). */
+    p.loudTrebleDb = 3.5*loudFactor(vol);
     p.eqGains=[0,0,0,0,0,0]; p.presenceDb=0; p.reverbWet=0;
   }
   p.bassDb=Math.max(-16,Math.min(18,p.bassDb));
@@ -2445,7 +2453,7 @@ function ensureCtx(){
     st.dry.connect(nxt); st.wet.connect(nxt);
   });
   analyser.connect(ctx.destination);
-  nodes={input:input,sideGain:sideGain,sideDelay:sideDelay,sideShelf:sideShelf,wet:wet,convolver:convolver,
+  nodes={input:input,sideGain:sideGain,sideDelay:sideDelay,sideShelf:sideShelf,wet:wet,convolver:convolver,hp2:hp2,lp2:lp2,cabDip:cabDip,
     eqFilters:eqFilters,bassShelf:bassShelf,subPeak:subPeak,trebleShelf:trebleShelf,presence:presence,
     loudShelf:loudShelf,vol:vol,panner:panner,hp:hp,cab:cab,lp:lp,
     directL:directL,directR:directR,xGainL:xGainL,xGainR:xGainR,analyser:analyser,eqIn:eqIn,
@@ -2490,6 +2498,9 @@ function applyParams(p){
   ramp(nodes.vol.gain,p.volumeGain);
   if(nodes.panner.pan) ramp(nodes.panner.pan,Math.max(-0.85,Math.min(0.85,p.balance)));
   ramp(nodes.hp.frequency,p.hp);
+  if(nodes.hp2)ramp(nodes.hp2.frequency,p.hp2Freq||42);
+  if(nodes.lp2)ramp(nodes.lp2.gain,p.lp2Db===undefined?-4:p.lp2Db);
+  if(nodes.cabDip)ramp(nodes.cabDip.gain,p.cabDipDb===undefined?-0.8:p.cabDipDb);
   ramp(nodes.cab.frequency,p.cabFreq); ramp(nodes.cab.gain,p.cabDb); ramp(nodes.cab.Q,p.cabQ);
   ramp(nodes.lp.frequency,p.lp);
   var direct=1-p.crosstalk*0.65;
@@ -2536,6 +2547,7 @@ function applyOutputProfile(){
     b.addEventListener("click",function(){
       outputProfile=b.getAttribute("data-out"); outputProfileTouched=true;
       applyOutputProfile();
+      if(typeof refreshAudio==="function")refreshAudio();
       persistSoon();
     });
   })(btns[i]);
@@ -9796,11 +9808,11 @@ function applyDesignStage(m){
    65-page service manual (control board p.6), as already implemented */
 (function(){
   var knobs=[
-    {name:"VOLUME knob (3509)",pot:"50 kΩ dual pot",taper:"as printed in manual",range:"rotary",detents:"none",effect:"Master volume; implemented with the manual pot taper."},
+    {name:"VOLUME knob (3509)",pot:"50 kΩ dual pot + 1.5 nF loudness cap (2507/2515)",taper:"unprinted — modelled",range:"rotary",detents:"none",effect:"Master volume. Pot taper is not printed, so the taper here is modelled. The 1.5 nF top-to-wiper loudness cap lifts treble at low volume (topology proven, amount modelled) whether DBB is on or off."},
     {name:"TONE knob (3512, AZ8440 only)",pot:"470 Ω + 33 nF shunt network",taper:"treble-cut shunt",range:"rotary",detents:"none",effect:"Real circuit value: treble-cut shunt — turning it UP removes the cut, so treble rises and the sound opens up (starts open/bright, fully open at max); turning it down shunts treble and softens/muffles the sound. Taper modelled for audible travel; max is flat, not a boost past flat."},
-    {name:"DYNAMIC BASS BOOST button (AZ8340 + AZ8440)",pot:"loudness-tap network",taper:"fades with volume position (modelled fade)",range:"on/off latch",detents:"push-in latch",effect:"Real spec value: DBB +8 dB at 100 Hz (±2 dB, manual spec). The volume fade and treble tap shape are modelled."},
+    {name:"DYNAMIC BASS BOOST button (AZ8340 + AZ8440)",pot:"wiper shunt 3.3 kΩ + 68 nF (3507/3519, 2506/2514)",taper:"wiper shunt — boost stays across volume (exact variation modelled)",range:"on/off latch",detents:"push-in latch",effect:"Real spec value: DBB +8 dB at 100 Hz (±2 dB, manual spec). Network: OFF = 3.3 kΩ shunt, ON = 3.3 kΩ + 68 nF shunt at the volume wiper — not a loudness tap, so it does not fade out at high volume. Simulated +9.8 dB @ 100 Hz / +1.5 dB @ 1 kHz at mid volume."},
     {name:"SPATIAL button (AZ8440 only) — two modes",pot:"1.5 kΩ + 100 nF cross branch, BC548 buffers (schematic)",taper:"n/a",range:"on/off latch + Real Circuit toggle",detents:"push-in latch",effect:"Default Audible Spatial is modelled (wider side + anti-phase cross-coupling + presence, survives one speaker). Real Circuit ON is the schematic: side-only HF boost +12.6 dB @ 10 kHz, mid unchanged, almost nothing summed to mono — needs a stereo track and headphones or two speakers."},
-    {name:"POWER slider",pot:"slide selector",taper:"n/a",range:"Tape/Off - Radio - CD",detents:"3 positions",effect:"Source selector as on the set."},
+    {name:"POWER slider",pot:"slide selector",taper:"n/a",range:"Tape/Off - Radio - CD",detents:"3 positions",effect:"Source selector as on the set. Tape/radio source response is not printed in the manual pages read, so no source voicing is invented; CD is documented 30 Hz–16 kHz. Phones feed via 150 Ω (3254/3255) bypasses the speakers — choose the Headphones output to hear that path (level modelled)."},
     {name:"Amplifier / speakers",pot:"TA8227P power amp · 2 × 2.2 W, 2 × 4 Ω",taper:"n/a",range:"100 Hz–8 kHz (−3 dB) amp/speaker; CD 30 Hz–16 kHz",detents:"n/a",effect:"Modelled, not measured: manual spec band edges (100 Hz–8 kHz) with modelled cabinet colour/crosstalk. Circuit values above are real; the speaker is not."}];
   ["Philips AZ8340 / AZ8440","Magnavox AZ8440"].forEach(function(name){
     if(DESIGN_AUDIO[name]&&DESIGN_AUDIO[name].audio&&!(DESIGN_AUDIO[name].audio.knobs||[]).length)
@@ -10238,7 +10250,7 @@ computeParams=function(m,specs,values){
     if(has("power")&&val("power",2)===0)p.volumeGain=0;
   }
   if(n==="Philips AZ8340 / AZ8440"||n==="Magnavox AZ8440"){
-    if(!val("bassBoost",true))p.loudTrebleDb=0; /* DBB-off defect fix */
+    /* loudness-cap treble stays with DBB off — separate network */
     /* SPATIAL audibility fix: it was side-signal only (side shelf at
        unity side gain, no cross-coupling despite the disclosure), so
        it cancelled completely summed to one speaker and did nothing
@@ -10251,12 +10263,13 @@ computeParams=function(m,specs,values){
       /* REAL CIRCUIT (opt-in): schematic 1.5k + 100nF cross branch
          between BC548 buffers. Corner 1/(2pi*1.5k*100nF) ~= 1061 Hz.
          Differential (side) signal only: side HF shelf calibrated
-         +12.6 dB @ 10 kHz (12.75 dB shelf @ 1061 Hz, Q 0.45 node),
+         +12.6 dB @ 10 kHz (12.6 dB shelf @ 620 Hz fitted to the
+         simulated side curve +2.4@200, +6.7@500, +10@1k, +11.8@2k),
          side gain unity below, mid untouched, no crossfeed, no
          presence lift, no level drop. Summed to one mono speaker
          the side cancels: almost nothing changes, as on the real
          set. Needs stereo + headphones / two speakers. */
-      p.sideGain=1;p.sideShelfDb=12.75;p.sideShelfFreq=1061;p.sideDelay=0;
+      p.sideGain=1;p.sideShelfDb=12.6;p.sideShelfFreq=620;p.sideDelay=0;
       p.crossDb=null;p.presenceDb=0;p.realCircuitSpatial=true;
     } else if(val("spatial",true)){
       /* AUDIBLE SPATIAL (default, modelled): previous mono-surviving
@@ -10279,7 +10292,22 @@ computeParams=function(m,specs,values){
        (base chain shelf measures ~+7.9 dB @ 100 Hz at full tap). */
     p.trebleDb=Math.min(0,p.trebleDb);
     var tonePos=Math.max(0,Math.min(1,val("tone",0.85)));
-    p.presenceDb+=tonePos>0.85?(tonePos-0.85)/0.15*1.2:(tonePos-0.85)*2.0;
+    /* modelled air term only in Audible mode; Real Circuit stays
+       treble-cut only, nothing past flat */
+    if(!p.realCircuitSpatial)
+      p.presenceDb+=tonePos>0.85?(tonePos-0.85)/0.15*1.2:(tonePos-0.85)*2.0;
+    /* TA8227P near-max saturation, modelled like other sets
+       (2 x 2.2 W documented; clipping point not measured) */
+    var pw8440=speakerInfo(m).powerW||2.2;
+    var hr8440=Math.max(0,Math.min(1,Math.log10(pw8440+1)/1.7));
+    p.ampDrive=Math.max(0,(p._vol-0.78)/0.22)*(1.15-hr8440*0.55);
+    /* Phones (150 ohm feed, 3254/3255) bypass the speakers: no
+       cabinet colour/crosstalk or 100 Hz-8 kHz speaker band on the
+       headphones output. Tone/DBB/Spatial stay — they sit before
+       the power amp. Phones level itself is modelled. */
+    if(typeof outputProfile!=="undefined"&&outputProfile==="headphones"){
+      p.hp=25;p.hp2Freq=18;p.lp=16000;p.lp2Db=0;p.cabDb=0;p.cabDipDb=0;p.crosstalk=0;
+    }
     return p;
   }
   /* documentation-only sound upgrade (no recording required) */
@@ -10596,13 +10624,15 @@ modellingNotes=function(m,specs){
   else if(m.manual_kind==="repair-info"||m.manual_kind==="user-manual")notes.push("<b>Sound fidelity: modelled.</b> Only "+(m.manual_kind==="repair-info"?"repair information":"the user manual")+" was found for this set — no service manual — so it cannot be claimed as 1:1; the modelled amounts are stated on its controls.");
   else if(m.manual_kind==="service-unverified")notes.push("<b>Sound fidelity: modelled from the documented control.</b> A service manual for this set was found and is linked below, but its circuit values have not been verified in this build, so nothing here is claimed as 1:1 or measured.");
   else if(!m.manual_found)notes.push("<b>Sound fidelity: modelled from documented feature.</b> No service manual was found, so this set cannot be claimed as 1:1; the exact modelled amounts are stated on its controls where they apply, and nothing here is presented as a measured original.");
-  if(m.model==="Philips AZ8340 / AZ8440"||m.model==="Magnavox AZ8440")
-    notes.push("<b>Spatial has two modes.</b> Default <b>Audible Spatial</b> is modelled (widened side + anti-phase cross-coupling + presence) so it still changes the sound on one speaker. <b>Real Circuit</b> is the schematic — 1.5 kΩ + 100 nF cross branch, BC548 buffers, side HF +12.6 dB @ 10 kHz, mid unchanged — and needs a stereo track through headphones or two speakers; summed to a single mono speaker it does almost nothing, exactly like the real set. Tone turns up for more treble and a more open sound, down for softer — it is a treble-cut circuit, so up removes the cut rather than boosting past flat, and it starts open/bright with audible opening still above the start. DBB is +8 dB at 100 Hz (manual spec). Circuit values are real, the speaker/cabinet is modelled.");
+  if(m.model==="Philips AZ8340 / AZ8440"||m.model==="Magnavox AZ8440"){
+    notes.push("<b>Spatial has two modes.</b> Default <b>Audible Spatial</b> is modelled (widened side + anti-phase cross-coupling + presence) so it still changes the sound on one speaker. <b>Real Circuit</b> is the schematic — 1.5 kΩ + 100 nF cross branch, BC548 buffers, side HF +12.6 dB @ 10 kHz, mid unchanged — and needs a stereo track through headphones or two speakers; summed to a single mono speaker it does almost nothing, exactly like the real set. Tone turns up for more treble and a more open sound, down for softer — it is a treble-cut circuit, so up removes the cut rather than boosting past flat, and it starts open/bright with audible opening still above the start. DBB is +8 dB at 100 Hz (manual spec) from a wiper shunt, so it stays at high volume; the low-volume treble lift is the separate 1.5 nF loudness cap. Circuit values are real, the speaker/cabinet is modelled.");
+    notes.push("<b>AZ8440 audit — still modelled/unknown:</b> starting positions (Volume 55%, Tone 85%, DBB/Spatial on, CD selected) are app starts, not factory defaults — the switches latch where left. Audible Spatial is modelled, not the circuit. Modelled: speaker/cabinet, pot tapers (unprinted), DBB variation with volume, loudness-cap amount, TA8227P clipping near max, phones level. Unknown/not invented: tape and radio source response, BAND/TUNING and deck/CD key behaviour beyond the player, whether phones mute the speakers. The combined AZ8340 entry has no Tone/Spatial on the real AZ8340 — those are AZ8440-only. Headphones output bypasses the cabinet, as the 150 Ω phones feed does.");
+  }
   else if(specs.some(function(s){return s.role==="spatial"||s.role==="wideMode"||s.role==="baseWidth";}))
     notes.push("<b>Spatial:</b> widened side signal plus anti-phase cross-coupling and a small presence lift (amounts modelled where the manual prints none). It is strongest on stereo tracks through headphones or two speakers; the cross-coupling/presence part still changes the sound summed to a single speaker, where pure width alone would cancel.");
   if(m.model==="JVC RC-838")notes.push("Automatic loudness has no switch on the set; it is active here as on the hardware and fades as volume rises. Biphonic crossfeed is modelled at −9 dB with about 0.4 ms delay through the derived 876 Hz / 4,042 Hz corners.");
   if(m.model==="Aiwa CS-880")notes.push("Acoustic 3-D is the reinforced cabinet + 170 mm passive radiator (always present, no switch on the set); DSL is the switchable dynamic detector system.");
-  notes.push("<b>Documentation-only sound model:</b> tone/DBB/loudness use biquad shelves matching the documented control behaviour (loudness/DBB fade with volume position), cabinet resonance and bass roll-off come from documented driver size, dimensions and ported/sealed design where recorded, Spatial/Incredible uses anti-phase cross-coupling rather than width gain alone, volume uses a log pot taper, and gentle amplifier saturation (4x-oversampled waveshaper) only appears near maximum volume, scaled by documented power where printed. Undocumented values are modelled defaults, not measurements. A recording of a real unit could refine this further, but none is required.");
+  notes.push("<b>Documentation-only sound model:</b> tone/DBB/loudness use biquad shelves matching the documented control behaviour (loudness fades with volume position; DBB wiper-shunt boost stays), cabinet resonance and bass roll-off come from documented driver size, dimensions and ported/sealed design where recorded, Spatial/Incredible uses anti-phase cross-coupling rather than width gain alone, volume uses a log pot taper, and gentle amplifier saturation (4x-oversampled waveshaper) only appears near maximum volume, scaled by documented power where printed. Undocumented values are modelled defaults, not measurements. A recording of a real unit could refine this further, but none is required.");
   return notes;
 };
 var renderDetailBase=renderDetail;
