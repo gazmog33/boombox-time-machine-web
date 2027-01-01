@@ -1531,7 +1531,7 @@ function buildControls(m){
     add({role:"volume",kind:"stepper",label:"Volume",sub:"Volume up / down buttons",def:0.6});
   } else {
     add({role:"volume",kind:"knob",big:true,label:"Volume",
-      sub:isPhilips?"Drag to turn · 50 kΩ dual pot (3509), taper unprinted — modelled · 1.5 nF loudness cap (2507/2515) lifts treble at low volume, amount modelled":(/motorised volume|motorized volume/.test(ctlText)?"Motorised volume knob":"Drag to turn"),
+      sub:isPhilips?"Drag to turn · high sensitivity — loud at very low volume, clean, no distortion at normal levels (owner ear report; taper unprinted, modelled to come up early) · 50 kΩ dual pot (3509) · 1.5 nF loudness cap (2507/2515) lifts treble at low volume, amount modelled":(/motorised volume|motorized volume/.test(ctlText)?"Motorised volume knob":"Drag to turn"),
       def:isPhilips?0.55:0.6,min:"MIN",max:"MAX"});
   }
 
@@ -1783,7 +1783,7 @@ function speakerInfo(m){
   var info = {hp:65,lp:13500,cabFreq:300,cabDb:0.8,cabQ:0.9,crosstalk:0.18,reason:"",subLabel:null,subNote:""};
   if(m.model==="Philips AZ8340 / AZ8440"||m.model==="Magnavox AZ8440"){
     info.hp=100;info.lp=8000;info.cabFreq=340;info.cabDb=1.2;info.crosstalk=0.22;
-    info.reason="Speaker/cabinet is modelled, not measured: 100 Hz–8 kHz (−3 dB) band edges from the manual spec, cabinet colour and speaker-to-ear crosstalk modelled. The Spatial/Tone/DBB circuit values above are the schematic/manual ones.";
+    info.reason="Speaker/cabinet is modelled, not measured: bass-reflex cabinet (Philips catalogue listing via Radiomuseum; port tuning not printed) within the manual 100 Hz–8 kHz (−3 dB) band edges, cabinet colour and speaker-to-ear crosstalk modelled. The Spatial/Tone/DBB circuit values above are the schematic/manual ones.";
   } else if(m.model==="Philips AR-774"){
     info.hp=80;info.lp=10000;
     info.reason="Playback response 80–10,000 Hz within 6 dB (service-manual spec as transcribed on ManualsLib) sets the chain bandwidth.";
@@ -1851,6 +1851,17 @@ function speakerInfo(m){
     info.powerW=pm?parseFloat(pm[1]):null;
     if(/pmpo/i.test(pw)&&info.powerW) info.powerW=Math.max(1,info.powerW/8); /* PMPO is not RMS; disclosed modelling derate */
   }catch(e){}
+  /* AZ8440 guard: the bass-reflex / 2x20 W musical catalogue specs are
+     panel facts, not a re-voice. The generic bass-reflex heuristic
+     above would drop the high-pass to 55 Hz and the musical-power
+     figure would read as RMS headroom — both contradict the service
+     manual (100 Hz-8 kHz, 2 x 2.2 W). Restore the manual band and
+     the exact cabinet values this set was ear-tuned with. */
+  if(m.model==="Philips AZ8340 / AZ8440"||m.model==="Magnavox AZ8440"){
+    info.hp=100;info.lp=8000;info.cabDb=1.2;info.crosstalk=0.22;info.powerW=2.2;
+    if(m.model==="Magnavox AZ8440"){info.cabFreq=340;info.cabQ=0.9;}
+    else{info.cabFreq=268;info.cabQ=0.95;}
+  }
   m._spk=info; return info;
 }
 function loudFactor(v){ /* loudness/DBB tap fade, as modelled for the Philips */
@@ -9554,6 +9565,7 @@ function renderDetail(){
   if(m.variant) rows.push(["Variant",m.variant]);
   if(m.mains) rows.push(["Mains",m.mains]);
   if(m.tuner) rows.push(["Tuner",m.tuner]);
+  if(m.extraSpecs) m.extraSpecs.forEach(function(r){ rows.push(r); });
   rows.push(["Decade",m._decade]);
   if(m.sound_type) rows.push(["Sound type",m.sound_type]);
   rows.push(["Enhancement",enh||"None documented"]);
@@ -9762,7 +9774,7 @@ function applyDesignStage(m){
       });
     });
   }else if(arch==="philips"){
-    stage.innerHTML=displayStrip(m)+'<div class="front">'+speakerBox(m,"L")+centreDeck(m)+speakerBox(m,"R")+'</div><p class="stage-note">'+(m.model==="Philips AZ8357"?"Black CD radio dual-cassette recorder. Known original settings below: VOLUME buttons, TONE, SPATIAL and DYNAMIC BASS BOOST, like the AZ8440.":m.model==="Magnavox AZ8440"?"Magnavox AZ8440 — /17 North American Philips AZ8440 (/17 inferred): 120 V, AM 530–1710 kHz, no LW. Same proven AZ8440 circuit (Spatial 1.5 kΩ + 100 nF, Tone treble-cut, DBB +8 dB at 100 Hz, TA8227P); speaker modelled. Spatial defaults to Audible (modelled); Real Circuit is the optional schematic version below.":"Black dual-cassette CD radio recorder, 560 × 187 × 215 mm. TONE and SPATIAL are AZ8440-only; DBB is on both. Spatial defaults to Audible (modelled); Real Circuit is the optional schematic version below.")+'</p>';
+    stage.innerHTML=displayStrip(m)+'<div class="front">'+speakerBox(m,"L")+centreDeck(m)+speakerBox(m,"R")+'</div><p class="stage-note">'+(m.model==="Philips AZ8357"?"Black CD radio dual-cassette recorder. Known original settings below: VOLUME buttons, TONE, SPATIAL and DYNAMIC BASS BOOST, like the AZ8440.":m.model==="Magnavox AZ8440"?"Magnavox AZ8440 — /17 North American Philips AZ8440 (/17 inferred): 120 V, AM 530–1710 kHz, no LW — not the European 220 V MW/LW version. Bass-reflex cabinet, CD + double cassette (one autoreverse, continuous playback), 2 × 20 W musical power on the Philips listing (musical/peak rating, not RMS; service-manual figure 2 × 2.2 W). Same proven AZ8440 circuit (Spatial 1.5 kΩ + 100 nF, Tone treble-cut, DBB +8 dB at 100 Hz, TA8227P); speaker modelled. Spatial defaults to Audible (modelled); Real Circuit is the optional schematic version below.":"Philips AZ8440 — portable CD radio double-cassette recorder, 559 × 189 × 215 mm, bass-reflex cabinet, PLL quartz FM stereo / MW / LW, 6-digit LCD, CD programmable with random play, double deck with one autoreverse deck and continuous playback, microphone and headphone inputs, 220 V / 6 × 1.5 V batteries. Rated 2 × 20 W musical power (musical/peak rating, not RMS; service-manual figure 2 × 2.2 W). TONE and SPATIAL are AZ8440-only; DBB is on both AZ8340/AZ8440. Spatial defaults to Audible (modelled); Real Circuit is the optional schematic version below.")+'</p>';
   }else{
     var fc=arch==="detachable"?"front detachable":arch==="low"?"front low":"front";
     stage.innerHTML=displayStrip(m)+'<div class="'+fc+'">'+speakerBox(m,"L")+centreDeck(m)+speakerBox(m,"R")+'</div>'+note;
@@ -9825,12 +9837,12 @@ function applyDesignStage(m){
    65-page service manual (control board p.6), as already implemented */
 (function(){
   var knobs=[
-    {name:"VOLUME knob (3509)",pot:"50 kΩ dual pot + 1.5 nF loudness cap (2507/2515)",taper:"unprinted — modelled",range:"rotary",detents:"none",effect:"Master volume. Pot taper is not printed, so the taper here is modelled. The 1.5 nF top-to-wiper loudness cap lifts treble at low volume (topology proven, amount modelled) whether DBB is on or off."},
+    {name:"VOLUME knob (3509)",pot:"50 kΩ dual pot + 1.5 nF loudness cap (2507/2515)",taper:"unprinted — modelled high-sensitivity",range:"rotary",detents:"none",effect:"Master volume, high sensitivity: loud at very low volume settings and clean — no distortion at normal levels (owner ear report). Pot taper is not printed, so the taper here is modelled to come up early (anchored to the same gain at the 55% start and the same maximum, so only the low end of the travel gets loud sooner), with no saturation/clipping modelling below the last notch above 92%. The 1.5 nF top-to-wiper loudness cap lifts treble at low volume (topology proven, amount modelled) whether DBB is on or off."},
     {name:"TONE knob (3512, AZ8440 only)",pot:"470 Ω + 33 nF shunt network",taper:"treble-cut shunt",range:"rotary",detents:"none",effect:"Real circuit value: treble-cut shunt — turning it UP removes the cut, so treble rises and the sound opens up (starts open/bright, fully open at max); turning it down shunts treble and softens/muffles the sound. Taper modelled for audible travel; max is flat, not a boost past flat."},
     {name:"DYNAMIC BASS BOOST button (AZ8340 + AZ8440)",pot:"wiper shunt 3.3 kΩ + 68 nF (3507/3519, 2506/2514)",taper:"wiper shunt — boost stays across volume (exact variation modelled)",range:"on/off latch",detents:"push-in latch",effect:"Real spec value: DBB +8 dB at 100 Hz (±2 dB, manual spec). Network: OFF = 3.3 kΩ shunt, ON = 3.3 kΩ + 68 nF shunt at the volume wiper — not a loudness tap, so it does not fade out at high volume. Simulated +9.8 dB @ 100 Hz / +1.5 dB @ 1 kHz at mid volume."},
     {name:"SPATIAL button (AZ8440 only) — two modes",pot:"1.5 kΩ + 100 nF cross branch, BC548 buffers (schematic)",taper:"n/a",range:"on/off latch + Real Circuit toggle",detents:"push-in latch",effect:"Default Audible Spatial is modelled (wider side + anti-phase cross-coupling + presence, survives one speaker). Real Circuit ON is the schematic: side-only HF boost +12.6 dB @ 10 kHz, mid unchanged, almost nothing summed to mono — needs a stereo track and headphones or two speakers."},
     {name:"POWER slider",pot:"slide selector",taper:"n/a",range:"Tape/Off - Radio - CD",detents:"3 positions",effect:"Source selector as on the set. Tape/radio source response is not printed in the manual pages read, so no source voicing is invented; CD is documented 30 Hz–16 kHz. Phones feed via 150 Ω (3254/3255) bypasses the speakers — choose the Headphones output to hear that path (level modelled)."},
-    {name:"Amplifier / speakers",pot:"TA8227P power amp · 2 × 2.2 W, 2 × 4 Ω",taper:"n/a",range:"100 Hz–8 kHz (−3 dB) amp/speaker; CD 30 Hz–16 kHz",detents:"n/a",effect:"Modelled, not measured: manual spec band edges (100 Hz–8 kHz) with modelled cabinet colour/crosstalk. Circuit values above are real; the speaker is not."}];
+    {name:"Amplifier / speakers",pot:"TA8227P power amp · 2 × 2.2 W service-manual figure, 2 × 4 Ω permanent-magnet dynamic speakers, bass-reflex cabinet",taper:"n/a",range:"100 Hz–8 kHz (−3 dB) amp/speaker; CD 30 Hz–16 kHz",detents:"n/a",effect:"Catalogue rating is 2 × 20 W musical power (Philips 94/95 listing via Radiomuseum) — a musical/peak figure, NOT RMS; the 2 × 2.2 W service-manual figure is what the modelled amp headroom uses. Bass-reflex port tuning is not printed, so the cabinet is modelled, not measured: manual spec band edges (100 Hz–8 kHz) with modelled cabinet colour/crosstalk. Circuit values above are real; the speaker is not."}];
   ["Philips AZ8340 / AZ8440","Magnavox AZ8440"].forEach(function(name){
     if(DESIGN_AUDIO[name]&&DESIGN_AUDIO[name].audio&&!(DESIGN_AUDIO[name].audio.knobs||[]).length)
       /* Magnavox only: Audible Spatial is voiced separation-forward
@@ -9844,6 +9856,104 @@ function applyDesignStage(m){
       DESIGN_AUDIO[name].audio.fidelity=name==="Magnavox AZ8440"?"/17 inferred · circuit values from schematic/manual · speaker modelled":"circuit values from schematic/manual · speaker modelled";
       DESIGN_AUDIO[name].audio.disclosure=(name==="Magnavox AZ8440"?"Magnavox AZ8440 = /17 North American Philips AZ8440 (/17 inferred from Magnavox badging; 120 V, AM 530–1710 kHz, no LW), same proven audio circuit. ":"")+"Real circuit values: SPATIAL (AZ8440 only) 1.5 kΩ + 100 nF cross branch between BC548 buffers — side HF +12.6 dB @ 10 kHz, mid unchanged, almost nothing in mono (Real Circuit toggle; Audible Spatial stays the modelled default). TONE (AZ8440 only) 470 Ω + 33 nF shunt, treble-cut only. DBB (AZ8340 + AZ8440) +8 dB at 100 Hz manual spec, fade modelled. TA8227P power amp. Speaker/cabinet and pot tapers are modelled, not measured — so the whole set is not claimed 1:1.";
     }
+  });
+})();
+/* ---- Philips/Magnavox AZ8440 catalogue specs (Radiomuseum listing,
+   supplied by the user 2027-01-01; mentioned in Manufacturers
+   Literature, Euro Magazine Philips 94/95 p.166; model page by
+   Manuel Albano Neves) ----
+   Radiomuseum fields: semiconductors present, main principle PLL
+   (phase-locked loop), wave bands broadcast / long wave / FM,
+   cassette recorder/player, line/batteries 220 / 6x1.5 V,
+   permanent-magnet dynamic loudspeaker, plastics, portable >8 inch,
+   559 x 189 x 215 mm. Notes: portable CD + cassettes, PLL quartz,
+   FM stereo, MW, LW, CD programmable with random play and direct
+   track access, continuous-calibration CC-DAC converter, 6-digit
+   multifunction LCD, 2x20 W musical power, bass reflex, dynamic
+   bass boost, double-deck cassettes (one autoreverse), continuous
+   playback, microphone and headphone inputs.
+   2x20 W is MUSICAL power, not RMS — it never replaces the
+   2 x 2.2 W service-manual figure in the sound model (see the
+   speakerInfo AZ8440 guard). European Philips (220 V, MW/LW) and
+   Magnavox /17 North American (120 V, AM, no LW, /17 inferred)
+   differences are stated per set; platform features on the Magnavox
+   are labelled inferred where no Magnavox rating plate was read. */
+(function(){
+  var philips=MODELS.filter(function(x){return x.model==="Philips AZ8340 / AZ8440";})[0];
+  var magnavox=MODELS.filter(function(x){return x.model==="Magnavox AZ8440";})[0];
+  if(!philips||!magnavox)return;
+  var deckCd=[
+    "CD controls: Previous/Next, Program, Shuffle (random), Display, Open/Close, Play/Pause, Stop",
+    "Cassette Deck 1 keyboard (record/playback)",
+    "Cassette Deck 2 keyboard (playback; one deck autoreverse, continuous playback Deck 2 to Deck 1)",
+    "High-speed dubbing button",
+    "Microphone input","Headphone socket (150 Ω feed, 3254/3255)"];
+  /* ---- Philips AZ8440 (European listing; entry also covers AZ8340) ---- */
+  philips.enhancement="SPATIAL (AZ8440 only) + Dynamic Bass Boost + bass-reflex cabinet";
+  philips.variant="AZ8440 European version specified below; this combined entry also covers the AZ8340, which has no TONE/SPATIAL — catalogue specs are AZ8440 specs, not assumed for the AZ8340";
+  philips.mains="220 V mains / 6 × 1.5 V batteries (Radiomuseum AZ8440 listing)";
+  philips.tuner="PLL quartz — FM stereo, MW (broadcast) and LW (Radiomuseum AZ8440 listing)";
+  philips.extraSpecs=[
+    ["Dimensions","559 × 189 × 215 mm (22 × 7.4 × 8.5 in) · portable set over 8 in, usable without mains"],
+    ["Format","CD + double cassette deck — one deck autoreverse, continuous playback"],
+    ["CD","Programmable, random play, direct track access, continuous-calibration CC-DAC converter (catalogue listing)"],
+    ["Display","6-digit multifunction LCD"],
+    ["Cabinet","Bass-reflex, plastics (no bakelite/catalin); permanent-magnet dynamic (moving-coil) loudspeakers"],
+    ["Inputs","Microphone and headphones"],
+    ["Construction","Semiconductors present; main principle PLL (phase-locked loop) — Radiomuseum fields"],
+    ["Sensitivity","High — loud at very low volume settings, clean with no distortion at normal levels (owner ear report on the AZ8440; modelled volume taper comes up early)"]];
+  philips.controls=["VOLUME knob","TONE knob (AZ8440 only)","DYNAMIC BASS BOOST button",
+    "SPATIAL button (AZ8440 only)","POWER slider TAPE/OFF-RADIO-CD","BAND selector (FM/MW/LW)",
+    "TUNING control (PLL quartz)"].concat(deckCd);
+  philips.numbers.power="2 × 2.2 W (service-manual figure — used for modelled amp headroom) · 2 × 20 W musical power (Philips 94/95 catalogue via Radiomuseum — musical/peak rating, NOT RMS)";
+  philips.numbers.speakers="Bass-reflex cabinet · permanent-magnet dynamic speakers, 2 × 4 Ω (service manual) · port tuning not printed, cabinet modelled";
+  philips.numbers.frequencies="Amp/speaker response 100 Hz–8 kHz (−3 dB); CD 30 Hz–16 kHz (service manual)";
+  philips.numbers.ics=["TA8227P power amp (AZ8440 schematic)"];
+  philips.notes="Philips AZ8440 (European version; this entry also covers the AZ8340, which has no TONE or SPATIAL — the catalogue specs here are AZ8440 specs). Radiomuseum listing (Euro Magazine Philips 94/95, p.166): portable CD radio double-cassette recorder, PLL quartz tuner, FM stereo / MW / LW, CD programmable with random play and direct track access, continuous-calibration CC-DAC converter, 6-digit multifunction LCD, 2 × 20 W musical power, bass-reflex cabinet, Dynamic Bass Boost, double cassette deck with one autoreverse deck and continuous playback, microphone and headphone inputs. Power 220 V mains / 6 × 1.5 V batteries; permanent-magnet dynamic loudspeakers; plastics cabinet; 559 × 189 × 215 mm. The 2 × 20 W figure is musical power, not RMS — the service manual supplied by the user (65 pp) gives 2 × 2.2 W, and that is the figure the sound model uses. Sound modelled from the control-board circuit: DBB +8 dB at 100 Hz, Tone treble-cut shunt, Spatial cross-coupling; bass-reflex port tuning is not printed, so the cabinet stays modelled within the manual 100 Hz–8 kHz band. The Magnavox AZ8440 below is the North American version of this set — 120 V and AM with no LW, not this 220 V MW/LW version.";
+  var pd=DESIGN_AUDIO[philips.model].design;
+  pd.shape="Wide rectangular portable CD radio double-cassette recorder, 559 × 189 × 215 mm; bass-reflex cabinet, top CD section, double cassette decks (one autoreverse)";
+  pd.display="6-digit multifunction LCD (catalogue listing) for PLL quartz tuner/CD";
+  pd.distinctive="Bass-reflex cabinet, Dynamic Bass Boost, PLL quartz FM stereo/MW/LW, programmable CD with random play, double deck with autoreverse and continuous playback, microphone/headphone inputs. TONE and SPATIAL are AZ8440-only (per manual); DBB is on both AZ8340/AZ8440.";
+  pd.grille="Bass-reflex speaker grilles at left and right ends; pattern/colour unverified beyond black body";
+  pd.materials="Plastics cabinet (no bakelite/catalin), bass-reflex; speaker grilles left and right (pattern unverified from manual text)";
+  pd.layout="Front/top panel per service manual pp.2-3: PHONES socket; CASSETTE DECK 1 keyboard; VOLUME knob; DYNAMIC BASS BOOST button; HIGH SPEED DUBBING button; sliding POWER selector TAPE/OFF – RADIO – CD; TONE knob (AZ8440 only); SPATIAL button (AZ8440 only); BAND selector; TUNING control; CD display and controls (PREVIOUS/NEXT, PROGRAM, MODE, DISPLAY, OPEN/CLOSE, PLAY/PAUSE, STOP); CASSETTE DECK 2 keyboard; microphone input (catalogue listing)";
+  /* ---- Magnavox AZ8440 (/17 North American, inferred) ---- */
+  magnavox.enhancement="SPATIAL + Dynamic Bass Boost + bass-reflex cabinet";
+  magnavox.mains="120 V (North American /17 version, inferred) — not the European Philips 220 V version";
+  magnavox.tuner="AM 530–1710 kHz, no LW (North American /17 version, inferred); FM stereo — PLL quartz on the Philips platform listing, /17 tuner spec not separately verified";
+  magnavox.extraSpecs=[
+    ["Dimensions","559 × 189 × 215 mm (Philips AZ8440 platform dimensions; Magnavox cabinet is the same platform, inferred — not measured)"],
+    ["Format","CD + double cassette deck — one deck autoreverse, continuous playback (Philips platform listing; /17 inferred)"],
+    ["CD","Programmable, random play, direct track access, continuous-calibration CC-DAC converter (Philips platform listing)"],
+    ["Display","6-digit multifunction LCD (Philips platform listing)"],
+    ["Cabinet","Bass-reflex, plastics; permanent-magnet dynamic (moving-coil) loudspeakers (Philips platform listing)"],
+    ["Inputs","Microphone and headphones (Philips platform listing)"],
+    ["Power supply","120 V mains (inferred /17); battery count for the /17 not verified from a rating plate — Philips European listing is 6 × 1.5 V"],
+    ["Variant differences","Magnavox /17 (inferred): 120 V, AM 530–1710 kHz, no LW. Philips European AZ8440: 220 V, MW + LW. Same audio circuit; no documented sound difference"],
+    ["Sensitivity","High — loud at very low volume settings, clean with no distortion at normal levels (owner ear report; modelled volume taper comes up early, no clipping modelling below the last notch)"]];
+  magnavox.controls=["VOLUME knob","TONE knob","DYNAMIC BASS BOOST button","SPATIAL button",
+    "POWER slider TAPE/OFF-RADIO-CD","BAND selector (FM/AM, no LW on /17)",
+    "TUNING control"].concat(deckCd);
+  magnavox.numbers.power="2 × 2.2 W (Philips platform service-manual figure — used for modelled amp headroom) · 2 × 20 W musical power (Philips 94/95 catalogue via Radiomuseum — musical/peak rating, NOT RMS; Magnavox /17 rating plate not read)";
+  magnavox.numbers.speakers="Bass-reflex cabinet · permanent-magnet dynamic speakers, 2 × 4 Ω (platform manual) · port tuning not printed, cabinet modelled";
+  magnavox.notes="1994 black CD/radio/double-cassette boombox — the Magnavox-badged North American version of the Philips AZ8440, i.e. the Philips AZ8440 /17 variant: 120 V mains, AM 530–1710 kHz and no LW, where the European Philips AZ8440 is 220 V with MW and LW. The /17 suffix is inferred from the Magnavox (Philips US) badging, not read off a Magnavox rating plate, so it is labelled inferred wherever it appears, and platform catalogue specs (bass-reflex cabinet, PLL quartz, programmable CD with random play, 6-digit LCD, double deck with one autoreverse deck and continuous playback, microphone/headphone inputs, 559 × 189 × 215 mm) are the Philips listing applied to the same platform. The catalogue 2 × 20 W is musical power, not RMS — the platform service manual gives 2 × 2.2 W, and that is the figure the sound model uses. Free service manual: philips_az8440_sm_si on Jabse; the same Philips AZ8340/AZ8440 service manual supplied by the user is what the circuit-derived sound is built from — SPATIAL 1.5 kΩ + 100 nF cross branch between BC548 buffers, TONE 470 Ω + 33 nF treble-cut shunt, DBB +8 dB at 100 Hz, TA8227P power amp; bass-reflex port tuning is not printed, so the cabinet stays modelled. Badge is honest about that: /17 inferred, circuit values from the schematic, speaker/cabinet modelled.";
+  var md=DESIGN_AUDIO[magnavox.model].design;
+  md.shape="Wide rectangular CD/radio/double-cassette boombox, Philips AZ8440 platform bass-reflex cabinet (559 × 189 × 215 mm platform dimensions, inferred for Magnavox); top CD section, double cassette decks (one autoreverse), carrying handle";
+  md.display="6-digit multifunction LCD (Philips platform listing; FM readout in owner video)";
+  md.distinctive="Magnavox-badged Philips AZ8440: bass-reflex cabinet, SPATIAL + TONE + Dynamic Bass Boost on the same circuit as the Philips; CD + double cassette (one autoreverse, continuous playback) + AM/FM, no LW";
+  md.grille="Bass-reflex speaker grilles at left and right ends; 'DYNAMIC BASS BOOST' lettering on the front (owner photos)";
+  md.materials="Plastics bass-reflex cabinet; speaker grilles left and right";
+  md.layout="Front/top panel as the Philips AZ8440: VOLUME and TONE knobs, latching DYNAMIC BASS BOOST and SPATIAL buttons, sliding TAPE/OFF-RADIO-CD selector, BAND selector (FM/AM), TUNING control, double cassette keyboards, CD controls and 6-digit LCD, microphone and headphone inputs";
+  [philips,magnavox].forEach(function(m){
+    m._tags=tagsOf(m);
+    m._search=(m.model+" "+m.brand+" "+(m.enhancement||"")+" "+(m.controls||[]).join(" ")+" "+
+      (m.alias||"")+" "+(m.variant||"")+" "+(m.mains||"")+" "+(m.tuner||"")+" "+
+      (m.extraSpecs||[]).map(function(r){return r[0]+" "+r[1];}).join(" ")+" "+
+      ((m.numbers&&m.numbers.power)||"")+" "+((m.numbers&&m.numbers.speakers)||"")).toLowerCase();
+    var da=DESIGN_AUDIO[m.model];
+    if(da&&da.audio&&da.audio.disclosure.indexOf("musical power")<0)
+      da.audio.disclosure+=" Catalogue specs (Radiomuseum, Philips 94/95): bass-reflex cabinet, double deck with one autoreverse deck, PLL quartz, 6-digit LCD, 2 × 20 W musical power — musical/peak, NOT RMS; the 2 × 2.2 W service-manual figure drives the modelled amp headroom, and unprinted bass-reflex port tuning keeps the cabinet modelled."+
+        (m===magnavox?" Magnavox /17 differences: 120 V, AM 530–1710 kHz, no LW (inferred), versus European Philips 220 V, MW + LW.":" European Philips version: 220 V, MW + LW, 6 × 1.5 V batteries.");
   });
 })();
 /* ---- circuit extraction pass 2026-12-28 (remaining 0-entry sets) ----
@@ -10272,6 +10382,22 @@ computeParams=function(m,specs,values){
     if(has("power")&&val("power",2)===0)p.volumeGain=0;
   }
   if(n==="Philips AZ8340 / AZ8440"||n==="Magnavox AZ8440"){
+    /* HIGH SENSITIVITY (owner ear report, 2027-01-01: "It doesn't
+       distort I would play at very low volume and it would be
+       loud"): the AZ8440 comes up loud early in the volume travel.
+       Pot taper is unprinted, so this is modelled from that report:
+       gain rises fast at low knob positions (10% knob is about
+       +15 dB vs the old log taper, 20% about +9 dB) but is anchored
+       to the exact previous gain at the 55% start position and the
+       same 0.92 maximum, so the ear-tuned start level, the
+       Magnavox other-forward headroom and the top end do not move —
+       only the low end of the knob gets loud sooner, cleanly. */
+    if(val("power",2)!==0){
+      var v8440=Math.max(0,Math.min(1,p._vol)), startGain=0.92*Math.pow(0.55,1.75);
+      p.volumeGain=v8440<=0.001?0:(v8440<=0.55
+        ? startGain*Math.pow(v8440/0.55,0.7)
+        : startGain+(0.92-startGain)*Math.pow((v8440-0.55)/0.45,1.15));
+    }
     /* loudness-cap treble stays with DBB off — separate network */
     /* SPATIAL audibility fix: it was side-signal only (side shelf at
        unity side gain, no cross-coupling despite the disclosure), so
@@ -10375,11 +10501,13 @@ computeParams=function(m,specs,values){
        treble-cut only, nothing past flat */
     if(!p.realCircuitSpatial)
       p.presenceDb+=tonePos>0.85?(tonePos-0.85)/0.15*1.2:(tonePos-0.85)*2.0;
-    /* TA8227P near-max saturation, modelled like other sets
-       (2 x 2.2 W documented; clipping point not measured) */
-    var pw8440=speakerInfo(m).powerW||2.2;
-    var hr8440=Math.max(0,Math.min(1,Math.log10(pw8440+1)/1.7));
-    p.ampDrive=Math.max(0,(p._vol-0.78)/0.22)*(1.15-hr8440*0.55);
+    /* No distortion at normal levels (owner ear report: "It
+       doesn't distort"): no saturation/clipping modelling anywhere
+       in the normal volume range — only a gentle modelled touch in
+       the last notch above 92% knob, where a 2 x 2.2 W amp would
+       finally run out of headroom. Clean below that, however loud
+       the high-sensitivity taper makes low settings. */
+    p.ampDrive=Math.max(0,(p._vol-0.92)/0.08)*0.35;
     /* Phones (150 ohm feed, 3254/3255) bypass the speakers: no
        cabinet colour/crosstalk or 100 Hz-8 kHz speaker band on the
        headphones output. Tone/DBB/Spatial stay — they sit before
@@ -10705,7 +10833,7 @@ modellingNotes=function(m,specs){
   else if(!m.manual_found)notes.push("<b>Sound fidelity: modelled from documented feature.</b> No service manual was found, so this set cannot be claimed as 1:1; the exact modelled amounts are stated on its controls where they apply, and nothing here is presented as a measured original.");
   if(m.model==="Philips AZ8340 / AZ8440"||m.model==="Magnavox AZ8440"){
     notes.push("<b>Spatial has two modes.</b> Default <b>Audible Spatial</b> is modelled "+(m.model==="Magnavox AZ8440"?"and voiced <b>“other”-forward on this Magnavox only</b> (the instruments part — guitars, keys, strings, pads — spaced out, louder and accentuated so it feels outside the speaker, while vocal/drums/bass in the centre do not dominate: centre pulled down to 0.11× with a −7 dB mud cut at 320 Hz, stereo side 4.6× delayed 0.45 ms with a +4.5 dB “other body” band at 650 Hz, +5 dB detail at 1.8 kHz, +5 dB shelf from 900 Hz, side bass tidied below 220 Hz, −11 dB anti-phase cross-coupling for the outside-the-speakers image, 0.30 of the side folded in-phase so it survives one mono speaker, a touch of decorrelated space) — reached by pulling the centre down and easing overall level to 0.24× for headroom, so the other part is louder without peaks clipping/garbling or turning harsh; parts recorded dead-centre sit far back by design":"(widened side + anti-phase cross-coupling + presence) so it still changes the sound on one speaker")+". <b>Real Circuit</b> is the schematic — 1.5 kΩ + 100 nF cross branch, BC548 buffers, side HF +12.6 dB @ 10 kHz, mid unchanged — and needs a stereo track through headphones or two speakers; summed to a single mono speaker it does almost nothing, exactly like the real set. Tone turns up for more treble and a more open sound, down for softer — it is a treble-cut circuit, so up removes the cut rather than boosting past flat, and it starts open/bright with audible opening still above the start. DBB is +8 dB at 100 Hz (manual spec) from a wiper shunt, so it stays at high volume; the low-volume treble lift is the separate 1.5 nF loudness cap. Circuit values are real, the speaker/cabinet is modelled.");
-    notes.push("<b>AZ8440 audit — still modelled/unknown:</b> starting positions (Volume 55%, Tone 85%, DBB/Spatial on, CD selected) are app starts, not factory defaults — the switches latch where left. Audible Spatial is modelled, not the circuit. Modelled: speaker/cabinet, pot tapers (unprinted), DBB variation with volume, loudness-cap amount, TA8227P clipping near max, phones level. Unknown/not invented: tape and radio source response, BAND/TUNING and deck/CD key behaviour beyond the player, whether phones mute the speakers. The combined AZ8340 entry has no Tone/Spatial on the real AZ8340 — those are AZ8440-only. Headphones output bypasses the cabinet, as the 150 Ω phones feed does.");
+    notes.push("<b>AZ8440 audit — still modelled/unknown:</b> starting positions (Volume 55%, Tone 85%, DBB/Spatial on, CD selected) are app starts, not factory defaults — the switches latch where left. Audible Spatial is modelled, not the circuit. Modelled: speaker/cabinet, pot tapers (unprinted — volume taper voiced high-sensitivity from the owner's ear report: loud at very low volume, clean, no distortion/clipping modelling at normal levels, only a gentle touch in the last notch above 92%), DBB variation with volume, loudness-cap amount, phones level. Unknown/not invented: tape and radio source response, BAND/TUNING and deck/CD key behaviour beyond the player, whether phones mute the speakers. The combined AZ8340 entry has no Tone/Spatial on the real AZ8340 — those are AZ8440-only. Headphones output bypasses the cabinet, as the 150 Ω phones feed does.");
   }
   else if(specs.some(function(s){return s.role==="spatial"||s.role==="wideMode"||s.role==="baseWidth";}))
     notes.push("<b>Spatial:</b> widened side signal plus anti-phase cross-coupling and a small presence lift (amounts modelled where the manual prints none). It is strongest on stereo tracks through headphones or two speakers; the cross-coupling/presence part still changes the sound summed to a single speaker, where pure width alone would cancel.");
