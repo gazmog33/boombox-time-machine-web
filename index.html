@@ -1202,6 +1202,31 @@
     </section>
   </section>
   <div class="cats">
+<div class="cat" data-cat="stems">
+      <button class="cat-head" type="button" id="cat-stems-head" aria-expanded="false" aria-controls="cat-stems-body">
+        <span class="cat-dot" aria-hidden="true"></span><span class="cat-title">Photon 6 stems</span>
+        <span class="cat-sum" id="sumStems">off</span><span class="cat-chev" aria-hidden="true"></span>
+      </button>
+      <div class="cat-body" id="cat-stems-body" role="region" aria-labelledby="cat-stems-head" hidden><div class="cat-inner"><div class="cat-pad">
+<section class="eeldsp" id="photonStems" aria-label="Photon 6 stems — modelled realtime separation">
+      <div class="pe-head"><span class="pe-badge2">PHOTON 6 STEMS &middot; MODELLED REALTIME &middot; STARTS OFF</span></div>
+      <p class="pe-note">Vocals / drums / bass / guitar / piano / other, separated live in the browser by centre/side + band modelling &mdash; <b>not</b> true AI stems, so parts bleed into each other. 0 dB = untouched. <b>Other</b> pulls background parts forward and outside the speaker (extra push on the Magnavox AZ8440).</p>
+      <div class="dsp-cards"><div class="dsp-card" data-photon-card>
+        <div class="dsp-card-head"><div>
+          <div class="dsp-name">Photon 6 stems</div>
+          <div class="dsp-file">modelled separation &middot; realtime</div>
+          <span class="dsp-tag" data-photon-tag></span></div>
+          <button class="tbtn dsp-onbtn" type="button" data-photon-on aria-pressed="false" aria-label="Turn Photon 6 stems on or off"></button></div>
+        <p class="pe-status" data-photon-status aria-live="polite"></p>
+        <div class="pe-grid" data-photon-sliders></div>
+        <div class="pe-toggles" role="group" aria-label="Photon stem presets">
+          <button class="tbtn" type="button" data-photon-preset>OTHER FORWARD &mdash; MAGNAVOX AZ8440 VOICING</button>
+          <button class="tbtn" type="button" data-photon-reset>RESET STEMS TO 0 dB</button>
+        </div>
+      </div></div>
+    </section>
+      </div></div></div>
+    </div>
 <div class="cat" data-cat="dsp">
       <button class="cat-head" type="button" id="cat-dsp-head" aria-expanded="false" aria-controls="cat-dsp-body">
         <span class="cat-dot" aria-hidden="true"></span><span class="cat-title">Your .eel DSPs</span>
@@ -1403,6 +1428,8 @@ function updateCatSummaries(){
       var on=0; DSP_DEFS.forEach(function(d){ if(dspOn[d.id]) on++; });
       setCatSum("sumDsp",on===0?"all off":on+" of "+DSP_DEFS.length+" on");
     }
+    if(typeof photonOn!=="undefined")
+      setCatSum("sumStems",photonOn?"on":"off");
     if(typeof roomState!=="undefined"&&roomState){
       var n=roomState.speakers.filter(function(x){return !x.dying;}).length;
       setCatSum("sumSpeakers",n+" speaker"+(n===1?"":"s")+(roomState.on?"":" \u00b7 plain"));
@@ -2467,7 +2494,12 @@ function ensureCtx(){
     dspStages[def.id]=st;
     return st;
   });
-  outTrim.connect(dspStageList[0].input);
+  /* Photon 6 stems: modelled realtime separation stage, after boombox
+     modelling + output profile, before the .eel DSPs. OFF / all 0 dB
+     is exact dry (additive band deltas, see buildPhotonStems). */
+  var photonStage=buildPhotonStems(ctx);
+  outTrim.connect(photonStage.input);
+  photonStage.output.connect(dspStageList[0].input);
   var roomIn=buildRoomAudio(analyser);
   dspStageList.forEach(function(st,i){
     st.input.connect(st.dry);
@@ -2483,6 +2515,7 @@ function ensureCtx(){
     outTreble:outTreble,outTrim:outTrim,roomIn:roomIn};
   applyOutputProfile();
   applyAllDSPs();
+  applyPhotonStems();
   return ctx;
 }
 function ramp(param,value){
@@ -2534,6 +2567,7 @@ function applyParams(p){
   var direct=1-p.crosstalk*0.65;
   ramp(nodes.directL.gain,direct); ramp(nodes.directR.gain,direct);
   ramp(nodes.xGainL.gain,p.crosstalk); ramp(nodes.xGainR.gain,p.crosstalk);
+  if(typeof applyPhotonStems==="function") applyPhotonStems();
 }
 
 /* ================= output-device profiles =================
@@ -3067,6 +3101,147 @@ function renderDSPPanel(){
   syncAllDSPCards();
 }
 renderDSPPanel();
+
+/* ================= Photon 6 stems =================
+   Modelled realtime separation — NOT true AI/Photon stems. Each stem
+   is a centre/side + frequency-band estimate of that part, added as a
+   delta on top of the dry signal: slider gain g contributes (g-1) x
+   band, so OFF or all sliders at 0 dB is the exact untouched signal,
+   pulling a slider down subtracts that band, pushing it up adds it.
+   Bands overlap, so bleed between stems is expected and disclosed.
+   OTHER is the side (L-R) background layer: output wide (L +, R -)
+   with an in-phase fold so it still reads on one mono speaker, and
+   an extra forward push when the Magnavox AZ8440 is selected. */
+var PHOTON_STEMS=[
+  {id:"vocals",label:"Vocals",hint:"centre voice band"},
+  {id:"drums",label:"Drums",hint:"kick + hats / cymbals"},
+  {id:"bass",label:"Bass",hint:"low end under ~160 Hz"},
+  {id:"guitar",label:"Guitar",hint:"stereo midrange bite"},
+  {id:"piano",label:"Piano",hint:"keys body + attack"},
+  {id:"other",label:"Other",hint:"background parts — forward + outside the speaker"}];
+var photonOn=false, photonTouched=false, photonNodes=null;
+var photonDb={vocals:0,drums:0,bass:0,guitar:0,piano:0,other:0};
+function buildPhotonStems(c){
+  var input=c.createGain(), output=c.createGain(), dry=c.createGain();
+  input.connect(dry); dry.connect(output);
+  var split=c.createChannelSplitter(2); input.connect(split);
+  function tap(lg,rg){
+    var a=c.createGain(),b=c.createGain(),sum=c.createGain();
+    a.gain.value=lg; b.gain.value=rg;
+    split.connect(a,0); split.connect(b,1); a.connect(sum); b.connect(sum);
+    return sum;
+  }
+  var mid=tap(0.5,0.5), side=tap(0.5,-0.5);
+  function filt(type,freq,q,g){
+    var f=c.createBiquadFilter(); f.type=type; f.frequency.value=freq;
+    if(q) f.Q.value=q; if(g!==undefined) f.gain.value=g; return f;
+  }
+  var gains={};
+  function branch(id,src,filters,wide,fold){
+    var n=src;
+    filters.forEach(function(f){ n.connect(f); n=f; });
+    var g=c.createGain(); g.gain.value=0; n.connect(g);
+    (gains[id]=gains[id]||[]).push(g);
+    if(wide){
+      var merge=c.createChannelMerger(2);
+      var gl=c.createGain(), gr=c.createGain(); gr.gain.value=-1;
+      g.connect(gl); g.connect(gr);
+      gl.connect(merge,0,0); gr.connect(merge,0,1); merge.connect(output);
+      if(fold){ var fg=c.createGain(); fg.gain.value=fold; g.connect(fg); fg.connect(output); }
+    }else g.connect(output);
+  }
+  branch("vocals",mid,[filt("highpass",180,0.707),filt("lowpass",4500,0.707),filt("peaking",1200,0.6,2)]);
+  branch("drums",mid,[filt("peaking",90,1.0,3),filt("lowpass",260,0.707)]);
+  branch("drums",side,[filt("highpass",5200,0.707),filt("highshelf",7500,0.5,3)],true,0.25);
+  branch("bass",mid,[filt("lowpass",160,0.707)]);
+  branch("guitar",side,[filt("peaking",900,0.7,2),filt("peaking",2800,0.8,2)],true,0.25);
+  branch("guitar",mid,[filt("peaking",1600,0.7,1)]);
+  branch("piano",mid,[filt("peaking",500,0.7,2),filt("peaking",2000,0.8,1.5)]);
+  branch("piano",side,[filt("peaking",1100,0.7,1.5)],true,0.2);
+  branch("other",side,[filt("highpass",250,0.707),filt("peaking",650,0.65,3),
+    filt("peaking",2400,0.8,3),filt("highshelf",6000,0.5,2)],true,0.4);
+  photonNodes={input:input,output:output,gains:gains};
+  return photonNodes;
+}
+function photonIsMagnavox(){
+  return typeof current!=="undefined"&&!!current&&current.model==="Magnavox AZ8440";
+}
+function applyPhotonStems(){
+  if(!photonNodes||!ctx) return;
+  var mag=photonIsMagnavox(), boost=0;
+  PHOTON_STEMS.forEach(function(st){
+    var db=photonDb[st.id]||0, delta=0;
+    if(photonOn){
+      delta=Math.pow(10,db/20)-1;
+      if(st.id==="other"&&delta>0)
+        delta=Math.min(3.2,delta*(mag?1.6:1.25)); /* Other pulled forward, hardest on the Magnavox AZ8440 */
+      if(delta>0) boost+=delta;
+    }
+    (photonNodes.gains[st.id]||[]).forEach(function(g){ ramp(g.gain,delta); });
+  });
+  /* gentle makeup trim so stacked boosts do not clip */
+  ramp(photonNodes.output.gain,photonOn?1/(1+0.10*Math.min(6,boost)):1);
+}
+function syncPhotonUI(){
+  var card=document.querySelector("[data-photon-card]"); if(!card) return;
+  var btn=card.querySelector("[data-photon-on]");
+  btn.textContent=photonOn?"ON":"OFF";
+  btn.setAttribute("aria-pressed",photonOn?"true":"false");
+  card.querySelector("[data-photon-tag]").textContent=photonOn?"ON — MODELLED":"OFF";
+  card.querySelector("[data-photon-status]").textContent=photonOn
+    ?(photonIsMagnavox()
+      ?"Magnavox AZ8440 selected — Other gets the extra forward / outside-the-speaker push."
+      :"Modelled separation live. Select the Magnavox AZ8440 for the strongest Other push.")
+    :"Starts off. Move a slider or tap ON — 0 dB is untouched.";
+  PHOTON_STEMS.forEach(function(st){
+    var input=card.querySelector('[data-photon-slider="'+st.id+'"]');
+    var val=card.querySelector('[data-photon-val="'+st.id+'"]');
+    if(input&&document.activeElement!==input) input.value=photonDb[st.id];
+    if(val) val.textContent=(photonDb[st.id]>0?"+":"")+photonDb[st.id]+" dB";
+  });
+  if(typeof updateCatSummaries==="function") updateCatSummaries();
+}
+(function renderPhotonStems(){
+  var box=document.querySelector("[data-photon-sliders]"); if(!box) return;
+  var h="";
+  PHOTON_STEMS.forEach(function(st){
+    h+='<div class="pe-ctl"><label for="photon-'+st.id+'"><span>'+esc(st.label)
+      +' <small>'+esc(st.hint)+'</small></span>'
+      +'<span class="pe-val" data-photon-val="'+st.id+'"></span></label>'
+      +'<input type="range" id="photon-'+st.id+'" data-photon-slider="'+st.id
+      +'" min="-24" max="12" step="0.5" value="0" aria-label="Photon '+esc(st.label)
+      +' stem level in decibels" /></div>';
+  });
+  box.innerHTML=h;
+  var card=document.querySelector("[data-photon-card]");
+  card.querySelector("[data-photon-on]").addEventListener("click",function(){
+    if(typeof haptic==="function") haptic("toggle",this);
+    unlockAudio();
+    photonOn=!photonOn; photonTouched=true;
+    applyPhotonStems(); syncPhotonUI(); persistSoon();
+  });
+  PHOTON_STEMS.forEach(function(st){
+    card.querySelector('[data-photon-slider="'+st.id+'"]')
+      .addEventListener("input",function(){
+        photonDb[st.id]=Math.max(-24,Math.min(12,parseFloat(this.value)||0));
+        if(!photonOn){ unlockAudio(); photonOn=true; } /* editing a stem turns it on, visibly */
+        photonTouched=true;
+        applyPhotonStems(); syncPhotonUI(); persistSoon();
+      });
+  });
+  card.querySelector("[data-photon-preset]").addEventListener("click",function(){
+    if(typeof haptic==="function") haptic("toggle",this);
+    unlockAudio();
+    photonDb.other=9; photonDb.vocals=-1.5; photonOn=true; photonTouched=true;
+    applyPhotonStems(); syncPhotonUI(); persistSoon();
+  });
+  card.querySelector("[data-photon-reset]").addEventListener("click",function(){
+    PHOTON_STEMS.forEach(function(st){ photonDb[st.id]=0; });
+    photonTouched=true;
+    applyPhotonStems(); syncPhotonUI(); persistSoon();
+  });
+  syncPhotonUI();
+})();
 
 /* ================= haptics =================
    Tactile ticks where the browser exposes vibration (Android /
@@ -9013,7 +9188,7 @@ function persistSoon(){
       s.put({key:"player",queue:queue,queueIndex:queueIndex,queueSource:queueSource,
         trackOrder:trackOrder,playlists:playlists,shuffleOn:shuffleOn,repeatMode:repeatMode,
         currentTrackId:currentTrackId,outputProfile:outputProfile,
-        dsp:serializeDSP(),room:serializeRoom(),haptics:hapticsOn,cats:catState,gfx:gfx.mode});
+        dsp:serializeDSP(),photon:{on:photonOn,db:photonDb},room:serializeRoom(),haptics:hapticsOn,cats:catState,gfx:gfx.mode});
     });
     trackOrder.forEach(function(id){ queueSaveTrack(id); });
   },250);
@@ -9068,6 +9243,14 @@ function restorePlayer(){
         shuffleOn=!!meta.shuffleOn; repeatMode=meta.repeatMode||0;
         if(!outputProfileTouched&&meta.outputProfile&&OUTPUT_PROFILES[meta.outputProfile]) outputProfile=meta.outputProfile;
         if(!dspTouched&&meta.dsp) sanitizeDSP(meta.dsp);
+        if(!photonTouched&&meta.photon&&typeof meta.photon==="object"){
+          photonOn=!!meta.photon.on;
+          if(meta.photon.db) PHOTON_STEMS.forEach(function(st){
+            var v=parseFloat(meta.photon.db[st.id]);
+            if(isFinite(v)) photonDb[st.id]=Math.max(-24,Math.min(12,v));
+          });
+          syncPhotonUI(); applyPhotonStems();
+        }
         if(!hapticsTouched&&typeof meta.haptics==="boolean"){
           hapticsOn=meta.haptics; syncHapticsBtn();
         }
